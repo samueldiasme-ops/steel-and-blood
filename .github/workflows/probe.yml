@@ -14,10 +14,12 @@ jobs:
           distribution: 'microsoft'
       - run: ./gradlew build
       - run: |
+          set +e
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest > client.log 2>&1; echo "saida=$?"
           grep SABTEST client.log
           grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]" client.log | head -n 150
           tail -n 20 client.log
+          grep -q "SABTEST FIM falhas=0" client.log
       - if: always()
         run: |
           pip install -q pillow
