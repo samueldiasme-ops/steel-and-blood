@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
 import com.steelandblood.world.ForgeCave;
+import com.steelandblood.world.MeiCalls;
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.ModEntities;
@@ -31,6 +32,7 @@ public class SteelAndBlood implements ModInitializer {
 		ForgeArena.initialize();
 		ForgeCave.initialize();
 		BossAreas.initialize();
+		MeiCalls.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player && FerreiroEntity.isWatching(player)));

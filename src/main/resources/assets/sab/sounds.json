@@ -124,5 +124,21 @@
         "stream": true
       }
     ]
+  },
+  "mei_entrada": {
+    "sounds": [
+      {
+        "name": "sab:mei/entrada",
+        "stream": true
+      }
+    ]
+  },
+  "mei_final": {
+    "sounds": [
+      {
+        "name": "sab:mei/final",
+        "stream": true
+      }
+    ]
   }
 }

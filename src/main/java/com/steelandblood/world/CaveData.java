@@ -66,6 +66,13 @@ public class CaveData extends SavedData {
 		data.setDirty();
 	}
 
+	/** Está dentro da caverna, antes da arena? */
+	static boolean isInCave(ServerLevel level, BlockPos pos) {
+		CaveData data = level.getDataStorage().get(TYPE);
+		return data != null && data.cave.isPresent() && data.cave.get().area().isInside(pos)
+				&& !data.cave.get().arena().isInside(pos);
+	}
+
 	/** De onde o martelo "soa" para quem está aqui; vazio fora da caverna ou já na arena. */
 	public static Optional<Vec3> hammerFrom(ServerLevel level, Vec3 at) {
 		CaveData data = level.getDataStorage().get(TYPE);

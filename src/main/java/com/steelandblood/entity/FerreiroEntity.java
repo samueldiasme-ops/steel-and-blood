@@ -1347,6 +1347,14 @@ public class FerreiroEntity extends PathfinderMob {
 			Vec3 chest = ahead(2.1, 0);
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, chest.x, chest.y + 0.6, chest.z, 90, 1.4, 0.5, 1.4, 0.02);
 			reward(level);
+
+			// a cena acabou e a escada desceu: o Metre Mei dá os parabéns
+			for (ServerPlayer player : level.players()) {
+				if (!player.isSpectator() && player.position().distanceTo(Vec3.atBottomCenterOf(anchor())) <= 40) {
+					com.steelandblood.world.MeiCalls.call(player, com.steelandblood.world.MeiCalls.VICTORY);
+				}
+			}
+
 			remove(RemovalReason.KILLED);
 		}
 	}

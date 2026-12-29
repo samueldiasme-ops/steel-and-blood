@@ -243,6 +243,7 @@ public class ForgeCave {
 			}
 
 			mountain.begin();
+			MeiCalls.forget(level.getServer());
 
 			int total = placed;
 			source.sendSuccess(() -> Component.literal(

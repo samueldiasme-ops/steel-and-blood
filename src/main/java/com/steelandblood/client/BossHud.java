@@ -37,7 +37,7 @@ final class BossHud {
 		}
 
 		if (boss == null) {
-			pets(graphics, client, 40);
+			pets(graphics, client, MeiCall.below(40));
 			return;
 		}
 
@@ -58,7 +58,7 @@ final class BossHud {
 	/** Só os outros: a própria vida o jogador já vê. */
 	private static int party(GuiGraphicsExtractor graphics, Minecraft client, FerreiroEntity boss) {
 		Vec3 center = boss.position();
-		int y = 40;
+		int y = MeiCall.below(40);
 
 		for (AbstractClientPlayer player : client.level.players()) {
 			if (player == client.player || player.isSpectator() || player.position().distanceTo(center) > 36) {
