@@ -30,6 +30,8 @@ import com.steelandblood.SteelAndBlood;
 public class ModItems {
 	public static final Item ONIRITA_INGOT = register("onirita_ingot", Item::new, new Item.Properties());
 	public static final Item UMBRITA_INGOT = register("umbrita_ingot", Item::new, new Item.Properties());
+	// Item único do Ferreiro Caído (uma das 5 peças da espada do último chefe)
+	public static final Item FORGE_EYE = register("forge_eye", Item::new, new Item.Properties().fireResistant());
 
 	private static final TagKey<Item> REPAIRS_ONIRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_onirita"));
 	private static final TagKey<Item> REPAIRS_UMBRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_umbrita"));
@@ -110,6 +112,8 @@ public class ModItems {
 	}
 
 	public static void initialize() {
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
+				.register(tab -> tab.accept(FORGE_EYE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);

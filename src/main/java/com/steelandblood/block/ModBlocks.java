@@ -13,9 +13,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 
 import com.steelandblood.SteelAndBlood;
 
@@ -29,6 +32,16 @@ public class ModBlocks {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE_BRICKS));
 	public static final Block FORGE_EMBER = register("forge_ember", Block::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE_BRICKS).lightLevel(state -> 15));
+
+	public static final Block FORGE_LADDER = register("forge_ladder", ForgeLadderBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_CHAIN).noCollision().noOcclusion()
+					.lightLevel(state -> 7));
+	public static final Block SWORD_STAND = register("sword_stand", SwordStandBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
+
+	public static final BlockEntityType<SwordStandBlockEntity> SWORD_STAND_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, SteelAndBlood.id("sword_stand"),
+			FabricBlockEntityTypeBuilder.create(SwordStandBlockEntity::new, SWORD_STAND).build());
 
 	private static Block register(String name) {
 		return register(name, Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE));
@@ -48,6 +61,14 @@ public class ModBlocks {
 	}
 
 	public static void initialize() {
+		// Suporte travado não quebra fora do criativo (senão daria para pegar a espada antes da hora)
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> player.isCreative()
+				|| !(state.getBlock() instanceof SwordStandBlock) || !state.getValue(SwordStandBlock.LOCKED));
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
+				.register(tab -> tab.accept(SWORD_STAND.asItem()));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS)
+				.register(tab -> tab.accept(FORGE_LADDER.asItem()));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {
 			tab.accept(ONIRITA_ORE.asItem());
 			tab.accept(UMBRITA_ORE.asItem());

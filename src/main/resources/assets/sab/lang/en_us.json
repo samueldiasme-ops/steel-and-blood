@@ -29,5 +29,12 @@
   "tooltip.sab.set_bow": "Full set: +%s%% bow damage",
   "block.sab.forge_bricks": "Forge Bricks",
   "block.sab.forge_pillar": "Forge Pillar",
-  "block.sab.forge_ember": "Forge Ember"
+  "block.sab.forge_ember": "Forge Ember",
+  "block.sab.sword_stand": "Sword Stand",
+  "block.sab.forge_ladder": "Forge Chain Ladder",
+  "item.sab.forge_eye": "Eye of the Forge",
+  "message.sab.stand_locked": "Defeat the Fallen Smith to take it",
+  "message.sab.stand_a": "Stand: fork",
+  "message.sab.stand_b": "Stand: triangle",
+  "message.sab.stand_c": "Stand: post"
 }

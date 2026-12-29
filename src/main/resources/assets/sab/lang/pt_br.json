@@ -29,5 +29,12 @@
   "tooltip.sab.set_bow": "Conjunto completo: +%s%% de dano com arco",
   "block.sab.forge_bricks": "Tijolo da Forja",
   "block.sab.forge_pillar": "Pilar da Forja",
-  "block.sab.forge_ember": "Brasa da Forja"
+  "block.sab.forge_ember": "Brasa da Forja",
+  "block.sab.sword_stand": "Suporte de Espada",
+  "block.sab.forge_ladder": "Escada de Corrente da Forja",
+  "item.sab.forge_eye": "Olho da Forja",
+  "message.sab.stand_locked": "Derrote o Ferreiro Caído para pegar",
+  "message.sab.stand_a": "Suporte: Forquilha",
+  "message.sab.stand_b": "Suporte: Triângulo",
+  "message.sab.stand_c": "Suporte: Poste"
 }

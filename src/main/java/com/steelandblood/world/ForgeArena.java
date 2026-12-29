@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.GZIPInputStream;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -20,6 +22,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,8 +32,16 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
+import com.steelandblood.block.SwordStandBlock;
+import com.steelandblood.block.SwordStandBlockEntity;
+
 /** Comando /sab forja: constrói a caverna e a arena do Ferreiro Caído na frente de quem usa. */
 public class ForgeArena {
+	private static final Item[] SWORDS = {
+			Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD,
+			Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD,
+			Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.NETHERITE_SWORD, Items.GOLDEN_SWORD };
+
 	public static void initialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
@@ -73,6 +86,7 @@ public class ForgeArena {
 			int cell = 0;
 			int placed = 0;
 			String line;
+			List<BlockPos> stands = new ArrayList<>();
 
 			while ((line = in.readLine()) != null) {
 				String[] run = line.split(" ");
@@ -90,9 +104,20 @@ public class ForgeArena {
 					BlockPos offset = new BlockPos(x - startX, y - startY, z - startZ).rotate(rotation);
 					level.setBlock(pos.setWithOffset(start, offset), palette[index], flags);
 
+					if (palette[index].getBlock() instanceof SwordStandBlock) {
+						stands.add(pos.immutable());
+					}
+
 					if (!palette[index].isAir()) {
 						placed++;
 					}
+				}
+			}
+
+			// Parede de armas: liberada quando o Ferreiro morrer
+			for (int i = 0; i < stands.size(); i++) {
+				if (level.getBlockEntity(stands.get(i)) instanceof SwordStandBlockEntity stand) {
+					stand.setSword(new ItemStack(SWORDS[i % SWORDS.length]));
 				}
 			}
 
