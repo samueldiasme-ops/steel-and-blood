@@ -16,6 +16,17 @@ jobs:
           distribution: 'microsoft'
       - name: build
         run: ./gradlew build
+      - name: test server load
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          ./gradlew runServer > server.log 2>&1 &
+          for i in $(seq 1 120); do
+            grep -q 'Done (' server.log && break
+            sleep 3
+          done
+          grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
+          grep -q 'Done (' server.log
+          ! grep -qE "Parsing error|Couldn't (load|parse)|/ERROR\]" server.log
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
