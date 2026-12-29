@@ -17,6 +17,7 @@ jobs:
           JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
           echo "JAR=$JAR"
-          echo "=== CLIENTREG"; javap -classpath "$CP" -p net.minecraft.client.core.registries.ClientRegistries
-          echo "=== FABRICHITS"; find ~/.gradle .gradle -name 'fabric-*.jar' ! -name '*sources*' | sort -u > jars.txt; wc -l < jars.txt
-          while read j; do mkdir -p x && rm -rf x/* && unzip -qo "$j" -d x 2>/dev/null; grep -rlE "BLOCK_ENTITY_RENDERER|BlockEntityRendererProvider|client/core/registries/ClientRegistries" x | sed "s|^x/|$(basename $j): |"; grep -rhE "BlockEntityRenderer|ClientRegistries" x --include=*.classtweaker --include=*.accesswidener | head -5; done < jars.txt | sort -u
+          echo "=== BICR"; javap -classpath "$CP" -p net.minecraft.client.core.registries.BuiltInClientRegistries | head -40
+          echo "=== WHO"; mkdir x; unzip -qo "$JAR" 'net/minecraft/client/*' -d x; grep -rl "BuiltInClientRegistries" x | head -12
+          echo "=== FRS"; find ~/.gradle -name 'fabric-api-0*.jar' ! -name '*sources*' | head -1 > f; mkdir y; unzip -qo "$(cat f)" 'META-INF/jars/*' -d y; for j in y/META-INF/jars/*.jar; do unzip -p "$j" '*.classtweaker' 2>/dev/null | grep -E "BuiltInClientRegistries|ClientRegistries"; unzip -Z1 "$j" | grep -E "api/client/(registry|rendering)/.*(Registry|Events)[A-Za-z]*\.class$" | sed "s|^|$(basename $j): |"; done 2>/dev/null | head -60
+          for c in net.fabricmc.fabric.api.client.registry.v0.FabricClientRegistryBuilder; do javap -classpath "$CP" $c; done
