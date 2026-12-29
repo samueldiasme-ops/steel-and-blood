@@ -45,7 +45,7 @@ public class ModBlocks {
 	/** O desenho que chama o chefe de volta: ninguém quebra. */
 	public static final Block BOSS_DRAWING = register("boss_drawing", BossDrawingBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1, 3600000).noLootTable().noOcclusion()
-					.lightLevel(state -> state.getValue(BossDrawingBlock.FULL) ? 13 : 5));
+					.lightLevel(state -> state.getValue(BossDrawingBlock.TOP) ? 0 : state.getValue(BossDrawingBlock.FULL) ? 13 : 5));
 
 	/** A moldura em volta do mapa: ninguém quebra. */
 	public static final Block GILDED_FRAME = register("gilded_frame", Block::new,

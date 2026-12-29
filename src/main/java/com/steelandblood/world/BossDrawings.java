@@ -97,6 +97,12 @@ public final class BossDrawings {
 					.setValue(BossDrawingBlock.FACING, place.facing)
 					.setValue(BossDrawingBlock.FULL, !isOut(level, place.boss));
 
+			BlockState top = wanted.setValue(BossDrawingBlock.TOP, true).setValue(BossDrawingBlock.FULL, false);
+
+			if (level.getBlockState(place.pos.above()) != top) {
+				level.setBlock(place.pos.above(), top, Block.UPDATE_ALL);
+			}
+
 			if (now == wanted) {
 				continue;
 			}
@@ -106,7 +112,6 @@ public final class BossDrawings {
 					level.setBlock(place.pos.below(), Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
 				}
 
-				level.setBlock(place.pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			} else if (wanted.getValue(BossDrawingBlock.FULL)) {
 				// ele acabou de voltar para o papel
 				level.playSound(null, place.pos, SoundEvents.PAINTING_PLACE, SoundSource.BLOCKS, 1.5F, 0.8F);

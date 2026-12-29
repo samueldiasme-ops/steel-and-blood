@@ -1,124 +1,220 @@
 {
  "variants": {
-  "boss=ferreiro,facing=north,full=true": {
+  "boss=ferreiro,facing=north,full=true,top=false": {
    "model": "sab:block/boss_drawing_ferreiro"
   },
-  "boss=ferreiro,facing=east,full=true": {
+  "boss=ferreiro,facing=east,full=true,top=false": {
    "model": "sab:block/boss_drawing_ferreiro",
    "y": 90
   },
-  "boss=ferreiro,facing=south,full=true": {
+  "boss=ferreiro,facing=south,full=true,top=false": {
    "model": "sab:block/boss_drawing_ferreiro",
    "y": 180
   },
-  "boss=ferreiro,facing=west,full=true": {
+  "boss=ferreiro,facing=west,full=true,top=false": {
    "model": "sab:block/boss_drawing_ferreiro",
    "y": 270
   },
-  "boss=ferreiro,facing=north,full=false": {
+  "boss=ferreiro,facing=north,full=false,top=false": {
    "model": "sab:block/boss_drawing_ferreiro_empty"
   },
-  "boss=ferreiro,facing=east,full=false": {
+  "boss=ferreiro,facing=east,full=false,top=false": {
    "model": "sab:block/boss_drawing_ferreiro_empty",
    "y": 90
   },
-  "boss=ferreiro,facing=south,full=false": {
+  "boss=ferreiro,facing=south,full=false,top=false": {
    "model": "sab:block/boss_drawing_ferreiro_empty",
    "y": 180
   },
-  "boss=ferreiro,facing=west,full=false": {
+  "boss=ferreiro,facing=west,full=false,top=false": {
    "model": "sab:block/boss_drawing_ferreiro_empty",
    "y": 270
   },
-  "boss=cama,facing=north,full=true": {
+  "boss=cama,facing=north,full=true,top=false": {
    "model": "sab:block/boss_drawing_cama"
   },
-  "boss=cama,facing=east,full=true": {
+  "boss=cama,facing=east,full=true,top=false": {
    "model": "sab:block/boss_drawing_cama",
    "y": 90
   },
-  "boss=cama,facing=south,full=true": {
+  "boss=cama,facing=south,full=true,top=false": {
    "model": "sab:block/boss_drawing_cama",
    "y": 180
   },
-  "boss=cama,facing=west,full=true": {
+  "boss=cama,facing=west,full=true,top=false": {
    "model": "sab:block/boss_drawing_cama",
    "y": 270
   },
-  "boss=cama,facing=north,full=false": {
+  "boss=cama,facing=north,full=false,top=false": {
    "model": "sab:block/boss_drawing_cama_empty"
   },
-  "boss=cama,facing=east,full=false": {
+  "boss=cama,facing=east,full=false,top=false": {
    "model": "sab:block/boss_drawing_cama_empty",
    "y": 90
   },
-  "boss=cama,facing=south,full=false": {
+  "boss=cama,facing=south,full=false,top=false": {
    "model": "sab:block/boss_drawing_cama_empty",
    "y": 180
   },
-  "boss=cama,facing=west,full=false": {
+  "boss=cama,facing=west,full=false,top=false": {
    "model": "sab:block/boss_drawing_cama_empty",
    "y": 270
   },
-  "boss=polvo,facing=north,full=true": {
+  "boss=polvo,facing=north,full=true,top=false": {
    "model": "sab:block/boss_drawing_polvo"
   },
-  "boss=polvo,facing=east,full=true": {
+  "boss=polvo,facing=east,full=true,top=false": {
    "model": "sab:block/boss_drawing_polvo",
    "y": 90
   },
-  "boss=polvo,facing=south,full=true": {
+  "boss=polvo,facing=south,full=true,top=false": {
    "model": "sab:block/boss_drawing_polvo",
    "y": 180
   },
-  "boss=polvo,facing=west,full=true": {
+  "boss=polvo,facing=west,full=true,top=false": {
    "model": "sab:block/boss_drawing_polvo",
    "y": 270
   },
-  "boss=polvo,facing=north,full=false": {
+  "boss=polvo,facing=north,full=false,top=false": {
    "model": "sab:block/boss_drawing_polvo_empty"
   },
-  "boss=polvo,facing=east,full=false": {
+  "boss=polvo,facing=east,full=false,top=false": {
    "model": "sab:block/boss_drawing_polvo_empty",
    "y": 90
   },
-  "boss=polvo,facing=south,full=false": {
+  "boss=polvo,facing=south,full=false,top=false": {
    "model": "sab:block/boss_drawing_polvo_empty",
    "y": 180
   },
-  "boss=polvo,facing=west,full=false": {
+  "boss=polvo,facing=west,full=false,top=false": {
    "model": "sab:block/boss_drawing_polvo_empty",
    "y": 270
   },
-  "boss=james,facing=north,full=true": {
+  "boss=james,facing=north,full=true,top=false": {
    "model": "sab:block/boss_drawing_james"
   },
-  "boss=james,facing=east,full=true": {
+  "boss=james,facing=east,full=true,top=false": {
    "model": "sab:block/boss_drawing_james",
    "y": 90
   },
-  "boss=james,facing=south,full=true": {
+  "boss=james,facing=south,full=true,top=false": {
    "model": "sab:block/boss_drawing_james",
    "y": 180
   },
-  "boss=james,facing=west,full=true": {
+  "boss=james,facing=west,full=true,top=false": {
    "model": "sab:block/boss_drawing_james",
    "y": 270
   },
-  "boss=james,facing=north,full=false": {
+  "boss=james,facing=north,full=false,top=false": {
    "model": "sab:block/boss_drawing_james_empty"
   },
-  "boss=james,facing=east,full=false": {
+  "boss=james,facing=east,full=false,top=false": {
    "model": "sab:block/boss_drawing_james_empty",
    "y": 90
   },
-  "boss=james,facing=south,full=false": {
+  "boss=james,facing=south,full=false,top=false": {
    "model": "sab:block/boss_drawing_james_empty",
    "y": 180
   },
-  "boss=james,facing=west,full=false": {
+  "boss=james,facing=west,full=false,top=false": {
    "model": "sab:block/boss_drawing_james_empty",
    "y": 270
+  },
+  "boss=ferreiro,facing=north,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=east,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=south,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=west,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=north,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=east,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=south,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=ferreiro,facing=west,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=north,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=east,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=south,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=west,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=north,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=east,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=south,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=cama,facing=west,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=north,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=east,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=south,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=west,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=north,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=east,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=south,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=polvo,facing=west,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=north,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=east,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=south,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=west,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=north,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=east,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=south,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=james,facing=west,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
   }
  }
 }
