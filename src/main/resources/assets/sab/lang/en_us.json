@@ -66,5 +66,6 @@
   "message.sab.bigorninha.iron": "Iron: %s/15",
   "message.sab.bigorninha.tamed": "The Little Anvil is now your ally!",
   "message.sab.bigorninha.stay": "Little Anvil: staying",
-  "message.sab.bigorninha.follow": "Little Anvil: following you"
+  "message.sab.bigorninha.follow": "Little Anvil: following you",
+  "boss.sab.ferreiro.place": "The Abandoned Forges"
 }

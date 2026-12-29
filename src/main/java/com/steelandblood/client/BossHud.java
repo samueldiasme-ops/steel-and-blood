@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import com.steelandblood.entity.BigorninhaEntity;
+import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FerreiroEntity;
 
 /** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores e das Bigorninhas aliadas. */
@@ -21,10 +22,14 @@ final class BossHud {
 			return;
 		}
 
+		if (BossCutscene.active()) {
+			return;
+		}
+
 		FerreiroEntity boss = null;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
-			if (entity instanceof FerreiroEntity found && found.isAlive()
+			if (entity instanceof FerreiroEntity found && (found.isAlive() || found.anim() == BossAnim.DEATH_LOW || found.anim() == BossAnim.DEATH_WALK)
 					&& found.position().distanceTo(client.player.position()) < 36) {
 				boss = found;
 				break;

@@ -18,7 +18,8 @@ final class FerreiroModel {
 	final float[] uv;
 	/** Por face: 0 não brilha, 1 brilha inteira, 2 tem detalhes que brilham. */
 	final byte[] glow;
-	private final float[][][] frames = new float[BossAnim.values().length][][];
+	private final short[][][] frames = new short[BossAnim.values().length][][];
+	private final float scale;
 	private final float[][] yaw = new float[BossAnim.values().length][];
 	private final float[] fps = new float[BossAnim.values().length];
 
@@ -37,7 +38,7 @@ final class FerreiroModel {
 				DataInputStream in = new DataInputStream(new GZIPInputStream(raw))) {
 			in.readInt(); // marca do arquivo
 			quads = in.readInt();
-			float scale = 1 / in.readFloat();
+			scale = 1 / in.readFloat();
 			uv = new float[quads * 4];
 			glow = new byte[quads];
 
@@ -57,7 +58,7 @@ final class FerreiroModel {
 				int length = in.readInt();
 				fps[anim] = in.readFloat();
 				in.readByte();
-				frames[anim] = new float[length][quads * 9];
+				frames[anim] = new short[length][];
 				yaw[anim] = new float[length];
 				short[] current = new short[quads * 9];
 
@@ -68,8 +69,9 @@ final class FerreiroModel {
 					for (int i = 0; i < current.length; i++) {
 						// cada quadro guarda a diferença para o anterior
 						current[i] += (short) ((bytes[i * 2] << 8) | (bytes[i * 2 + 1] & 0xFF));
-						frames[anim][f][i] = current[i] * scale;
 					}
+
+					frames[anim][f] = current.clone();
 				}
 			}
 		} catch (IOException e) {
@@ -79,7 +81,7 @@ final class FerreiroModel {
 
 	/** Escreve em out a pose da animação no instante dado e devolve o giro extra do corpo, em graus. */
 	float pose(BossAnim anim, float ticks, float[] out) {
-		float[][] list = frames[anim.ordinal()];
+		short[][] list = frames[anim.ordinal()];
 		float position = Math.max(0, ticks) / 20 * fps[anim.ordinal()];
 		int first = (int) position;
 		float blend = position - first;
@@ -94,7 +96,7 @@ final class FerreiroModel {
 		}
 
 		for (int i = 0; i < out.length; i++) {
-			out[i] = list[first][i] + (list[second][i] - list[first][i]) * blend;
+			out[i] = (list[first][i] + (list[second][i] - list[first][i]) * blend) * scale;
 		}
 
 		float[] turn = yaw[anim.ordinal()];
