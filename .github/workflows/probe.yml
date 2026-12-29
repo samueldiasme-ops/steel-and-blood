@@ -19,7 +19,7 @@ jobs:
           set +e
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest > client.log 2>&1 &
           P=$!
-          for i in $(seq 1 84); do kill -0 $P 2>/dev/null || break; sleep 10; done
+          for i in $(seq 1 140); do kill -0 $P 2>/dev/null || break; sleep 10; done
           if kill -0 $P 2>/dev/null; then
             echo "TRAVOU"
             for j in $($JAVA_HOME/bin/jps -q); do $JAVA_HOME/bin/jstack $j | grep -A25 -E '"(Render thread|Test thread|Server thread|main|Client gametest)[^"]*"' | head -90; done
@@ -39,7 +39,7 @@ jobs:
           import base64, glob, io
           from PIL import Image
           for p in sorted(glob.glob('**/screenshots/*.png', recursive=True)):
-              im = Image.open(p).convert('RGB'); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
+              im = Image.open(p).convert('RGB'); im.thumbnail((960, 960)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               s = base64.b64encode(b.getvalue()).decode()
               print('IMGBEGIN', p.split('/')[-1])
               for i in range(0, len(s), 4000): print('IMG', s[i:i+4000])
