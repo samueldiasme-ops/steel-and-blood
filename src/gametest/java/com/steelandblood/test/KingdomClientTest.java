@@ -6,7 +6,10 @@ import java.util.Locale;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.SpatialAttributeInterpolator;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -127,9 +130,27 @@ public class KingdomClientTest implements FabricClientGameTest {
 		log("foto " + name);
 	}
 
+	/** Meio-dia no reino, e mesmo assim noite de lua cheia no bioma. */
 	private void photos() {
-		look("q05-casa-dourada", 428, 176, 432, 400, 170, 392);
-		look("q09-debaixo-da-cama", 113, 70, 150, 112, 74, 100);
-		look("q10-ursinho", 78, 74, 198, 74, 80, 172);
+		server.runCommand("time add 3d");
+		server.runCommand("time set noon");
+		look("n1-fora-de-dia", 250, 82, 215, 150, 90, 150);
+		check("fora do bioma é dia", brightness() > 0.9F, "luz do céu " + brightness());
+		look("n2-chegando", 205, 84, 190, 130, 92, 140);
+		look("n3-lua-cheia", 190, 78, 134, 100, 135, 128);
+		check("no bioma é noite", brightness() < 0.4F, "luz do céu " + brightness());
+		String moon = context.computeOnClient(c -> c.level.environmentAttributes()
+				.getValue(EnvironmentAttributes.MOON_PHASE, c.player.position(), new SpatialAttributeInterpolator()).getSerializedName());
+		check("lua cheia no bioma", moon.equals("full_moon"), moon);
+		look("n4-quarto", 112, 96, 215, 112, 84, 110);
+		check("esqueleto não queima ali", !server.computeOnServer(s -> ((ServerLevel) player(s).level()).environmentAttributes()
+				.getValue(EnvironmentAttributes.MONSTERS_BURN, player(s).position(), new SpatialAttributeInterpolator())), "sol");
+		look("n5-saiu-e-voltou-o-dia", 250, 82, 215, 350, 90, 300);
+		check("ao sair volta o dia", brightness() > 0.9F, "luz do céu " + brightness());
+	}
+
+	private float brightness() {
+		return context.computeOnClient(c -> c.level.environmentAttributes()
+				.getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position(), new SpatialAttributeInterpolator()));
 	}
 }
