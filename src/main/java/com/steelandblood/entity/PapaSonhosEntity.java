@@ -285,6 +285,12 @@ public class PapaSonhosEntity extends Monster {
 			face(target.position());
 		}
 
+		// o primeiro arranhão empurra: ele avança para o segundo alcançar
+		if (target != null && ticks > 22 && ticks < 33 && distanceTo(target) > 2.3) {
+			Vec3 step = target.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.26);
+			setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+		}
+
 		if (ticks == 18 || ticks == 30) {
 			sound(ModEntities.PAPA_SCRATCH, 1.0F, ticks == 18 ? 1.0F : 1.15F);
 		}

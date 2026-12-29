@@ -1043,7 +1043,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 		// encolhe de volta para o tamanho de um medo de criança
 		if (t > 90 && t < 112) {
-			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 8, 1.8, 0.7, 1.8, 0.05);
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 2, 1.8, 0.7, 1.8, 0.05);
 			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 6, 1.2, 0.2, 1.2, 0.03);
 		}
 
@@ -1054,7 +1054,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 		if (t >= BedAnim.DEATH.length) {
 			reward(level);
-			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.6, getZ(), 50, 0.8, 0.5, 0.8, 0.08);
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.6, getZ(), 24, 0.8, 0.5, 0.8, 0.08);
 			BedArena.lowerCrib(level, anchor());
 			remove(RemovalReason.KILLED);
 		}

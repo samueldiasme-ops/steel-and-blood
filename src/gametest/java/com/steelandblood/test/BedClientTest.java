@@ -425,6 +425,8 @@ public class BedClientTest implements FabricClientGameTest {
 		ServerLevel level = player(s).level();
 		PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
 		papa.snapTo(x, 86, z, 0, 0);
+		papa.setYHeadRot(0);
+		papa.setYBodyRot(0);
 		papa.setGolden(golden);
 		papa.setPersistenceRequired();
 		level.addFreshEntity(papa);
@@ -438,7 +440,7 @@ public class BedClientTest implements FabricClientGameTest {
 	private void dreamEater() {
 		clearPapas();
 		server.runCommand("gamemode creative @p");
-		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 8, 180, -4);
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 6.5, 180, -8);
 		server.runOnServer(s -> {
 			papa(s, BEDTOP.x - 1.8, BEDTOP.z + 1, false).setNoAi(true);
 			papa(s, BEDTOP.x + 1.8, BEDTOP.z + 1, true).setNoAi(true);
@@ -467,7 +469,7 @@ public class BedClientTest implements FabricClientGameTest {
 		}
 
 		check("apaga a lua e ataca por trás", dark && slash, "apagou " + dark + ", arranhou " + slash);
-		outside(true);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(16);
 		photo("p03-arranhao");
 		outside(false);
