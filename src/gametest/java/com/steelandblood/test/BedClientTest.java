@@ -1,0 +1,561 @@
+package com.steelandblood.test;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import com.steelandblood.client.BossCutscene;
+import com.steelandblood.entity.BedAnim;
+import com.steelandblood.entity.ModEntities;
+import com.steelandblood.entity.PapaSonhosEntity;
+import com.steelandblood.entity.WalkingBedEntity;
+import com.steelandblood.item.ModItems;
+import com.steelandblood.item.PatchworkBlanketItem;
+import com.steelandblood.world.BedArena;
+
+/** Luta inteira com a Cama Andante na arena do reino, Papa-Sonhos, drops e cobertor. */
+public class BedClientTest implements FabricClientGameTest {
+	private static final BlockPos RUG = new BlockPos(112, 69, 174);
+	private static final Vec3 HOME = Vec3.atBottomCenterOf(RUG);
+	/** Em cima da cama gigante: plano, aberto e fora da área do chefe. */
+	private static final Vec3 BEDTOP = new Vec3(112.5, 86, 126.5);
+
+	private final List<String> failures = new ArrayList<>();
+	private ClientGameTestContext context;
+	private TestServerContext server;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		this.context = context;
+		context.runOnClient(client -> {
+			client.options.languageCode = "pt_br";
+			client.getLanguageManager().setSelected("pt_br");
+			client.reloadResourcePacks();
+			client.options.renderDistance().set(10);
+		});
+		context.waitTicks(100);
+
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			server = world.getServer();
+			context.waitTicks(40);
+			server.runCommand("gamemode creative @p");
+			server.runCommand("execute as @p run sab quadro");
+			context.waitTicks(60);
+			tp(112.5, 74, 197, 180, 18);
+			context.waitTicks(200);
+			drops();
+			sleeping();
+			noSpawns();
+			intro();
+			phaseOne();
+			phaseTwo();
+			fight();
+			death();
+			dreamEater();
+			blanket();
+		}
+
+		log("FIM falhas=" + failures.size());
+
+		if (!failures.isEmpty()) {
+			throw new AssertionError(String.join("; ", failures));
+		}
+	}
+
+	// ---------- ajudas
+
+	private static void log(String message) {
+		System.out.println("SABTEST " + message);
+	}
+
+	private void check(String name, boolean ok, String detail) {
+		log((ok ? "OK    " : "FALHA ") + name + " (" + detail + ")");
+
+		if (!ok) {
+			failures.add(name + " " + detail);
+		}
+	}
+
+	private static ServerPlayer player(MinecraftServer s) {
+		return s.getPlayerList().getPlayers().get(0);
+	}
+
+	private static WalkingBedEntity boss(MinecraftServer s) {
+		return player(s).level().getEntities(ModEntities.WALKING_BED, boss -> true).get(0);
+	}
+
+	private void tp(double x, double y, double z, double yaw, double pitch) {
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+	}
+
+	private void photo(String name) {
+		context.takeScreenshot(name);
+		log("foto " + name);
+	}
+
+	private void restore() {
+		server.runOnServer(s -> {
+			ServerPlayer player = player(s);
+			player.removeAllEffects();
+			player.setHealth(player.getMaxHealth());
+			player.getFoodData().setFoodLevel(10);
+		});
+	}
+
+	private float health() {
+		return server.computeOnServer(s -> player(s).getHealth());
+	}
+
+	/** Chefe no meio do tapete, olhando para o sul, e o jogador na frente dele. */
+	private void stage(double distance) {
+		server.runOnServer(s -> {
+			WalkingBedEntity boss = boss(s);
+			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
+			boss.setYBodyRot(0);
+			boss.setYHeadRot(0);
+		});
+		tp(HOME.x, HOME.y, HOME.z - 6 + distance, 180, 0);
+		context.waitTicks(12);
+		server.runOnServer(s -> {
+			WalkingBedEntity boss = boss(s);
+			boss.getNavigation().stop();
+			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
+		});
+		restore();
+	}
+
+	private void begin(BedAnim anim) {
+		server.runOnServer(s -> boss(s).begin(anim, player(s)));
+	}
+
+	private void settle() {
+		for (int i = 0; i < 400; i++) {
+			BedAnim anim = server.computeOnServer(s -> boss(s).anim());
+
+			if (anim == BedAnim.IDLE || anim == BedAnim.IDLE2 || anim == BedAnim.WALK || anim == BedAnim.WALK2) {
+				return;
+			}
+
+			context.waitTick();
+		}
+
+		check("animação termina", false, "ficou presa em " + server.computeOnServer(s -> boss(s).anim()));
+	}
+
+	private void outside(boolean on) {
+		context.runOnClient(client -> client.options.setCameraType(on ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
+	}
+
+	// ---------- partes
+
+	private void drops() {
+		int[] bones = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+			LivingEntity mob = ModEntities.SKELETON_GUARD.create(level, EntitySpawnReason.COMMAND);
+			int[] out = { 99, 0, 0, 0 };
+
+			for (int i = 0; i < 1000; i++) {
+				int[] count = new int[1];
+				mob.dropFromLootTable(level, level.damageSources().generic(), true, mob.getLootTable().orElseThrow(), stack -> {
+					if (stack.is(Items.BONE)) {
+						count[0] += stack.getCount();
+					} else if (stack.is(Items.IRON_SWORD)) {
+						out[2]++;
+						out[3] += stack.isDamaged() ? 0 : 1;
+					}
+				});
+				out[0] = Math.min(out[0], count[0]);
+				out[1] = Math.max(out[1], count[0]);
+			}
+
+			return out;
+		});
+		check("esqueleto solta de 3 a 5 ossos", bones[0] == 3 && bones[1] == 5, bones[0] + " a " + bones[1]);
+		check("espada danificada em cerca de 10%", bones[2] > 65 && bones[2] < 140 && bones[3] == 0,
+				bones[2] + " em 1000, inteiras " + bones[3]);
+		int[] tears = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+			LivingEntity mob = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
+			int[] out = { 99, 0, 0 };
+
+			for (int i = 0; i < 300; i++) {
+				int[] count = new int[1];
+				mob.dropFromLootTable(level, level.damageSources().generic(), true, mob.getLootTable().orElseThrow(),
+						stack -> count[0] += stack.is(Items.GHAST_TEAR) ? stack.getCount() : 100);
+				out[0] = Math.min(out[0], count[0]);
+				out[1] = Math.max(out[1], count[0]);
+			}
+
+			for (int i = 0; i < 5000; i++) {
+				PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.NATURAL);
+				papa.finalizeSpawn(level, level.getCurrentDifficultyAt(RUG), EntitySpawnReason.NATURAL, null);
+				out[2] += papa.isGolden() ? 1 : 0;
+			}
+
+			return out;
+		});
+		check("Papa-Sonhos solta de 1 a 3 lágrimas", tears[0] == 1 && tears[1] == 3, tears[0] + " a " + tears[1]);
+		check("dourado em cerca de 2%", tears[2] > 65 && tears[2] < 140, tears[2] + " em 5000");
+	}
+
+	private void sleeping() {
+		int count = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).size());
+		check("uma cama no tapete", count == 1, "achadas " + count);
+		check("ela dorme até alguém chegar", server.computeOnServer(s -> boss(s).anim()) == BedAnim.SLEEP, "anim");
+		photo("c01-dormindo");
+	}
+
+	/** Nenhum mob nasce na área do chefe. */
+	private void noSpawns() {
+		server.runOnServer(s -> {
+			for (String mob : new String[] { "minecraft:zombie", "minecraft:creeper", "minecraft:sheep", "sab:papa_sonhos" }) {
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level()).withSuppressedOutput(),
+						"summon " + mob + " 118 69 180");
+			}
+		});
+		context.waitTicks(5);
+		int inside = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(RUG).inflate(23, 12, 23),
+				m -> !(m instanceof WalkingBedEntity)).size());
+		check("nenhum mob nasce na área do chefe", inside == 0, "achados " + inside);
+	}
+
+	private void intro() {
+		server.runCommand("gamemode survival @p");
+		tp(HOME.x + 2, HOME.y, HOME.z + 13, 180, 0);
+		context.waitTicks(12);
+		check("a cena começa ao chegar perto", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		context.waitTicks(46);
+		photo("c02-olhos");
+		context.waitTicks(48);
+		photo("c03-maos");
+		context.waitTicks(40);
+		photo("c04-rugido");
+		context.waitTicks(28);
+		photo("c05-nome");
+		check("a grade de berço sobe", server.computeOnServer(s -> BedArena.isCribUp(player(s).level(), RUG)), "grade");
+		check("ninguém se machuca na cena", health() == 20, "vida " + health());
+		context.waitTicks(70);
+		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		Set<BedAnim> first = watch(500);
+		check("usa os dois ataques da fase 1", first.contains(BedAnim.JUMP) && first.contains(BedAnim.HIDDEN), first.toString());
+		server.runOnServer(s -> boss(s).setPassive(true));
+		settle();
+		server.runOnServer(s -> boss(s).setHealth(600));
+		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 600, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
+	}
+
+	private void phaseOne() {
+		stage(8);
+		settle();
+		boolean head = server.computeOnServer(s -> {
+			WalkingBedEntity boss = boss(s);
+			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
+			Vec3 from = HOME.add(0, 1.7, 0);
+			return boss.hitsHead(from, from.add(0, 0, -5)) && !boss.hitsHead(from.add(0, 3.2, 0), from.add(0, 3.2, -5));
+		});
+		check("cabeça na altura certa", head, "raio");
+		float before = server.computeOnServer(s -> boss(s).getHealth());
+		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));
+		float lost = before - server.computeOnServer(s -> boss(s).getHealth());
+		check("ele leva dano", lost >= 10 && lost <= 15, "perdeu " + lost);
+
+		stage(8);
+		begin(BedAnim.JUMP);
+		context.waitTicks(18);
+		photo("c06-pulo");
+		context.waitTicks(14);
+		check("pulo tira 4 corações", health() == 12, "vida " + health());
+		settle();
+
+		// quem sai de baixo não leva
+		stage(8);
+		begin(BedAnim.JUMP);
+		context.waitTicks(12);
+		tp(HOME.x + 12, HOME.y, HOME.z + 8, 90, 0);
+		context.waitTicks(20);
+		check("dá para fugir do pulo", health() == 20, "vida " + health());
+		settle();
+
+		stage(9);
+		begin(BedAnim.HIDE);
+		context.waitTicks(47);
+		photo("c07-poca");
+		float closed = server.computeOnServer(s -> boss(s).getHealth());
+		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));
+		check("fechada, não leva dano", closed == server.computeOnServer(s -> boss(s).getHealth()), "vida " + closed);
+		context.waitTicks(7);
+		check("mãos seguram", server.computeOnServer(s -> player(s).isPassenger()), "preso");
+		check("mãos tiram 2 corações", health() == 16, "vida " + health());
+		outside(true);
+		context.waitTicks(4);
+		photo("c08-maos");
+		outside(false);
+		context.waitTicks(26);
+		check("mãos soltam", !server.computeOnServer(s -> player(s).isPassenger()), "solto");
+		settle();
+	}
+
+	private void phaseTwo() {
+		stage(8);
+		server.runOnServer(s -> boss(s).setHealth(300));
+		context.waitTicks(36);
+		photo("c09-quebra");
+		context.waitTicks(16);
+		photo("c10-rugido2");
+		check("segunda fase", server.computeOnServer(s -> boss(s).isSecondPhase()), "fase");
+		settle();
+
+		stage(5.2);
+		begin(BedAnim.CLUBS);
+		context.waitTicks(11);
+		photo("c11-porretes");
+		context.waitTicks(8);
+		check("porretes tiram 3 corações", health() == 14, "vida " + health());
+		settle();
+
+		stage(8);
+		begin(BedAnim.BLANKET);
+		context.waitTicks(24);
+		photo("c12-cobertor");
+		context.waitTicks(20);
+		check("cobertor cobre", server.computeOnServer(s -> boss(s).coveredId() == player(s).getId()), "coberto");
+		photo("c13-escuro");
+		context.waitTicks(54);
+		check("cobertor sai em 3 s", server.computeOnServer(s -> boss(s).coveredId()) == 0, "livre");
+		check("cobertor não machuca", health() == 20, "vida " + health());
+		settle();
+
+		stage(6.5);
+		begin(BedAnim.BITE_AIM);
+		context.waitTicks(30);
+		check("bocão engole", server.computeOnServer(s -> boss(s).isSwallowing(player(s))), "na boca");
+		photo("c15-na-boca");
+		context.waitTicks(12);
+		outside(true);
+		context.waitTicks(3);
+		photo("c16-mastigando");
+		outside(false);
+		context.waitTicks(40);
+		check("cospe de volta", !server.computeOnServer(s -> player(s).isPassenger()), "solto");
+		check("bocão tira 5 corações", health() == 10, "vida " + health());
+		settle();
+	}
+
+	/** Deixa a inteligência dele lutar sozinha. */
+	private Set<BedAnim> watch(int ticks) {
+		Set<BedAnim> seen = EnumSet.noneOf(BedAnim.class);
+		double farthest = 0;
+
+		for (int i = 0; i < ticks; i++) {
+			if (i % 10 == 0) {
+				restore();
+			}
+
+			seen.add(server.computeOnServer(s -> boss(s).anim()));
+			farthest = Math.max(farthest, server.computeOnServer(s -> player(s).position().subtract(HOME).horizontalDistance()));
+			context.waitTick();
+		}
+
+		check("jogador não é jogado para fora", farthest < 23.5, "até " + farthest);
+		return seen;
+	}
+
+	private void fight() {
+		server.runOnServer(s -> {
+			boss(s).setPassive(false);
+			boss(s).setHealth(290);
+		});
+		Set<BedAnim> seen = watch(1300);
+		check("usa os três ataques da fase 2", seen.contains(BedAnim.CLUBS) && seen.contains(BedAnim.BLANKET)
+				&& seen.contains(BedAnim.BITE_AIM), seen.toString());
+		double far = server.computeOnServer(s -> boss(s).position().subtract(HOME).horizontalDistance());
+		check("não sai do tapete", far < 22, "a " + far + " do meio");
+		restore();
+		settle();
+		server.runOnServer(s -> boss(s).setPassive(true));
+		settle();
+	}
+
+	private void death() {
+		stage(8);
+		server.runOnServer(s -> boss(s).setHealth(1));
+		context.waitTicks(12);
+		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20));
+		context.waitTicks(20);
+		check("cena da morte", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		context.waitTicks(40);
+		photo("c17-caindo");
+		context.waitTicks(66);
+		photo("c18-cama-pequena");
+		context.waitTicks(50);
+		check("ele some", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
+		check("a grade desce", !server.computeOnServer(s -> BedArena.isCribUp(player(s).level(), RUG)), "grade");
+		int[] loot = server.computeOnServer(s -> {
+			int[] out = new int[4];
+			List<ItemStack> all = new ArrayList<>();
+			player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(RUG).inflate(30)).forEach(i -> all.add(i.getItem()));
+
+			for (int i = 0; i < player(s).getInventory().getContainerSize(); i++) {
+				all.add(player(s).getInventory().getItem(i));
+			}
+
+			for (ItemStack stack : all) {
+				String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+				out[0] += id.endsWith("_wool") ? stack.getCount() : 0;
+				out[1] += stack.is(Items.DARK_OAK_LOG) ? stack.getCount() : 0;
+				out[2] += stack.is(ModItems.TEDDY_BUTTON) ? stack.getCount() : 0;
+				out[3] += stack.is(ModItems.PATCHWORK_BLANKET) ? stack.getCount() : 0;
+			}
+
+			return out;
+		});
+		check("drops do chefe", loot[0] >= 18 && loot[0] <= 36 && loot[1] >= 12 && loot[1] <= 24 && loot[2] == 1 && loot[3] == 1,
+				"lã " + loot[0] + ", madeira " + loot[1] + ", botão " + loot[2] + ", cobertor " + loot[3]);
+		photo("c19-drops");
+	}
+
+	private PapaSonhosEntity papa(MinecraftServer s, double x, double z, boolean golden) {
+		ServerLevel level = player(s).level();
+		PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
+		papa.snapTo(x, 86, z, 0, 0);
+		papa.setYHeadRot(0);
+		papa.setYBodyRot(0);
+		papa.setGolden(golden);
+		papa.setPersistenceRequired();
+		level.addFreshEntity(papa);
+		return papa;
+	}
+
+	private void clearPapas() {
+		server.runOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).forEach(net.minecraft.world.entity.Entity::discard));
+	}
+
+	private void dreamEater() {
+		clearPapas();
+		server.runCommand("gamemode creative @p");
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 6.5, 180, -8);
+		server.runOnServer(s -> {
+			papa(s, BEDTOP.x - 1.8, BEDTOP.z + 1, false).setNoAi(true);
+			papa(s, BEDTOP.x + 1.8, BEDTOP.z + 1, true).setNoAi(true);
+		});
+		context.waitTicks(30);
+		photo("p01-normal-e-dourado");
+		clearPapas();
+		server.runCommand("gamemode survival @p");
+		restore();
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 8, 180, 0);
+		server.runOnServer(s -> papa(s, BEDTOP.x, BEDTOP.z, false));
+		boolean dark = false;
+		boolean slash = false;
+
+		for (int i = 0; i < 260 && !slash; i++) {
+			int anim = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).get(0).anim());
+
+			if (anim == PapaSonhosEntity.DARK && !dark) {
+				dark = true;
+				context.waitTicks(14);
+				photo("p02-so-os-olhos");
+			}
+
+			slash = anim == PapaSonhosEntity.SLASH;
+			context.waitTick();
+		}
+
+		check("apaga a lua e ataca por trás", dark && slash, "apagou " + dark + ", arranhou " + slash);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(16);
+		photo("p03-arranhao");
+		outside(false);
+		context.waitTicks(24);
+		check("dois arranhões tiram 2 corações", health() == 16, "vida " + health());
+		// tocha na mão: ele foge
+		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH)));
+		boolean scared = false;
+
+		for (int i = 0; i < 80 && !scared; i++) {
+			scared = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).get(0).anim()) == PapaSonhosEntity.COVER;
+			context.waitTick();
+		}
+
+		context.waitTicks(8);
+		photo("p04-medo-da-tocha");
+		context.waitTicks(80);
+		double away = server.computeOnServer(s -> player(s).distanceTo(player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).get(0)));
+		check("foge da tocha", scared && away > 6, "assustou " + scared + ", ficou a " + away);
+		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		clearPapas();
+		server.runCommand("gamemode creative @p");
+		tp(150.5, 90, 200.5, 180, 0);
+		int found = 0;
+
+		for (int i = 0; i < 12 && found == 0; i++) {
+			context.waitTicks(100);
+			found = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).size());
+		}
+
+		log("nasceram no bosque, voando: " + found);
+		int ground = server.computeOnServer(s -> player(s).level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 190));
+		tp(140.5, ground, 190.5, 180, 0);
+		found = 0;
+
+		for (int i = 0; i < 16 && found == 0; i++) {
+			context.waitTicks(100);
+			found = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).size());
+		}
+
+		check("Papa-Sonhos nascem sozinhos no bioma", found > 0, "achados " + found);
+		photo("p05-bosque");
+		clearPapas();
+	}
+
+	private void blanket() {
+		server.runCommand("gamemode survival @p");
+		restore();
+		tp(HOME.x, HOME.y, HOME.z, 180, 0);
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			Mob zombie = ModEntities.SKELETON_GUARD.create(level, EntitySpawnReason.COMMAND);
+			zombie.snapTo(HOME.x, HOME.y, HOME.z - 9, 0, 0);
+			zombie.setCustomName(net.minecraft.network.chat.Component.literal("teste"));
+			zombie.setPersistenceRequired();
+			level.addFreshEntity(zombie);
+			zombie.setTarget(player(s));
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.PATCHWORK_BLANKET));
+		});
+		context.waitTicks(5);
+		photo("p06-item");
+		server.runOnServer(s -> player(s).getMainHandItem().use(player(s).level(), player(s), InteractionHand.MAIN_HAND));
+		context.waitTicks(40);
+		String state = server.computeOnServer(s -> {
+			var list = player(s).level().getEntities(ModEntities.SKELETON_GUARD, z -> true);
+			return "escondido " + PatchworkBlanketItem.isHiding(player(s)) + ", alvo "
+					+ (list.isEmpty() ? "sem zumbi" : list.get(0).getTarget()) + ", espera "
+					+ player(s).getCooldowns().isOnCooldown(player(s).getMainHandItem());
+		});
+		check("cobertor esconde", state.equals("escondido true, alvo null, espera true"), state);
+		context.waitTicks(130);
+		check("o esconderijo acaba em 8 s", !server.computeOnServer(s -> PatchworkBlanketItem.isHiding(player(s))), "fim");
+	}
+}

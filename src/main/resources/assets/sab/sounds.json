@@ -140,5 +140,150 @@
         "stream": true
       }
     ]
+  },
+  "cama_caixinha": {
+    "subtitle": "subtitles.sab.cama_caixinha",
+    "sounds": [
+      "sab:cama/caixinha"
+    ]
+  },
+  "cama_range": {
+    "subtitle": "subtitles.sab.cama_range",
+    "sounds": [
+      "sab:cama/range1",
+      "sab:cama/range2"
+    ]
+  },
+  "cama_rosna": {
+    "subtitle": "subtitles.sab.cama_rosna",
+    "sounds": [
+      "sab:cama/rosna"
+    ]
+  },
+  "cama_rugido": {
+    "subtitle": "subtitles.sab.cama_rugido",
+    "sounds": [
+      "sab:cama/rugido"
+    ]
+  },
+  "cama_dor": {
+    "subtitle": "subtitles.sab.cama_dor",
+    "sounds": [
+      "sab:cama/dor1",
+      "sab:cama/dor2"
+    ]
+  },
+  "cama_morte": {
+    "subtitle": "subtitles.sab.cama_morte",
+    "sounds": [
+      "sab:cama/morte"
+    ]
+  },
+  "cama_passo": {
+    "subtitle": "subtitles.sab.cama_passo",
+    "sounds": [
+      "sab:cama/passo1",
+      "sab:cama/passo2",
+      "sab:cama/passo3"
+    ]
+  },
+  "cama_mao": {
+    "subtitle": "subtitles.sab.cama_mao",
+    "sounds": [
+      "sab:cama/mao1",
+      "sab:cama/mao2"
+    ]
+  },
+  "cama_poca": {
+    "subtitle": "subtitles.sab.cama_poca",
+    "sounds": [
+      "sab:cama/poca"
+    ]
+  },
+  "cama_pulo": {
+    "subtitle": "subtitles.sab.cama_pulo",
+    "sounds": [
+      "sab:cama/pulo"
+    ]
+  },
+  "cama_impacto": {
+    "subtitle": "subtitles.sab.cama_impacto",
+    "sounds": [
+      "sab:cama/impacto1",
+      "sab:cama/impacto2"
+    ]
+  },
+  "cama_quebra": {
+    "subtitle": "subtitles.sab.cama_quebra",
+    "sounds": [
+      "sab:cama/quebra"
+    ]
+  },
+  "cama_porrete": {
+    "subtitle": "subtitles.sab.cama_porrete",
+    "sounds": [
+      "sab:cama/porrete"
+    ]
+  },
+  "cama_cobertor": {
+    "subtitle": "subtitles.sab.cama_cobertor",
+    "sounds": [
+      "sab:cama/cobertor"
+    ]
+  },
+  "cama_mastiga": {
+    "subtitle": "subtitles.sab.cama_mastiga",
+    "sounds": [
+      "sab:cama/mastiga"
+    ]
+  },
+  "cama_cospe": {
+    "subtitle": "subtitles.sab.cama_cospe",
+    "sounds": [
+      "sab:cama/cospe"
+    ]
+  },
+  "papa_caixinha": {
+    "subtitle": "subtitles.sab.papa_caixinha",
+    "sounds": [
+      "sab:papa/caixinha1",
+      "sab:papa/caixinha2"
+    ]
+  },
+  "papa_apaga": {
+    "subtitle": "subtitles.sab.papa_apaga",
+    "sounds": [
+      "sab:papa/apaga"
+    ]
+  },
+  "papa_surge": {
+    "subtitle": "subtitles.sab.papa_surge",
+    "sounds": [
+      "sab:papa/surge"
+    ]
+  },
+  "papa_arranha": {
+    "subtitle": "subtitles.sab.papa_arranha",
+    "sounds": [
+      "sab:papa/arranha"
+    ]
+  },
+  "papa_medo": {
+    "subtitle": "subtitles.sab.papa_medo",
+    "sounds": [
+      "sab:papa/medo"
+    ]
+  },
+  "papa_dor": {
+    "subtitle": "subtitles.sab.papa_dor",
+    "sounds": [
+      "sab:papa/dor"
+    ]
+  },
+  "papa_morte": {
+    "subtitle": "subtitles.sab.papa_morte",
+    "sounds": [
+      "sab:papa/morte"
+    ]
   }
 }

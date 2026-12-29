@@ -3,7 +3,7 @@
 	"package": "com.steelandblood.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": ["SkyLayersMixin"],
-	"client": ["CameraMixin", "GameRendererMixin", "LocalPlayerMixin"],
+	"client": ["CameraMixin", "EntityRenderDispatcherMixin", "GameRendererMixin", "LocalPlayerMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}
