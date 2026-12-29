@@ -171,7 +171,6 @@ public class CaveMountain {
 				column(column++);
 			} else if (stage == 0) {
 				int face = face();
-				details.gate(face);
 				details.trail(face);
 				details.stream();
 				details.cabin(face);
@@ -340,6 +339,20 @@ public class CaveMountain {
 			set(x, 7, z, ModBlocks.FORGE_BRICKS.defaultBlockState());
 		}
 
+		// pátio na frente da boca, para a fachada aparecer inteira
+		for (int fz = -face; fz >= -face - 11; fz--) {
+			for (int x = -8; x <= 8; x++) {
+				for (int y = 0; y <= Math.max(14, height(x, fz) + 9); y++) {
+					if (!used.at(x, y, fz)) {
+						set(x, y, fz, Blocks.AIR.defaultBlockState());
+					}
+				}
+				set(x, -1, fz, (random.nextInt(4) == 0 ? Blocks.MOSS_BLOCK : random.nextInt(3) == 0
+						? Blocks.MOSSY_COBBLESTONE : random.nextBoolean() ? Blocks.STONE : Blocks.GRAVEL).defaultBlockState());
+				set(x, -2, fz, Blocks.DIRT.defaultBlockState());
+			}
+		}
+		details.gate(face);
 		details.greenMouth(face);
 
 		// fumaça saindo da cratera

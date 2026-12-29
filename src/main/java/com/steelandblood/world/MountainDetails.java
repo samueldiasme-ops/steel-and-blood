@@ -356,12 +356,12 @@ final class MountainDetails {
 				}
 			}
 		}
-		pond(-14, -face - 11, 6);
+		pond(-18, -face - 11, 6);
 		for (int i = 0; i < 60; i++) {
-			int x = -14 + random.nextInt(19) - 9;
+			int x = -18 + random.nextInt(19) - 9;
 			int pz = -face - 11 + random.nextInt(17) - 8;
 			int g = CaveMountain.height(x, pz);
-			if (Math.abs(x) > 5 && m.filled(x, g, pz)) {
+			if (Math.abs(x) > 8 && m.filled(x, g, pz)) {
 				set(x, g + 1, pz, random.nextInt(4) == 0 ? Blocks.FLOWERING_AZALEA : random.nextInt(3) == 0 ? Blocks.AZALEA
 						: Blocks.MOSS_CARPET);
 			}

@@ -292,7 +292,8 @@ public class CaveClientTest implements FabricClientGameTest {
 		outside("cabana", -4, -face - 24, 15, -face - 9, 9, 3);
 		outside("trilha", -34, -face - 30, 5, -face, 30, 6);
 		outside("lagoa", -40, 66, -54, 99, 18, 0);
-		outside("boca_verde", -3, -face - 22, -2, -face, 6, 3);
+		look(arrive.add(-3, 8, -face - 20), arrive.add(0, 4, -face), "boca_verde", 150);
+		look(arrive.add(1, 4, -face - 11), arrive.add(0, 4, -face), "boca_perto", 80);
 		outside("torre", -24, 14, -2, 33, 16, 6);
 		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 		look(at(-188, 48, -240), at(-186, 45, -222), "entrada_dentro", 120);
@@ -308,6 +309,7 @@ public class CaveClientTest implements FabricClientGameTest {
 		look(at(-44, 27, -126), at(-30, 20, -110), "gaiolas", 120);
 		look(at(-75, 32, -107), at(-81, 26, -120), "mao", 160);
 		look(at(-81, 33, -106), at(-81, 27, -120), "mao_frente", 120);
+		look(at(-94, 33, -116), at(-81, 27, -121), "mao_lado", 120);
 		Vec3 guard = guards().stream().findFirst().map(g -> g.position()).orElse(null);
 		if (guard != null) {
 			float yaw = server.computeOnServer(s -> {
