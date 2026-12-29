@@ -67,6 +67,7 @@ public class BedClientTest implements FabricClientGameTest {
 			context.waitTicks(200);
 			drops();
 			sleeping();
+			noSpawns();
 			intro();
 			phaseOne();
 			phaseTwo();
@@ -224,6 +225,20 @@ public class BedClientTest implements FabricClientGameTest {
 		check("uma cama no tapete", count == 1, "achadas " + count);
 		check("ela dorme até alguém chegar", server.computeOnServer(s -> boss(s).anim()) == BedAnim.SLEEP, "anim");
 		photo("c01-dormindo");
+	}
+
+	/** Nenhum mob nasce na área do chefe. */
+	private void noSpawns() {
+		server.runOnServer(s -> {
+			for (String mob : new String[] { "minecraft:zombie", "minecraft:creeper", "minecraft:sheep", "sab:papa_sonhos" }) {
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level()).withSuppressedOutput(),
+						"summon " + mob + " 118 69 180");
+			}
+		});
+		context.waitTicks(5);
+		int inside = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(RUG).inflate(23, 12, 23),
+				m -> !(m instanceof WalkingBedEntity)).size());
+		check("nenhum mob nasce na área do chefe", inside == 0, "achados " + inside);
 	}
 
 	private void intro() {

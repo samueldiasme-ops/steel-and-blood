@@ -36,6 +36,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.world.BossAreas;
+
 /**
  * Papa-Sonhos, o mob da Noite sem Fim: atrai com a lua acesa, apaga a lua, aparece atrás do jogador
  * e arranha duas vezes. Tem medo de tocha. Um em cada 50 nasce dourado.
@@ -161,6 +163,17 @@ public class PapaSonhosEntity extends Monster {
 
 		ticks++;
 		cooldown = Math.max(0, cooldown - 1);
+
+		// a área do chefe é só do chefe: ele não persegue ninguém lá dentro
+		if (getTarget() != null && BossAreas.contains(level, getTarget().blockPosition())) {
+			setTarget(null);
+		}
+
+		if (tickCount % 20 == 0 && !hasCustomName() && BossAreas.contains(level, blockPosition())) {
+			discard();
+			return;
+		}
+
 		LivingEntity target = getTarget();
 
 		switch (anim()) {

@@ -46,9 +46,10 @@ public final class BedArena {
 		level.addFreshEntity(boss);
 	}
 
+	/** Um bloco e meio de largura: com menos, sobram vãos na diagonal por onde o jogador passa. */
 	private static boolean onRing(int dx, int dz) {
 		double distance = Math.sqrt(dx * dx + dz * dz);
-		return distance >= 22.5 && distance < 23.5;
+		return distance >= 22.5 && distance < 24;
 	}
 
 	private static boolean isPost(int dx, int dz) {
