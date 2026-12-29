@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.client.BossCutscene;
 import com.steelandblood.client.BossMusic;
+import com.steelandblood.client.MeiCall;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.ModEntities;
@@ -296,6 +297,9 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		context.waitTicks(8);
 		context.takeScreenshot("14-morte-recompensa");
 		context.waitTicks(100);
+		check("Metre Mei fala depois da vitória", context.computeOnClient(client -> MeiCall.active()), "chamada");
+		context.waitTicks(60);
+		context.takeScreenshot("14b-mei-vitoria");
 		int rungs = server.computeOnServer(s -> {
 			int n = 0;
 			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(home).offset(-26, 0, -26),
@@ -459,6 +463,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			return n;
 		});
 		check("a grade fecha a porta", bars == 30, "barras " + bars);
+		check("a cena do chefe encerra a chamada", !context.computeOnClient(client -> MeiCall.active()), "chamada");
 		waitAnim(BossAnim.INTRO, 50, 80);
 		context.takeScreenshot("20-intro-soco");
 		waitAnim(BossAnim.INTRO, 100, 80);

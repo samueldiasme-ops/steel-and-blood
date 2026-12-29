@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import com.steelandblood.client.MeiCall;
 import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.SkeletonGuardEntity;
 import com.steelandblood.world.CaveMountain;
@@ -42,6 +43,13 @@ public class CaveClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			arrive = server.computeOnServer(s -> player(s).position());
 			log("caverna colocada em " + (System.currentTimeMillis() - begun) / 1000 + "s, chegada " + arrive);
+			context.waitTicks(60);
+			check("Metre Mei fala ao entrar na caverna", context.computeOnClient(c -> MeiCall.active()), "chamada");
+			context.takeScreenshot("mei_entrada");
+			context.waitTicks(100);
+			context.takeScreenshot("mei_entrada_2");
+			int line = context.computeOnClient(c -> MeiCall.line());
+			check("a legenda acompanha a voz", line == 1, "fala " + line);
 			int waited = 0;
 			while (server.computeOnServer(s -> CaveMountain.busy()) && waited < 9000) {
 				context.waitTicks(100);

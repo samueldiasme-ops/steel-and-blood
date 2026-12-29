@@ -67,5 +67,22 @@
   "message.sab.bigorninha.tamed": "A Bigorninha agora é tua aliada!",
   "message.sab.bigorninha.stay": "Bigorninha: parada",
   "message.sab.bigorninha.follow": "Bigorninha: a seguir-te",
-  "boss.sab.ferreiro.place": "Forjas Abandonadas"
+  "boss.sab.ferreiro.place": "Forjas Abandonadas",
+  "mei.sab.name": "O Moldureiro",
+  "mei.sab.entrada.0": "Ei... você aí! Chegou mais longe do que eu imaginava, aprendiz.",
+  "mei.sab.entrada.1": "Há muito tempo, uma criança sonhava toda noite com o mesmo reino.",
+  "mei.sab.entrada.2": "Um dia ela pintou esse reino, e o sonho ficou preso no quadro.",
+  "mei.sab.entrada.3": "Mas os medos entraram junto. E cada um ganhou um corpo.",
+  "mei.sab.entrada.4": "Lá embaixo está o primeiro: o Ferreiro Caído.",
+  "mei.sab.entrada.5": "Ele forjava coisas lindas, até achar que nada era bom o bastante.",
+  "mei.sab.entrada.6": "Agora vive acorrentado à própria forja, martelando sem parar.",
+  "mei.sab.entrada.7": "Se vir uma trena dourada no martelo dele... não esqueça dela.",
+  "mei.sab.entrada.8": "Eu até iria com você... mas alguém precisa segurar a moldura.",
+  "mei.sab.entrada.9": "Boa sorte. Você vai precisar!",
+  "mei.sab.final.0": "Ha! Eu sabia! ...Tá, eu não sabia. Mas torci muito.",
+  "mei.sab.final.1": "Ouviu isso? Silêncio. Fazia anos que aquele martelo não parava.",
+  "mei.sab.final.2": "Ele não era mau, aprendiz. Só esqueceu que o imperfeito também é bonito.",
+  "mei.sab.final.3": "Guarde bem o Olho da Forja. Você vai precisar dele lá na frente.",
+  "mei.sab.final.4": "Mas não pendure a espada ainda. O trabalho não acabou.",
+  "mei.sab.final.5": "Agora suba. E lembre: medir duas vezes, pintar uma só."
 }

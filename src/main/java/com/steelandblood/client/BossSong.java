@@ -20,6 +20,8 @@ final class BossSong extends AbstractTickableSoundInstance implements FabricSoun
 
 	private final SongStream.Program program;
 	private int leaving = -1;
+	/** Abaixa enquanto o Metre Mei fala. */
+	private float duck = 1;
 
 	BossSong(SongStream.Program program) {
 		super(ModEntities.MUSIC, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
@@ -38,8 +40,11 @@ final class BossSong extends AbstractTickableSoundInstance implements FabricSoun
 
 	@Override
 	public void tick() {
+		duck += ((MeiCall.active() ? 0.3F : 1) - duck) * 0.15F;
+		volume = LEVEL * duck;
+
 		if (leaving >= 0) {
-			volume = LEVEL * leaving / 12.0F;
+			volume = LEVEL * duck * leaving / 12.0F;
 
 			if (leaving-- == 0) {
 				stop();

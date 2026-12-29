@@ -3,27 +3,45 @@ on:
   push:
     branches: [probe]
 jobs:
-  api:
+  client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - run: ./gradlew build
       - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 pulseaudio >/dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink >/dev/null
           set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          p net.minecraft.client.Camera "nada"
-          for c in $(unzip -l "$JAR" | awk '{print $4}' | grep -E "NativeImage.class|/DynamicTexture.class|/TextureManager.class" | tr / . | sed 's/.class$//'); do p $c; done
-          for j in $(find ~/.gradle -name 'fabric-networking-api*.jar' ! -name '*sources*'); do for c in $(unzip -l $j | awk '{print $4}' | grep -E "networking/v1/(PayloadTypeRegistry|ServerPlayNetworking|ClientPlayNetworking)" | sort -u | tr / . | sed 's/.class$//'); do p $c; done; done
-          p net.minecraft.network.protocol.common.custom.CustomPacketPayload
-          p net.minecraft.world.entity.Entity "Tag\("
-          p net.minecraft.sounds.SoundSource
-          p net.minecraft.client.resources.sounds.AbstractSoundInstance
-          p net.minecraft.world.level.LevelReader "canSeeSky"
-          p net.minecraft.world.level.BlockAndLightGetter "canSeeSky"
-          p net.minecraft.client.gui.Font "split|width"
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest > client.log 2>&1 &
+          P=$!
+          for i in $(seq 1 140); do kill -0 $P 2>/dev/null || break; sleep 10; done
+          if kill -0 $P 2>/dev/null; then
+            echo "TRAVOU"
+            for j in $($JAVA_HOME/bin/jps -q); do $JAVA_HOME/bin/jstack $j | grep -A25 -E '"(Render thread|Test thread|Server thread|main|Client gametest)[^"]*"' | head -90; done
+            pkill -9 -f 'KnotClient|GradleWrapperMain|devlaunchinjector'
+          else
+            wait $P; echo "saida=$?"
+          fi
+          grep SABTEST client.log
+          grep -E "backend|OpenAL|Sound engine|sound" client.log | head -15
+          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]|/FATAL" client.log | head -n 120
+          tail -n 60 client.log
+          grep -q "SABTEST FIM falhas=0" client.log
+      - if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob('**/screenshots/*.png', recursive=True)):
+              im = Image.open(p).convert('RGB'); im.thumbnail((960, 960)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
+              s = base64.b64encode(b.getvalue()).decode()
+              print('IMGBEGIN', p.split('/')[-1])
+              for i in range(0, len(s), 4000): print('IMG', s[i:i+4000])
+              print('IMGEND')
+          PY

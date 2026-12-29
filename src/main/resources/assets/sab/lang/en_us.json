@@ -67,5 +67,22 @@
   "message.sab.bigorninha.tamed": "The Little Anvil is now your ally!",
   "message.sab.bigorninha.stay": "Little Anvil: staying",
   "message.sab.bigorninha.follow": "Little Anvil: following you",
-  "boss.sab.ferreiro.place": "The Abandoned Forges"
+  "boss.sab.ferreiro.place": "The Abandoned Forges",
+  "mei.sab.name": "The Framer",
+  "mei.sab.entrada.0": "Hey... you there! You made it further than I imagined, apprentice.",
+  "mei.sab.entrada.1": "Long ago, a child dreamed of the same kingdom every night.",
+  "mei.sab.entrada.2": "One day she painted that kingdom, and the dream was trapped in the painting.",
+  "mei.sab.entrada.3": "But the fears came in too. And each one was given a body.",
+  "mei.sab.entrada.4": "Down there is the first: the Fallen Blacksmith.",
+  "mei.sab.entrada.5": "He forged beautiful things, until he thought nothing was good enough.",
+  "mei.sab.entrada.6": "Now he lives chained to his own forge, hammering without rest.",
+  "mei.sab.entrada.7": "If you see a golden tape measure on his hammer... don't forget it.",
+  "mei.sab.entrada.8": "I would even go with you... but someone has to hold the frame.",
+  "mei.sab.entrada.9": "Good luck. You will need it!",
+  "mei.sab.final.0": "Ha! I knew it! ...All right, I didn't. But I was cheering hard.",
+  "mei.sab.final.1": "Hear that? Silence. That hammer hadn't stopped in years.",
+  "mei.sab.final.2": "He wasn't evil, apprentice. He just forgot that the imperfect is beautiful too.",
+  "mei.sab.final.3": "Keep the Forge Eye safe. You will need it further ahead.",
+  "mei.sab.final.4": "But don't hang up your sword yet. The work isn't done.",
+  "mei.sab.final.5": "Now climb. And remember: measure twice, paint once."
 }

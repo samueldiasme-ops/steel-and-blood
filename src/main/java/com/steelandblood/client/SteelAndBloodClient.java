@@ -23,6 +23,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("bigorninha"), anvil);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
+		MeiCall.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 	}
 }
