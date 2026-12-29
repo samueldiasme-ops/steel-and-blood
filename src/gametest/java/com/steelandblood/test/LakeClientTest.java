@@ -124,7 +124,6 @@ public class LakeClientTest implements FabricClientGameTest {
 			player.setHealth(player.getMaxHealth());
 			player.getFoodData().setFoodLevel(10);
 			player.setAirSupply(player.getMaxAirSupply());
-			player.invulnerableTime = 0;
 		});
 	}
 
@@ -687,7 +686,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode survival @p");
 		hold(ModItems.DRAIN_CHAIN, false);
 		server.runOnServer(s -> {
-			Mob zombie = net.minecraft.world.entity.EntityType.SHEEP.create(player(s).level(), EntitySpawnReason.COMMAND);
+			Mob zombie = net.minecraft.world.entity.EntityTypes.SHEEP.create(player(s).level(), EntitySpawnReason.COMMAND);
 			zombie.setCustomName(net.minecraft.network.chat.Component.literal("alvo"));
 			zombie.snapTo(SAND.x, SAND.y, SAND.z - 5, 0, 0);
 			player(s).level().addFreshEntity(zombie);
