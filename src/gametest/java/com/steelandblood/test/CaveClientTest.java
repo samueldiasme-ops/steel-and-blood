@@ -78,8 +78,11 @@ public class CaveClientTest implements FabricClientGameTest {
 	}
 
 	private List<SkeletonGuardEntity> guards() {
-		return server.computeOnServer(s -> player(s).level().getEntitiesOfClass(SkeletonGuardEntity.class,
-				new AABB(arrive, arrive).inflate(400)));
+		return server.computeOnServer(this::guards);
+	}
+
+	private List<SkeletonGuardEntity> guards(MinecraftServer s) {
+		return player(s).level().getEntitiesOfClass(SkeletonGuardEntity.class, new AABB(arrive, arrive).inflate(400));
 	}
 
 	private void checks() {
@@ -140,19 +143,26 @@ public class CaveClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(20);
 		});
-		// montanha vista de fora (centro dela: -120, -150)
-		look(at(-255, 120, -385), at(-120, 75, -150), "montanha", 400);
+		look(at(-120, 330, -149), at(-120, 40, -150), "de_cima", 500);
+		look(at(-262, 175, -305), at(-120, 60, -150), "montanha", 300);
 		look(at(-196, 62, -318), at(-188, 50, -250), "entrada_fora", 200);
-		look(at(-150, 190, -215), at(-118, 100, -150), "vulcao", 200);
+		look(at(-150, 190, -215), at(-118, 100, -150), "vulcao", 150);
 		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 		look(at(-188, 48, -240), at(-186, 45, -222), "entrada_dentro", 120);
 		look(at(-146, 37, -196), at(-116, 31, -184), "tres_bocas", 120);
-		look(at(-99, 37, -159), at(-78, 25, -176), "ponte", 120);
-		look(at(-80, 35, -138), at(-66, 22, -104), "catedral", 120);
+		look(at(-99, 38, -161), at(-80, 23, -176), "ponte", 120);
+		look(at(-86, 37, -133), at(-66, 17, -110), "catedral", 120);
+		look(at(-142, 29, -108), at(-164, 15, -96), "lago", 120);
+		look(at(0, 30, -146), at(14, 16, -161), "brasas", 120);
 		look(at(-1, 19, -96), at(0, 15, -70), "portao", 120);
 		Vec3 guard = guards().stream().findFirst().map(g -> g.position()).orElse(null);
 		if (guard != null) {
-			look(guard.add(3.5, 4, 7), guard.add(0, 2.6, 0), "esqueleto", 60);
+			float yaw = server.computeOnServer(s -> {
+				SkeletonGuardEntity g = guards(s).get(0);
+				return g.getYRot();
+			});
+			Vec3 front = Vec3.directionFromRotation(0, yaw - 25);
+			look(guard.add(front.x * 6, 3.4, front.z * 6), guard.add(0, 2.8, 0), "esqueleto", 60);
 		}
 		Vec3 trader = server.computeOnServer(s -> {
 			for (net.minecraft.world.entity.Entity e : player(s).level().getAllEntities()) {

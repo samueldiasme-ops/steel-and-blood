@@ -31,6 +31,8 @@ public class CaveMountain {
 	private static final int VOLCANO = 58;
 	private static final int CRATER = 17;
 	private static final int MOUTH = 60;
+	/** Até onde a encosta continua descendo quando o terreno em volta é mais baixo. */
+	private static final int EDGE = RADIUS + 40;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	/** Diz se a caverna já ocupa esse ponto (a montanha não passa por cima). */
@@ -45,7 +47,7 @@ public class CaveMountain {
 	private final Rotation rotation;
 	private final Used used;
 	private final ServerPlayer player;
-	private final int size = RADIUS * 2 + 1;
+	private final int size = EDGE * 2 + 1;
 	private final int[] surface = new int[size * size];
 	private final Random random = new Random(1234);
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -60,9 +62,9 @@ public class CaveMountain {
 		this.player = player;
 		// o chão de antes, medido antes de a caverna ser colocada
 		for (int i = 0; i < surface.length; i++) {
-			int x = CENTER_X - RADIUS + i % size;
-			int z = CENTER_Z - RADIUS + i / size;
-			if (distance(x, z) <= RADIUS) {
+			int x = CENTER_X - EDGE + i % size;
+			int z = CENTER_Z - EDGE + i / size;
+			if (distance(x, z) <= EDGE) {
 				BlockPos world = start.offset(new BlockPos(x, 0, z).rotate(rotation));
 				surface[i] = level.getHeight(Heightmap.Types.WORLD_SURFACE, world.getX(), world.getZ()) - start.getY();
 			}
@@ -100,9 +102,9 @@ public class CaveMountain {
 
 	private static double slope(int x, int z, double d) {
 		if (d >= RADIUS) {
-			return 0;
+			return RADIUS - d;
 		}
-		double foot = Math.min(1, (RADIUS - d) / 14);
+		double foot = Math.min(1, (RADIUS - d) / 34);
 		double h = foot * foot * (3 - 2 * foot) * (15 + 46 * Math.pow(1 - d / RADIUS, 1.4) + noise(x, z));
 		if (d < VOLCANO) {
 			h += 46 * Math.pow(1 - d / VOLCANO, 1.25);
@@ -152,13 +154,16 @@ public class CaveMountain {
 	}
 
 	private void column(int i) {
-		int x = CENTER_X - RADIUS + i % size;
-		int z = CENTER_Z - RADIUS + i / size;
+		int x = CENTER_X - EDGE + i % size;
+		int z = CENTER_Z - EDGE + i / size;
 		double d = distance(x, z);
-		if (d > RADIUS) {
+		if (d > EDGE) {
 			return;
 		}
 		int top = height(x, z);
+		if (top <= surface[i]) {
+			return;
+		}
 		int lowNeighbour = Math.min(Math.min(height(x + 1, z), height(x - 1, z)),
 				Math.min(height(x, z + 1), height(x, z - 1)));
 		int crust = Math.max(top - 6, lowNeighbour - 2);
@@ -198,7 +203,7 @@ public class CaveMountain {
 			}
 		}
 
-		if (!volcano && top > 1 && !used.at(x, top + 1, z) && !mouth(x, top + 1, z) && !mouth(x, top, z)) {
+		if (!volcano && top > surface[i] + 1 && !used.at(x, top + 1, z) && !mouth(x, top + 1, z) && !mouth(x, top, z)) {
 			int k = random.nextInt(100);
 			if (k < 9) {
 				set(x, top + 1, z, (k < 6 ? Blocks.SHORT_GRASS : k < 8 ? Blocks.FERN : Blocks.POPPY).defaultBlockState());
@@ -208,8 +213,8 @@ public class CaveMountain {
 
 	private void tree(int i) {
 		int per = size / 6;
-		int x = CENTER_X - RADIUS + (i % per) * 6 + random.nextInt(4);
-		int z = CENTER_Z - RADIUS + (i / per) * 6 + random.nextInt(4);
+		int x = CENTER_X - EDGE + (i % per) * 6 + random.nextInt(4);
+		int z = CENTER_Z - EDGE + (i / per) * 6 + random.nextInt(4);
 		double d = distance(x, z);
 		if (d > RADIUS - 8 || d < VOLCANO + 10 || random.nextInt(9) == 0 || (Math.abs(x) < 9 && z < 4)) {
 			return;
