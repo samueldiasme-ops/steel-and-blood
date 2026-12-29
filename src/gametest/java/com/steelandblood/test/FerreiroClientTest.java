@@ -420,7 +420,8 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(9)), at.add(0, 2.2, 0));
 		context.waitTicks(36);
 		log("tonto em " + at + ", jogador em " + server.computeOnServer(s -> player(s).position() + " " + player(s).getYRot()));
-		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(9)), at.add(0, 2.2, 0));
+		Vec3 now = server.computeOnServer(s -> boss(s).position().add(Vec3.directionFromRotation(0, boss(s).getYRot() - 25).scale(7)));
+		look(now, server.computeOnServer(s -> boss(s).position()).add(0, 2.6, 0));
 		context.waitTicks(4);
 		context.takeScreenshot("19-tonto");
 		float before = bossHealth();
