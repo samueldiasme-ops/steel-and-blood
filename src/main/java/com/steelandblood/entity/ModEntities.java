@@ -33,8 +33,8 @@ public final class ModEntities {
 	public static final EntityType<SkeletonGuardEntity> SKELETON_GUARD = Registry.register(
 			BuiltInRegistries.ENTITY_TYPE, SKELETON_KEY,
 			EntityType.Builder.of(SkeletonGuardEntity::new, MobCategory.MONSTER)
-					.sized(1.3F, 4.8F)
-					.eyeHeight(4.3F)
+					.sized(1.5F, 4.9F)
+					.eyeHeight(4.4F)
 					.clientTrackingRange(10)
 					.build(SKELETON_KEY));
 
