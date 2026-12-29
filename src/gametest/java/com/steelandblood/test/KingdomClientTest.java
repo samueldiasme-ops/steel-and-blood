@@ -62,6 +62,14 @@ public class KingdomClientTest implements FabricClientGameTest {
 			server.runCommand("gamemode spectator @p");
 			photos();
 
+			tp(580.5, 70, 530.5, 180, 0);
+			context.waitTicks(80);
+			server.runCommand("gamemode survival @p");
+			context.waitTicks(60);
+			check("Metre Mei fala na caverna do reino", context.computeOnClient(c -> com.steelandblood.client.MeiCall.active()), "chamada");
+			context.takeScreenshot("q29-mei");
+			server.runCommand("gamemode spectator @p");
+
 			// o Ferreiro espera na arena
 			tp(768, 30, 760, 0, 0);
 			context.waitTicks(80);
@@ -120,26 +128,15 @@ public class KingdomClientTest implements FabricClientGameTest {
 	}
 
 	private void photos() {
-		look("q02-vila", 340, 96, 700, 395, 72, 645);
-		look("q03-caminho", 432, 74, 640, 400, 71, 640);
-		look("q04-montanha", 400, 100, 540, 400, 130, 392);
-		look("q05-casa-dourada", 418, 180, 424, 400, 172, 392);
-		look("q06-moedas", 400, 169.4, 396, 398, 169, 388);
-		look("q07-arcoiris", 610, 96, 480, 545, 120, 396);
-		look("q08-noite-cama", 160, 102, 172, 112, 82, 116);
-		look("q09-noite-monstro", 112, 70, 139, 112, 73, 100);
-		look("q10-ursinho", 92, 76, 206, 74, 78, 172);
-		look("q11-ampulheta", 160, 92, 690, 112, 92, 664);
-		look("q12-estatua", 186, 84, 744, 172, 80, 712);
-		look("q13-lago", 716, 92, 190, 668, 84, 132);
-		look("q14-fundo-do-lago", 646, 42, 122, 626, 34, 104);
-		look("q15-gigante", 400, 122, 146, 400, 134, 100);
-		look("q16-outono", 236, 92, 470, 196, 96, 432);
-		look("q17-tintas", 742, 88, 392, 706, 84, 360);
-		look("q18-moldura", 60, 92, 420, 0, 90, 380);
-		look("q19-tela", 30, 82, 470, 8, 70, 440);
-		look("q20-caverna", 584, 78, 474, 580, 73, 500);
-		look("q21-de-cima", 400, 250, 720, 400, 90, 400);
-		look("q22-ponte", 470, 72, 628, 452, 65, 612);
+		look("q05-casa-dourada", 428, 176, 432, 400, 170, 392);
+		look("q06-porta-da-casa", 400, 169, 404, 400, 171, 392);
+		look("q08-noite-cama", 122, 84, 176, 112, 80, 118);
+		look("q10-ursinho", 78, 74, 198, 74, 80, 172);
+		look("q13-lago", 700, 84, 186, 668, 84, 132);
+		look("q15-gigante", 408, 126, 134, 400, 140, 100);
+		look("q17-tulipas", 694, 84, 384, 694, 68, 340);
+		look("q23-labirinto", 300, 92, 742, 300, 70, 716);
+		look("q24-moinho", 356, 84, 726, 332, 86, 700);
+		look("q25-boneco", 40, 78, 400, 12, 74, 410);
 	}
 }
