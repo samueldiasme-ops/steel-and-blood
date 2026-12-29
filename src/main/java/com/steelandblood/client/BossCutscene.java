@@ -21,6 +21,8 @@ import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FilmedBoss;
+import com.steelandblood.entity.OctoAnim;
+import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.ShadowHandsEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
@@ -32,7 +34,7 @@ public final class BossCutscene {
 
 	/** Roteiro das cenas de um chefe: câmeras, tremidas, quando o nome entra e sai, e as cores do letreiro. */
 	private record Film(float[][] intro, float[][] death, float[][] introShakes, float[][] deathShakes, float introEnd,
-			float deathEnd, float titleIn, float titleOut, String name, String place, int lineColor, int placeColor) {
+			float deathEnd, float titleIn, float titleOut, String name, String place, String end, float endIn, float endOut, int lineColor, int placeColor) {
 	}
 
 	/** Tick, giro em volta do chefe (0 = de frente), inclinação, distância, altura e avanço do alvo. */
@@ -53,8 +55,20 @@ public final class BossCutscene {
 			{ 80, 26, 9, 7.6F, 1.3F, 0.6F }, { 106, 30, 9, 9.4F, 1.9F, 0.3F }, { 130, 24, 5, 10.2F, 2.5F, 0.4F },
 			{ 146, 18, 2, 8.8F, 2.5F, 0.6F }, { 188, 14, 2, 9.4F, 2.2F, 0.5F }, { 217, 18, 8, 11, 2.3F, 0.3F } };
 	private static final float[][] BED_DEATH = {
-			{ 0, 34, 8, 10.5F, 2.6F, 0.6F }, { 30, 30, 8, 9.4F, 2.0F, 0.8F }, { 60, 24, 12, 7.6F, 1.0F, 1.6F },
-			{ 88, 18, 15, 7.0F, 0.8F, 1.4F }, { 112, 14, 18, 6.6F, 0.8F, 0 }, { 150, 8, 18, 6.0F, 0.8F, 0 } };
+			{ 0, 34, 6, 8.4F, 2.25F, 0.45F }, { 32, 28, 8, 8.1F, 1.91F, 0.45F }, { 52, 24, 12, 8.4F, 1.69F, 0.22F },
+			{ 68, 22, 15, 9.7F, 1.69F, 0.00F }, { 92, 18, 16, 8.7F, 1.46F, 0.34F }, { 104, 12, 14, 5.0F, 1.12F, 1.01F },
+			{ 124, 10, 15, 4.5F, 1.12F, 1.01F }, { 142, 6, 22, 4.6F, 1.35F, 0.45F }, { 162, 2, 24, 4.8F, 1.12F, 0.90F },
+			{ 186, 0, 26, 4.8F, 0.90F, 1.35F }, { 208, -2, 28, 4.4F, 0.45F, 2.25F }, { 216, -2, 28, 4.4F, 0.45F, 2.36F } };
+	private static final float[][] OCTO_INTRO = {
+			{ 0, 26, 11, 9.1F, 1.12F, 0.00F }, { 46, 20, 12, 5.2F, 0.79F, 0.00F }, { 60, 20, 11, 7.3F, 2.25F, 0.00F },
+			{ 74, 22, 15, 8.1F, 0.90F, 0.00F }, { 102, 26, 20, 7.3F, 0.45F, 0.00F }, { 124, 22, 28, 4.7F, 0.22F, 0.00F },
+			{ 144, 22, 8, 7.3F, 2.47F, 0.00F }, { 164, 16, 6, 6.1F, 1.91F, 0.00F }, { 208, 12, 6, 6.4F, 1.80F, 0.00F },
+			{ 234, 14, 9, 8.4F, 2.02F, 0.00F } };
+	private static final float[][] OCTO_DEATH = {
+			{ 0, 22, 9, 7.5F, 2.25F, 0.00F }, { 28, 26, 13, 8.7F, 1.91F, 0.00F }, { 56, 34, 24, 8.7F, 0.90F, 0.00F },
+			{ 72, 26, 18, 5.0F, 0.56F, 0.56F }, { 104, 20, 17, 4.4F, 0.45F, 0.56F }, { 124, 20, 20, 5.0F, 0.22F, 0.34F },
+			{ 138, 18, 17, 5.9F, 1.12F, 1.12F }, { 168, 16, 15, 6.2F, 1.46F, 0.79F }, { 188, 14, 13, 5.5F, 1.01F, 0.56F },
+			{ 208, 14, 13, 6.1F, 1.46F, 1.12F }, { 232, 10, 13, 6.1F, 1.24F, 1.91F }, { 248, 8, 12, 5.2F, 1.01F, 2.70F } };
 
 	/** Tremidas: começo, duração, força e se vai sumindo (1) ou fica igual (0). */
 	private static final Film FORGE = new Film(INTRO, DEATH,
@@ -62,13 +76,20 @@ public final class BossCutscene {
 			new float[][] { { BossAnim.DEATH_SLAM, 9, 0.35F, 1 }, { BossAnim.DEATH_HIT, 9, 0.35F, 1 },
 					{ BossAnim.DEATH_DOWN, 8, 0.25F, 1 },
 					{ BossAnim.DEATH_SHAKE, BossAnim.DEATH_FALL - BossAnim.DEATH_SHAKE, 0.06F, 0 } },
-			BossAnim.INTRO.length, BossAnim.DEATH_CAMERA, 115, 152, "entity.sab.ferreiro_caido", "boss.sab.ferreiro.place",
+			BossAnim.INTRO.length, BossAnim.DEATH_CAMERA, 115, 152, "entity.sab.ferreiro_caido", "boss.sab.ferreiro.place", null, 0, 0,
 			0xD6341E, 0xFF9650);
 	private static final Film BEDROOM = new Film(BED_INTRO, BED_DEATH,
 			new float[][] { { 66, 5, 0.06F, 1 }, { 79, 5, 0.06F, 1 }, { 90, 14, 0.07F, 1 }, { 125, 8, 0.12F, 1 }, { 137, 44, 0.05F, 0 } },
-			new float[][] { { 28, 8, 0.12F, 1 }, { 50, 10, 0.25F, 1 } },
+			new float[][] { { 27, 8, 0.12F, 1 }, { 46, 10, 0.25F, 1 } },
 			BedAnim.INTRO.length, BedAnim.DEATH_CAMERA, BedAnim.TITLE_IN, BedAnim.TITLE_OUT, "entity.sab.cama_andante",
-			"boss.sab.cama.place", 0x8254F0, 0xBEA0FF);
+			"boss.sab.cama.place",
+			"boss.sab.cama.end", 178, 206, 0x8254F0, 0xBEA0FF);
+
+	private static final Film DRAIN = new Film(OCTO_INTRO, OCTO_DEATH,
+			new float[][] { { 52, 9, 0.18F, 1 }, { 74, 5, 0.06F, 1 }, { 85, 16, 0.07F, 1 }, { 126, 10, 0.12F, 1 }, { 154, 52, 0.05F, 0 } },
+			new float[][] { { 2, 24, 0.05F, 0 }, { 38, 8, 0.1F, 1 }, { 121, 8, 0.08F, 1 }, { 175, 10, 0.25F, 1 }, { 208, 9, 0.16F, 1 } },
+			OctoAnim.INTRO.length, OctoAnim.DEATH.length, OctoAnim.TITLE_IN, OctoAnim.TITLE_OUT, "entity.sab.polvo_do_ralo",
+			"boss.sab.polvo.place", "boss.sab.polvo.end", 214, 238, 0x30BEBE, 0x96F0E8);
 
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
@@ -150,7 +171,7 @@ public final class BossCutscene {
 	}
 
 	private static Film film(Entity boss) {
-		return boss instanceof WalkingBedEntity ? BEDROOM : FORGE;
+		return boss instanceof WalkingBedEntity ? BEDROOM : boss instanceof OctopusEntity ? DRAIN : FORGE;
 	}
 
 	/** Onde a câmera está agora; nulo quando não há cena. */
@@ -208,6 +229,8 @@ public final class BossCutscene {
 
 		if (intro) {
 			title(graphics, client, film, time);
+		} else if (film.end != null) {
+			ending(graphics, client, film, time);
 		}
 	}
 
@@ -241,6 +264,23 @@ public final class BossCutscene {
 		text(graphics, client, Component.translatable(film.place).getString(), width / 2.0F,
 				lineY + base * 2.6F + 3, base * 0.45F * (1 - 0.55F * out * out), film.placeColor,
 				Math.clamp((time - film.titleIn - 9) / 6, 0.0F, 1.0F) * (1 - out));
+	}
+
+	/** Uma frase curta fecha a história do chefe. */
+	private static void ending(GuiGraphicsExtractor graphics, Minecraft client, Film film, float time) {
+		float alpha = Math.min(Math.clamp((time - film.endIn) / 12, 0.0F, 1.0F), Math.clamp((film.endOut + 8 - time) / 8, 0.0F, 1.0F));
+
+		if (alpha <= 0) {
+			return;
+		}
+
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		String line = Component.translatable(film.end).getString().toUpperCase(Locale.ROOT);
+		float y = height * 0.8F;
+		graphics.fillGradient(0, (int) (y - height * 0.1F), width, (int) y, 0, (int) (alpha * 110) << 24);
+		graphics.fillGradient(0, (int) y, width, (int) (y + height * 0.1F), (int) (alpha * 110) << 24, 0);
+		text(graphics, client, line, width / 2.0F, y, Math.min(3, width * 0.5F / client.font.width(line)), film.placeColor, alpha);
 	}
 
 	private static void text(GuiGraphicsExtractor graphics, Minecraft client, String text, float x, float y,

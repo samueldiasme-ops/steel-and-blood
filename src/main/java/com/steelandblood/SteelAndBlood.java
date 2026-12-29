@@ -15,6 +15,7 @@ import com.steelandblood.world.PaintedKingdom;
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.ModEntities;
+import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 import com.steelandblood.item.ModItems;
 
@@ -39,6 +40,7 @@ public class SteelAndBlood implements ModInitializer {
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
-						&& (FerreiroEntity.isWatching(player) || WalkingBedEntity.isWatching(player))));
+						&& (FerreiroEntity.isWatching(player) || WalkingBedEntity.isWatching(player)
+								|| OctopusEntity.isWatching(player))));
 	}
 }

@@ -1,0 +1,719 @@
+package com.steelandblood.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import com.steelandblood.client.BossCutscene;
+import com.steelandblood.entity.KeeperEntity;
+import com.steelandblood.entity.ModEntities;
+import com.steelandblood.entity.OctoAnim;
+import com.steelandblood.entity.OctopusEntity;
+import com.steelandblood.entity.PlankEntity;
+import com.steelandblood.entity.SailorEntity;
+import com.steelandblood.entity.UmbrellaEntity;
+import com.steelandblood.item.ModItems;
+import com.steelandblood.world.DrainArena;
+import com.steelandblood.world.KeeperArena;
+
+/** Lago Fundo: mapa, Faroleiro, lanterna, Polvo do Ralo, corrente, tábuas e mobs. */
+public class LakeClientTest implements FabricClientGameTest {
+	private static final BlockPos DRAIN = new BlockPos(706, 63, 184);
+	private static final BlockPos RING = new BlockPos(684, 65, 231);
+	private static final Vec3 HOME = Vec3.atBottomCenterOf(DRAIN);
+	private static final Vec3 SAND = Vec3.atBottomCenterOf(RING);
+
+	private final List<String> failures = new ArrayList<>();
+	private ClientGameTestContext context;
+	private TestServerContext server;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		this.context = context;
+		context.runOnClient(client -> {
+			client.options.languageCode = "pt_br";
+			client.getLanguageManager().setSelected("pt_br");
+			client.reloadResourcePacks();
+			client.options.renderDistance().set(12);
+		});
+		context.waitTicks(100);
+
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			server = world.getServer();
+			context.waitTicks(40);
+			server.runCommand("gamemode creative @p");
+			server.runCommand("execute as @p run sab quadro");
+			context.waitTicks(60);
+			scenery();
+			keeper();
+			lantern();
+			octopus();
+			octopusDeath();
+			mobs();
+			items();
+		}
+
+		log("FIM falhas=" + failures.size());
+
+		if (!failures.isEmpty()) {
+			throw new AssertionError(String.join("; ", failures));
+		}
+	}
+
+	// ---------- ajudas
+
+	private static void log(String message) {
+		System.out.println("SABTEST " + message);
+	}
+
+	private void check(String name, boolean ok, String detail) {
+		log((ok ? "OK    " : "FALHA ") + name + " (" + detail + ")");
+
+		if (!ok) {
+			failures.add(name + " " + detail);
+		}
+	}
+
+	private static ServerPlayer player(MinecraftServer s) {
+		return s.getPlayerList().getPlayers().get(0);
+	}
+
+	private static OctopusEntity octo(MinecraftServer s) {
+		return player(s).level().getEntities(ModEntities.OCTOPUS, boss -> true).get(0);
+	}
+
+	private static KeeperEntity keeper(MinecraftServer s) {
+		return player(s).level().getEntities(ModEntities.KEEPER, boss -> true).get(0);
+	}
+
+	private void tp(double x, double y, double z, double yaw, double pitch) {
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+	}
+
+	private void photo(String name) {
+		context.takeScreenshot(name);
+		log("foto " + name);
+	}
+
+	private void restore() {
+		server.runOnServer(s -> {
+			ServerPlayer player = player(s);
+			player.removeAllEffects();
+			player.setHealth(player.getMaxHealth());
+			player.getFoodData().setFoodLevel(10);
+			player.setAirSupply(player.getMaxAirSupply());
+			player.invulnerableTime = 0;
+		});
+	}
+
+	private float health() {
+		return server.computeOnServer(s -> player(s).getHealth());
+	}
+
+	private void hold(Item item, boolean off) {
+		server.runOnServer(s -> player(s).setItemInHand(off ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
+				item == null ? ItemStack.EMPTY : new ItemStack(item)));
+		context.waitTicks(3);
+	}
+
+	private void outside(boolean on) {
+		context.runOnClient(client -> client.options.setCameraType(on ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
+	}
+
+	private Vec3 where() {
+		return context.computeOnClient(c -> c.player.position());
+	}
+
+	private int count(Item item, Vec3 at, double range) {
+		return server.computeOnServer(s -> {
+			int total = 0;
+
+			for (ItemEntity entity : player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(range))) {
+				total += entity.getItem().is(item) ? entity.getItem().getCount() : 0;
+			}
+
+			for (int i = 0; i < player(s).getInventory().getContainerSize(); i++) {
+				ItemStack stack = player(s).getInventory().getItem(i);
+				total += stack.is(item) ? stack.getCount() : 0;
+			}
+
+			return total;
+		});
+	}
+
+	// ---------- partes
+
+	private void scenery() {
+		server.runCommand("time set 5000");
+		server.runCommand("gamerule minecraft:advance_time false");
+		tp(640, 118, 262, 197, 34);
+		context.waitTicks(320);
+		photo("l01-lago");
+		tp(598, 80, 204, 172, 22);
+		context.waitTicks(120);
+		photo("l02-pato");
+		tp(592, 78, 102, 180, 14);
+		context.waitTicks(120);
+		photo("l03-castelo");
+		tp(622, 52, 176, 200, 22);
+		context.waitTicks(100);
+		photo("l04-recife");
+		tp(753, 53, 128, 180, 4);
+		context.waitTicks(140);
+		photo("l05-templo");
+		tp(706, 92, 224, 180, 46);
+		context.waitTicks(140);
+		photo("l06-arena");
+		int corals = server.computeOnServer(s -> {
+			int total = 0;
+
+			for (BlockPos pos : BlockPos.betweenClosed(600, 25, 150, 630, 61, 180)) {
+				var state = player(s).level().getBlockState(pos);
+				total += net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().contains("coral") ? 1 : 0;
+			}
+
+			return total;
+		});
+		check("recifes vivos", corals > 200, corals + " blocos");
+	}
+
+	private void begin(int attack) {
+		server.runOnServer(s -> keeper(s).begin(attack, player(s)));
+	}
+
+	private void keeper() {
+		tp(SAND.x, SAND.y + 9, SAND.z + 17, 180, 34);
+		context.waitTicks(120);
+		photo("f01-espaco");
+		check("sete pedras de pé", server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING)) == 7, "pedras");
+		server.runOnServer(s -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level())
+				.withSuppressedOutput(), "summon minecraft:zombie 688 65 228"));
+		context.waitTicks(4);
+		int intruders = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(RING).inflate(15),
+				m -> !(m instanceof KeeperEntity)).size());
+		check("nenhum mob nasce no espaço do Faroleiro", intruders == 0, "achados " + intruders);
+		server.runCommand("gamemode survival @p");
+		tp(SAND.x, SAND.y, SAND.z + 12, 180, -6);
+		context.waitTicks(26);
+		check("ele acorda", server.computeOnServer(s -> keeper(s).isLit()), "luz");
+		photo("f02-acorda");
+		server.runOnServer(s -> keeper(s).setPassive(true));
+		context.waitTicks(40);
+		Vec3 rock = server.computeOnServer(s -> KeeperArena.center(RING, 0));
+		Vec3 behind = SAND.add(rock.subtract(SAND).normalize().scale(10.2));
+
+		// atrás da pedra: protegido até ela quebrar
+		stageKeeper(behind);
+		begin(KeeperEntity.BEAM);
+		outside(true);
+		context.waitTicks(50);
+		photo("f03-luz");
+		check("a pedra protege da luz", health() == 20, "vida " + health());
+		context.waitTicks(48);
+		check("a luz quebra a pedra em 3 s", !server.computeOnServer(s -> KeeperArena.stands(player(s).level(), RING, 0)), "pedra");
+		context.waitTicks(20);
+		check("sem pedra, a luz queima", health() < 20, "vida " + health());
+		photo("f04-pedra-quebrada");
+		context.waitTicks(20);
+
+		// ancorada na pedra: presa
+		rock = server.computeOnServer(s -> KeeperArena.center(RING, 1));
+		Vec3 dir = rock.subtract(SAND).normalize();
+		stageKeeper(SAND.add(dir.scale(13)));
+		server.runOnServer(s -> {
+			Vec3 at = SAND.add(KeeperArena.center(RING, 1).subtract(SAND).normalize().scale(4));
+			keeper(s).snapTo(at.x, at.y, at.z, 0, 0);
+			keeper(s).begin(KeeperEntity.SMASH, player(s));
+		});
+		context.waitTicks(40);
+		check("a âncora prende na pedra", server.computeOnServer(s -> keeper(s).animId()) == KeeperEntity.STUCK, "animação");
+		check("e a pedra quebra", !server.computeOnServer(s -> KeeperArena.stands(player(s).level(), RING, 1)), "pedra");
+		photo("f05-presa");
+		context.waitTicks(50);
+
+		// ancorada no jogador
+		stageKeeper(SAND.add(0, 0, 3.7));
+		begin(KeeperEntity.SMASH);
+		context.waitTicks(30);
+		check("ancorada tira 3 corações", health() == 14, "vida " + health());
+		context.waitTicks(30);
+
+		// puxão, com e sem pedra
+		stageKeeper(SAND.add(KeeperArenaDirection(3).scale(10.4)));
+		begin(KeeperEntity.AIM);
+		context.waitTicks(24);
+		photo("f06-ancora-voando");
+		context.waitTicks(30);
+		check("a pedra vai no lugar do jogador", health() == 20
+				&& !server.computeOnServer(s -> KeeperArena.stands(player(s).level(), RING, 3)), "vida " + health());
+		stageKeeper(SAND.add(KeeperArenaDirection(0).scale(9)));
+		begin(KeeperEntity.AIM);
+		context.waitTicks(27);
+		photo("f07-puxao");
+		context.waitTicks(30);
+		check("puxão com beliscão tira 2 corações", health() == 16, "vida " + health());
+		int before = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
+		context.waitTicks(320);
+		int after = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
+		check("a maré traz pedra nova", after > before, before + " para " + after);
+
+		// luta sozinho e morte
+		server.runOnServer(s -> keeper(s).setPassive(false));
+		boolean[] used = new boolean[10];
+
+		for (int i = 0; i < 60; i++) {
+			context.waitTicks(10);
+			restore();
+			used[server.computeOnServer(s -> keeper(s).animId())] = true;
+		}
+
+		check("ele ataca sozinho", (used[3] ? 1 : 0) + (used[4] ? 1 : 0) + (used[6] || used[7] ? 1 : 0) >= 2,
+				"luz " + used[3] + ", âncora " + used[4] + ", puxão " + (used[6] || used[7]));
+		server.runOnServer(s -> {
+			keeper(s).setPassive(true);
+			keeper(s).setHealth(1);
+		});
+		context.waitTicks(8);
+		stageKeeper(SAND.add(0, 0, 7));
+		server.runOnServer(s -> {
+			keeper(s).play(KeeperEntity.IDLE);
+			keeper(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20);
+		});
+		context.waitTicks(30);
+		photo("f08-morte");
+		context.waitTicks(40);
+		check("solta uma lanterna", count(ModItems.KEEPER_LANTERN, SAND, 20) == 1, "lanternas " + count(ModItems.KEEPER_LANTERN, SAND, 20));
+		photo("f09-lanterna");
+		outside(false);
+	}
+
+	private static Vec3 KeeperArenaDirection(int rock) {
+		return KeeperArena.center(RING, rock).subtract(SAND).multiply(1, 0, 1).normalize();
+	}
+
+	/** Faroleiro no meio e o jogador no lugar dado, olhando para ele. */
+	private void stageKeeper(Vec3 at) {
+		server.runOnServer(s -> {
+			KeeperEntity keeper = keeper(s);
+			keeper.getNavigation().stop();
+			keeper.play(KeeperEntity.IDLE);
+			keeper.snapTo(SAND.x, SAND.y, SAND.z, 0, 0);
+		});
+		Vec3 way = SAND.subtract(at);
+		tp(at.x, at.y, at.z, Math.toDegrees(Math.atan2(way.z, way.x)) - 90, 0);
+		context.waitTicks(6);
+		server.runOnServer(s -> {
+			KeeperEntity keeper = keeper(s);
+			keeper.getNavigation().stop();
+			keeper.play(KeeperEntity.IDLE);
+			keeper.snapTo(SAND.x, SAND.y, SAND.z, 0, 0);
+		});
+		restore();
+	}
+
+	private void lantern() {
+		server.runOnServer(s -> player(s).getInventory().clearContent());
+		tp(690, 64, 140, 0, 10);
+		context.waitTicks(40);
+		check("sem lanterna, afunda", where().y < 62.8, "y " + where().y);
+		hold(ModItems.KEEPER_LANTERN, true);
+		context.waitTicks(40);
+		double y = where().y;
+		check("com a lanterna, sobe e fica de pé na água", y > 62.88 && y < 63.05, "y " + y);
+		context.getInput().holdKeyFor(options -> options.keyUp, 30);
+		check("e anda sobre a água", where().z > 143 && where().y > 62.88, "foi até " + where());
+		outside(true);
+		photo("a01-andando-na-agua");
+		outside(false);
+		context.getInput().holdKeyFor(options -> options.keyShift, 25);
+		check("agachado, mergulha", where().y < 62.7, "y " + where().y);
+		context.waitTicks(30);
+	}
+
+	private void beginOcto(OctoAnim attack) {
+		server.runOnServer(s -> octo(s).begin(attack, player(s)));
+	}
+
+	/** Jogador a esta distância do ralo, ao sul, com ou sem lanterna. */
+	private void stageOcto(double distance, boolean lantern) {
+		hold(lantern ? ModItems.KEEPER_LANTERN : null, true);
+		server.runOnServer(s -> octo(s).play(OctoAnim.IDLE));
+		tp(HOME.x, HOME.y + 0.1, HOME.z + distance, 180, -8);
+		context.waitTicks(8);
+		restore();
+	}
+
+	private void octopus() {
+		hold(null, true);
+		server.runOnServer(s -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level())
+				.withSuppressedOutput(), "summon minecraft:squid 716 62 184"));
+		context.waitTicks(5);
+		int intruders = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(DRAIN).inflate(23),
+				m -> !(m instanceof OctopusEntity)).size());
+		check("nenhum mob nasce na arena do Polvo", intruders == 0, "achados " + intruders);
+		check("cinco tábuas", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PLANK, p -> true).size()) == 5, "tábuas");
+		tp(HOME.x, HOME.y + 1, HOME.z + 16, 180, 0);
+		context.waitTicks(14);
+		check("a cena começa", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		context.waitTicks(12);
+		photo("p01-tampa");
+		context.waitTicks(66);
+		photo("p02-tentaculos");
+		context.waitTicks(28);
+		photo("p03-olhos");
+		context.waitTicks(48);
+		photo("p04-rugido");
+		context.waitTicks(20);
+		photo("p05-nome");
+		check("a entrada se fecha", server.computeOnServer(s -> DrainArena.isGateClosed(player(s).level(), DRAIN)), "portão");
+		context.waitTicks(70);
+		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		server.runOnServer(s -> octo(s).setPassive(true));
+		check("vida do Polvo", server.computeOnServer(s -> octo(s).getMaxHealth()) == 800, "vida");
+		check("ninguém se machuca na cena", health() == 20, "vida " + health());
+
+		// corrente em espiral
+		stageOcto(15, false);
+		Vec3 a = where();
+		context.waitTicks(60);
+		Vec3 b = where();
+		double turn = Math.toDegrees(Math.atan2(b.z - HOME.z, b.x - HOME.x) - Math.atan2(a.z - HOME.z, a.x - HOME.x));
+		double in = a.subtract(HOME).horizontalDistance() - b.subtract(HOME).horizontalDistance();
+		check("a corrente leva em espiral", turn > 8 && in > 0.3, String.format(Locale.ROOT, "girou %.1f graus, entrou %.2f blocos", turn, in));
+		stageOcto(15, true);
+		a = where();
+		context.waitTicks(60);
+		b = where();
+		check("com a lanterna, não leva", a.distanceTo(b) < 0.3 && b.y > 62.88, "andou " + a.distanceTo(b));
+		outside(true);
+		photo("p06-luta");
+
+		// tampa giratória
+		stageOcto(8, true);
+		beginOcto(OctoAnim.LID);
+		context.waitTicks(40);
+		photo("p07-tampa-girando");
+		context.waitTicks(70);
+		check("tampa tira 3 corações por volta", health() == 14 || health() == 8 || health() == 2, "vida " + health());
+
+		// barcada
+		stageOcto(10, true);
+		beginOcto(OctoAnim.BOAT_10);
+		context.waitTicks(14);
+		photo("p08-sombra-do-barco");
+		context.waitTicks(10);
+		photo("p09-barcada");
+		check("barcada tira 4 corações", health() == 12, "vida " + health());
+		context.waitTicks(80);
+
+		// tinta
+		stageOcto(11, true);
+		beginOcto(OctoAnim.INK);
+		context.waitTicks(56);
+		photo("p10-tinta");
+		check("tinta tira 1 coração", health() == 18 || health() == 16, "vida " + health());
+		check("a poça deixa lento", server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)), "efeito");
+		context.waitTicks(20);
+
+		// metade da vida
+		stageOcto(12, true);
+		server.runOnServer(s -> octo(s).setHealth(390));
+		context.waitTicks(42);
+		photo("p11-metade");
+		context.waitTicks(60);
+		check("segunda fase", server.computeOnServer(s -> octo(s).isSecondPhase()), "fase");
+
+		// redemoinho sem e com lanterna
+		stageOcto(12, false);
+		beginOcto(OctoAnim.WHIRL);
+		context.waitTicks(70);
+		photo("p12-redemoinho");
+		context.waitTicks(70);
+		check("redemoinho morde 5 corações", health() == 10, "vida " + health());
+		stageOcto(12, true);
+		beginOcto(OctoAnim.WHIRL);
+		context.waitTicks(20);
+		double start = where().subtract(HOME).horizontalDistance();
+		context.getInput().holdKeyFor(options -> options.keyDown, 80);
+		double end = where().subtract(HOME).horizontalDistance();
+		check("com a lanterna, dá para ir contra", end > start - 0.5 && health() == 20,
+				String.format(Locale.ROOT, "de %.1f para %.1f blocos, vida %.0f", start, end, health()));
+		context.waitTicks(40);
+
+		// onda, parado e pulando
+		stageOcto(9, true);
+		beginOcto(OctoAnim.WAVE);
+		context.waitTicks(37);
+		photo("p13-onda");
+		context.waitTicks(20);
+		check("onda tira 3 corações", health() == 14, "vida " + health());
+		context.waitTicks(20);
+		stageOcto(9, true);
+		beginOcto(OctoAnim.WAVE);
+		context.waitTicks(33);
+		context.getInput().holdKeyFor(options -> options.keyJump, 4);
+		context.waitTicks(30);
+		check("pular livra da onda", health() == 20, "vida " + health());
+
+		// tábua leva o jogador
+		hold(null, true);
+		Vec3 plank = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PLANK, p -> true).get(0).position());
+		tp(plank.x, plank.y + 0.5, plank.z, 180, 20);
+		context.waitTicks(40);
+		photo("p14-tabua");
+		double gap = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PLANK, p -> true).stream()
+				.mapToDouble(p -> p.position().subtract(player(s).position()).horizontalDistance()).min().orElse(99));
+		check("a tábua carrega o jogador", gap < 1.3 && where().y > 62.95, "distância " + gap + ", y " + where().y);
+
+		// a IA usa todos os golpes
+		hold(ModItems.KEEPER_LANTERN, true);
+		tp(HOME.x, HOME.y + 0.1, HOME.z + 12, 180, 0);
+		server.runOnServer(s -> octo(s).setPassive(false));
+		java.util.Set<OctoAnim> used = java.util.EnumSet.noneOf(OctoAnim.class);
+
+		for (int i = 0; i < 150 && used.size() < 6; i++) {
+			context.waitTicks(10);
+			restore();
+			used.add(server.computeOnServer(s -> octo(s).anim()));
+		}
+
+		check("usa golpes variados", used.size() >= 5, used.toString());
+		server.runOnServer(s -> octo(s).setPassive(true));
+		context.waitTicks(120);
+	}
+
+	private int water() {
+		return server.computeOnServer(s -> {
+			int total = 0;
+
+			for (BlockPos pos : BlockPos.betweenClosed(DRAIN.offset(-16, -3, -16), DRAIN.offset(16, -1, 16))) {
+				total += player(s).level().getBlockState(pos).is(Blocks.WATER) ? 1 : 0;
+			}
+
+			return total;
+		});
+	}
+
+	private void octopusDeath() {
+		outside(false);
+		int full = water();
+		stageOcto(11, true);
+		server.runOnServer(s -> {
+			octo(s).setHealth(1);
+			octo(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20);
+		});
+		context.waitTicks(20);
+		check("cena da morte", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		context.waitTicks(28);
+		photo("p15-girando");
+		context.waitTicks(46);
+		photo("p16-pendurado");
+		context.waitTicks(26);
+		int dry = water();
+		check("a água da arena desce", dry < full / 20, full + " para " + dry);
+		context.waitTicks(34);
+		photo("p17-tentaculo");
+		context.waitTicks(28);
+		photo("p18-tampa");
+		context.waitTicks(46);
+		photo("p19-patinho");
+		context.waitTicks(40);
+		int back = water();
+		check("a água volta", back == full, full + " e " + back);
+		check("ele some", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.OCTOPUS, b -> true).isEmpty()), "chefe");
+		check("a entrada abre", !server.computeOnServer(s -> DrainArena.isGateClosed(player(s).level(), DRAIN)), "portão");
+		check("solta a Tampa e a Corrente", count(ModItems.DRAIN_PLUG, HOME, 26) == 1 && count(ModItems.DRAIN_CHAIN, HOME, 26) == 1,
+				count(ModItems.DRAIN_PLUG, HOME, 26) + " e " + count(ModItems.DRAIN_CHAIN, HOME, 26));
+		context.waitTicks(10);
+		photo("p20-depois");
+	}
+
+	private <T extends Mob> T mob(MinecraftServer s, net.minecraft.world.entity.EntityType<T> type, Vec3 at) {
+		ServerLevel level = player(s).level();
+		T mob = type.create(level, EntitySpawnReason.COMMAND);
+		mob.snapTo(at.x, at.y, at.z, 0, 0);
+		mob.setPersistenceRequired();
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	private void mobs() {
+		// praia a leste do Faroleiro, fora das áreas dos chefes
+		Vec3 beach = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+
+			for (int x = 712; x < 742; x++) {
+				for (int z = 216; z < 236; z++) {
+					int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+					boolean flat = true;
+
+					for (int dx = -4; dx <= 4 && flat; dx++) {
+						for (int dz = -4; dz <= 4 && flat; dz++) {
+							flat = Math.abs(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= 1
+									&& level.getFluidState(new BlockPos(x + dx, y - 1, z + dz)).isEmpty();
+						}
+					}
+
+					if (flat) {
+						return new Vec3(x + 0.5, y, z + 0.5);
+					}
+				}
+			}
+
+			return new Vec3(724.5, 66, 222.5);
+		});
+		log("praia " + beach);
+		hold(null, true);
+		server.runOnServer(s -> player(s).getInventory().clearContent());
+		server.runCommand("gamemode creative @p");
+		tp(beach.x, beach.y, beach.z + 4, 180, -4);
+		context.waitTicks(80);
+		server.runOnServer(s -> {
+			player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			player(s).level().getEntities(ModEntities.SAILOR, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			mob(s, ModEntities.UMBRELLA, beach.add(-1.6, 1.6, -1)).setNoAi(true);
+			mob(s, ModEntities.SAILOR, beach.add(1.5, 0, 0)).setNoAi(true);
+		});
+		context.waitTicks(20);
+		photo("m01-mobs");
+		server.runOnServer(s -> {
+			player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			player(s).level().getEntities(ModEntities.SAILOR, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+		});
+		server.runCommand("gamemode survival @p");
+		restore();
+		server.runOnServer(s -> mob(s, ModEntities.UMBRELLA, beach.add(0, 2, -5)).begin(player(s)));
+		context.waitTicks(12);
+		photo("m02-aviso");
+		context.waitTicks(8);
+		photo("m03-raio");
+		context.waitTicks(4);
+		check("raio tira 2,5 corações", health() == 15, "vida " + health());
+		server.runOnServer(s -> player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).forEach(net.minecraft.world.entity.Entity::discard));
+		restore();
+		server.runOnServer(s -> mob(s, ModEntities.SAILOR, beach.add(0, 0, 2.2)));
+
+		for (int i = 0; i < 100 && health() == 20; i++) {
+			context.waitTick();
+		}
+
+		check("marujo tira 1 coração", health() == 18, "vida " + health());
+		photo("m04-marujo");
+		boolean safe = server.computeOnServer(s -> {
+			SailorEntity sailor = player(s).level().getEntities(ModEntities.SAILOR, m -> true).get(0);
+			sailor.hide();
+			return true;
+		});
+		context.waitTicks(20);
+		boolean blocked = server.computeOnServer(s -> {
+			SailorEntity sailor = player(s).level().getEntities(ModEntities.SAILOR, m -> true).get(0);
+			float before = sailor.getHealth();
+			sailor.hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 8);
+			return sailor.isShut() && sailor.getHealth() == before;
+		});
+		check("fechado, não leva dano", safe && blocked, "garrafa");
+		photo("m05-fechado");
+		int[] loot = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+			int[] out = new int[4];
+			LivingEntity umbrella = ModEntities.UMBRELLA.create(level, EntitySpawnReason.COMMAND);
+			LivingEntity sailor = ModEntities.SAILOR.create(level, EntitySpawnReason.COMMAND);
+
+			for (int i = 0; i < 1000; i++) {
+				umbrella.dropFromLootTable(level, level.damageSources().generic(), true, umbrella.getLootTable().orElseThrow(), stack -> {
+					out[0] += stack.is(Items.PRISMARINE_CRYSTALS) ? stack.getCount() : 0;
+					out[1] += stack.is(ModItems.STORM_UMBRELLA) ? 1 : 0;
+				});
+				sailor.dropFromLootTable(level, level.damageSources().generic(), true, sailor.getLootTable().orElseThrow(), stack -> {
+					out[2] += stack.is(Items.EXPERIENCE_BOTTLE) ? stack.getCount() : 0;
+					out[3] += stack.is(Items.NAUTILUS_SHELL) ? 1 : 0;
+				});
+			}
+
+			return out;
+		});
+		check("drops dos mobs", loot[0] > 1700 && loot[1] > 60 && loot[1] < 145 && loot[2] > 1300 && loot[3] > 60 && loot[3] < 145,
+				"cristais " + loot[0] + ", guarda-chuvas " + loot[1] + ", XP " + loot[2] + ", conchas " + loot[3]);
+		server.runOnServer(s -> player(s).level().getEntities(ModEntities.SAILOR, m -> true).forEach(net.minecraft.world.entity.Entity::discard));
+		context.waitTicks(330);
+		int born = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.SAILOR, m -> true).size()
+				+ player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).size());
+		check("os mobs nascem no lago", born > 0, born + " em volta");
+		restore();
+	}
+
+	private void items() {
+		server.runOnServer(s -> {
+			player(s).level().getEntities(ModEntities.SAILOR, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+		});
+		// guarda-chuva: cair de 25 blocos sem se machucar
+		hold(ModItems.STORM_UMBRELLA, false);
+		restore();
+		tp(724, 92, 224, 180, 20);
+		context.waitTicks(20);
+		outside(true);
+		photo("i01-guarda-chuva");
+		outside(false);
+		double height = where().y;
+		context.waitTicks(20);
+		check("o guarda-chuva faz cair devagar", height - where().y < 4, "desceu " + (height - where().y) + " em 1 s");
+		server.runCommand("gamemode creative @p");
+		// corrente: puxa um zumbi
+		tp(SAND.x, SAND.y, SAND.z + 6, 180, 0);
+		context.waitTicks(10);
+		server.runCommand("gamemode survival @p");
+		hold(ModItems.DRAIN_CHAIN, false);
+		server.runOnServer(s -> {
+			Mob zombie = net.minecraft.world.entity.EntityType.SHEEP.create(player(s).level(), EntitySpawnReason.COMMAND);
+			zombie.setCustomName(net.minecraft.network.chat.Component.literal("alvo"));
+			zombie.snapTo(SAND.x, SAND.y, SAND.z - 5, 0, 0);
+			player(s).level().addFreshEntity(zombie);
+		});
+		context.waitTicks(5);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(3);
+		photo("i02-corrente");
+		context.waitTicks(25);
+		double gap = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(RING).inflate(16),
+				m -> m.hasCustomName()).stream().mapToDouble(m -> m.distanceTo(player(s))).min().orElse(99));
+		check("a corrente puxa o bicho", gap < 5, "ficou a " + gap + " blocos");
+		// itens na mão e na mochila
+		server.runOnServer(s -> {
+			player(s).getInventory().clearContent();
+			player(s).getInventory().setItem(0, new ItemStack(ModItems.KEEPER_LANTERN));
+			player(s).getInventory().setItem(1, new ItemStack(ModItems.STORM_UMBRELLA));
+			player(s).getInventory().setItem(2, new ItemStack(ModItems.DRAIN_PLUG));
+			player(s).getInventory().setItem(3, new ItemStack(ModItems.DRAIN_CHAIN));
+		});
+		context.waitTicks(10);
+		photo("i03-lanterna-na-mao");
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitTicks(10);
+		photo("i04-mochila");
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+	}
+}

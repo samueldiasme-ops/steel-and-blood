@@ -12,6 +12,9 @@ import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FerreiroEntity;
+import com.steelandblood.entity.KeeperEntity;
+import com.steelandblood.entity.OctoAnim;
+import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
 /** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores e das Bigorninhas aliadas. */
@@ -31,6 +34,7 @@ final class BossHud {
 
 		LivingEntity boss = null;
 		boolean second = false;
+		boolean halves = true;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (entity.position().distanceTo(client.player.position()) >= 36) {
@@ -41,6 +45,20 @@ final class BossHud {
 					&& (found.isAlive() || found.anim() == BossAnim.DEATH_LOW || found.anim() == BossAnim.DEATH_WALK)) {
 				boss = found;
 				second = !found.isChained();
+				break;
+			}
+
+			if (entity instanceof OctopusEntity found && found.isAlive() && found.anim() != OctoAnim.SLEEP) {
+				boss = found;
+				second = found.isSecondPhase();
+				break;
+			}
+
+			// mini chefe: uma fase só, sem o risco da metade
+			if (entity instanceof KeeperEntity found && found.isAlive() && found.isLit()
+					&& found.distanceTo(client.player) < 24) {
+				boss = found;
+				halves = false;
 				break;
 			}
 
@@ -66,7 +84,9 @@ final class BossHud {
 		graphics.fill(left, top, left + width, top + 6, 0xFF3A1A1C);
 		graphics.fill(left, top, left + Math.round(width * ratio), top + 6, second ? 0xFFFF7A1A : 0xFFC8322C);
 		// o risco da segunda fase
-		graphics.fill(left + width / 2 - 1, top - 4, left + width / 2 + 1, top + 10, 0xFFFFE9B0);
+		if (halves) {
+			graphics.fill(left + width / 2 - 1, top - 4, left + width / 2 + 1, top + 10, 0xFFFFE9B0);
+		}
 
 		pets(graphics, client, party(graphics, client, boss));
 	}

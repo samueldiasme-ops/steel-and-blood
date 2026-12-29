@@ -142,6 +142,12 @@ final class PaintedMap {
 		return biome(x >> 2, z >> 2) == ENDLESS_NIGHT;
 	}
 
+	private static final int LAKE = 4;
+
+	boolean isLake(int x, int z) {
+		return biome(x >> 2, z >> 2) == LAKE;
+	}
+
 	interface Painter {
 		void set(int x, int y, int z, BlockState state);
 	}

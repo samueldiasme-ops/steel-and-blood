@@ -23,7 +23,7 @@ public enum BedAnim {
 	BITE("bite", 8, false),
 	CHEW("chew", 24, true),
 	SPIT("spit", 30, false),
-	DEATH("death", 160, false);
+	DEATH("death", 216, false);
 
 	/** Pulo: sai do chão e cai. */
 	public static final int JUMP_UP = 11;
@@ -36,7 +36,7 @@ public enum BedAnim {
 	/** O nome aparece e some na apresentação. */
 	public static final int TITLE_IN = 147;
 	public static final int TITLE_OUT = 198;
-	public static final int DEATH_CAMERA = 150;
+	public static final int DEATH_CAMERA = 215;
 
 	public static final List<String> FILES = Arrays.stream(values()).map(anim -> anim.file).toList();
 

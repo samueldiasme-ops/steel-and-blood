@@ -1033,22 +1033,48 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		setDeltaMovement(Vec3.ZERO);
 		int t = animTicks;
 
-		if (t == 28 || t == 50) {
-			impact(level, position(), 60, 1.8, ModEntities.BED_SLAM, t == 50 ? 2.4F : 1.4F);
+		if (t == 27 || t == 46) {
+			impact(level, position(), 60, 1.8, ModEntities.BED_SLAM, t == 46 ? 2.4F : 1.4F);
 		}
 
+		// a porta do quarto se abre, e a luz entra
 		if (t == 62) {
-			sound(ModEntities.BED_DEATH, 2.4F, 1.0F);
+			sound(ModEntities.BED_DOOR, 2.4F, 1.0F);
 		}
 
-		// encolhe de volta para o tamanho de um medo de criança
-		if (t > 90 && t < 112) {
-			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 2, 1.8, 0.7, 1.8, 0.05);
-			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 6, 1.2, 0.2, 1.2, 0.03);
+		if (t == 76) {
+			sound(ModEntities.BED_GROWL, 1.2F, 1.5F);
 		}
 
-		if (t == 112) {
-			sound(ModEntities.BED_LULLABY, 2.0F, 1.2F);
+		// o medo encolhe até caber embaixo de uma cama de verdade
+		if (t == 86) {
+			sound(ModEntities.BED_SHRINK, 2.0F, 1.0F);
+		}
+
+		if (t > 86 && t < 104) {
+			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.5, getZ(), 7, 1.3, 0.4, 1.3, 0.04);
+		}
+
+		if (t == 127 || t == 140) {
+			sound(t == 127 ? ModEntities.BED_JUMP : ModEntities.BED_BLANKET, 0.9F, 1.6F);
+		}
+
+		// o olho do ursinho cai e rola pelo tapete
+		if (t == 148) {
+			sound(ModEntities.BED_BUTTON, 1.8F, 1.0F);
+		}
+
+		if (t == 162) {
+			sound(ModEntities.BED_LULLABY, 2.0F, 1.0F);
+		}
+
+		if (t == 180) {
+			sound(ModEntities.BED_DOOR, 1.4F, 0.8F);
+		}
+
+		if (t == 211) {
+			sound(ModEntities.BED_LULLABY, 1.4F, 1.5F);
+			level.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 40, 1.0, 0.6, 1.0, 0.05);
 			reward(level);
 		}
 

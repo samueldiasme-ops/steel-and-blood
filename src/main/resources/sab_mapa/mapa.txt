@@ -137,6 +137,8 @@ marco 729 53 532 299 130
 marco 732 53 539 291 131
 marco 734 53 548 283 6
 cama 112 69 174
+polvo 706 63 184
+faroleiro 684 65 231
 garimpeiro 602 63 549
 garimpeiro 642 58 572
 garimpeiro 597 54 609
@@ -167,6 +169,8 @@ placa 83 68 183|Voce viu|meu olho?|Caiu longe|daqui
 placa 134 69 189|So uma cama|no meio do|tapete...|NAO DEITE
 placa 116 73 679|O tempo parou|no dia em que|esqueceram|este lugar
 placa 672 70 139|A luz apagou|e ela subiu|do fundo|
+placa 678 65 249|Cuidado com|a luz dele.|Pedra segura,|mas nao dura
+placa 685 65 208|O RALO|Nao puxe|a tampa|
 placa 407 113 117|Ele esperou|alguem voltar|ate virar|inverno
 placa 199 69 443|Arvore das|historias|Ela lembra de|todos os sonhos
 placa 404 69 498|Cinco medos|cinco pecas|Uma espada|para acordar
@@ -175,6 +179,7 @@ placa 406 71 634|Forjas|Abandonadas|--->|
 placa 372 71 658|<---|Areias|Vazias|
 placa 384 71 628|Norte:|Montanha|do Sonho|
 placa 372 71 628|<--- Noroeste:|Noite sem Fim|e Picos|
+placa 652 67 250|Faroleiro --->||<--- Farol|
 placa 552 77 526|Leste: Forjas|Norte:|Lago Fundo|
 placa 298 70 404|<--- Noite|sem Fim|Picos --->|
 placa 222 72 240|NOITE|SEM FIM|Leve luz|
@@ -196,6 +201,43 @@ ente bigorninha 585.5 54 610.5 0
 ente aliado 379.5 71 670.5 0 ferreiro
 ente aliado 401.5 71 670.5 0 arqueira
 ente aliado 370.5 71 670.5 0 padeira
+ente minecraft:tropical_fish 753.5 59 119.5 336
+ente minecraft:tropical_fish 697.5 59 47.5 321
+ente minecraft:tropical_fish 650.5 59 63.5 150
+ente minecraft:tropical_fish 603.5 59 189.5 101
+ente minecraft:tropical_fish 597.5 59 134.5 327
+ente minecraft:tropical_fish 734.5 59 142.5 110
+ente minecraft:tropical_fish 653.5 59 219.5 152
+ente minecraft:tropical_fish 597.5 59 201.5 269
+ente minecraft:tropical_fish 653.5 59 185.5 241
+ente minecraft:tropical_fish 625.5 59 94.5 327
+ente minecraft:tropical_fish 591.5 59 200.5 75
+ente minecraft:tropical_fish 734.5 59 211.5 209
+ente minecraft:tropical_fish 737.5 59 115.5 22
+ente minecraft:tropical_fish 656.5 59 175.5 162
+ente minecraft:tropical_fish 627.5 59 127.5 223
+ente minecraft:tropical_fish 676.5 59 73.5 225
+ente minecraft:tropical_fish 750.5 59 154.5 142
+ente minecraft:tropical_fish 743.5 59 87.5 241
+ente minecraft:tropical_fish 614.5 59 164.5 300
+ente minecraft:tropical_fish 634.5 59 214.5 341
+ente minecraft:tropical_fish 732.5 59 115.5 63
+ente minecraft:tropical_fish 628.5 59 50.5 127
+ente minecraft:tropical_fish 693.5 59 100.5 38
+ente minecraft:tropical_fish 615.5 59 64.5 101
+ente minecraft:tropical_fish 665.5 59 167.5 299
+ente minecraft:tropical_fish 596.5 59 130.5 306
+ente minecraft:pufferfish 634.5 59 51.5 204
+ente minecraft:pufferfish 674.5 59 59.5 96
+ente minecraft:pufferfish 762.5 59 105.5 36
+ente minecraft:dolphin 620.5 59 173.5 217
+ente minecraft:dolphin 660.5 59 84.5 158
+ente minecraft:dolphin 713.5 59 137.5 184
+ente minecraft:glow_squid 722.5 59 84.5 86
+ente minecraft:glow_squid 651.5 59 146.5 318
+ente minecraft:turtle 592.5 62 83.5 121
+ente minecraft:turtle 770.5 61 79.5 108
+ente minecraft:turtle 622.5 64 38.5 179
 ente esqueleto 520.5 70 724.5 0
 ente esqueleto 744.5 68 294.5 0
 ente esqueleto 54.5 72 338.5 0
@@ -207,8 +249,6 @@ ente minecraft:sheep 100.5 71 496.5 54
 ente minecraft:sheep 425.5 65 500.5 64
 ente minecraft:sheep 523.5 69 33.5 16
 ente minecraft:sheep 477.5 69 490.5 128
-ente minecraft:sheep 679.5 68 259.5 150
-ente minecraft:sheep 650.5 70 404.5 193
 ente minecraft:sheep 279.5 71 152.5 168
 ente minecraft:sheep 480.5 67 509.5 352
 ente minecraft:sheep 363.5 66 270.5 336
@@ -225,8 +265,8 @@ ente minecraft:sheep 528.5 66 472.5 107
 ente minecraft:sheep 294.5 72 112.5 205
 ente minecraft:sheep 754.5 70 253.5 255
 ente minecraft:sheep 446.5 125 371.5 31
-ente minecraft:cow 285.5 70 243.5 292
-ente minecraft:cow 754.5 66 442.5 292
+ente minecraft:sheep 285.5 70 243.5 292
+ente minecraft:sheep 754.5 66 442.5 292
 ente minecraft:cow 107.5 71 298.5 133
 ente minecraft:cow 482.5 65 211.5 4
 ente minecraft:cow 495.5 67 487.5 340
@@ -239,8 +279,8 @@ ente minecraft:cow 569.5 69 765.5 101
 ente minecraft:cow 623.5 74 290.5 301
 ente minecraft:cow 560.5 66 258.5 263
 ente minecraft:cow 760.5 68 390.5 12
-ente minecraft:rabbit 616.5 73 302.5 113
-ente minecraft:rabbit 730.5 70 757.5 44
+ente minecraft:cow 616.5 73 302.5 113
+ente minecraft:cow 730.5 70 757.5 44
 ente minecraft:rabbit 169.5 71 479.5 48
 ente minecraft:rabbit 296.5 72 752.5 267
 ente minecraft:rabbit 627.5 73 344.5 34
@@ -253,6 +293,8 @@ ente minecraft:rabbit 651.5 71 440.5 245
 ente minecraft:rabbit 191.5 73 267.5 214
 ente minecraft:rabbit 773.5 71 276.5 169
 ente minecraft:rabbit 277.5 69 386.5 126
+ente minecraft:rabbit 429.5 65 525.5 174
+ente minecraft:rabbit 330.5 79 187.5 36
 ente minecraft:fox 239.5 71 348.5 93
 ente minecraft:fox 228.5 69 355.5 312
 ente minecraft:fox 163.5 68 420.5 309

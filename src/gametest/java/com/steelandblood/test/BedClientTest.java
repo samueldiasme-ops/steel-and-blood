@@ -293,7 +293,8 @@ public class BedClientTest implements FabricClientGameTest {
 			WalkingBedEntity boss = boss(s);
 			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
 			Vec3 from = HOME.add(0, 1.7, 0);
-			return boss.hitsHead(from, from.add(0, 0, -5)) && !boss.hitsHead(from.add(0, 3.2, 0), from.add(0, 3.2, -5));
+			return boss.hitsHead(from, from.add(0, 0, -5)) && !boss.hitsHead(from.add(0, 3.2, 0), from.add(0, 3.2, -5))
+					&& !boss.hitsHead(from.add(0, -1.5, 0), from.add(0, -1.5, -5));
 		});
 		check("cabeça na altura certa", head, "raio");
 		float before = server.computeOnServer(s -> boss(s).getHealth());
@@ -425,10 +426,14 @@ public class BedClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20));
 		context.waitTicks(20);
 		check("cena da morte", context.computeOnClient(c -> BossCutscene.active()), "câmera");
-		context.waitTicks(40);
-		photo("c17-caindo");
-		context.waitTicks(66);
-		photo("c18-cama-pequena");
+		context.waitTicks(42);
+		photo("c17-porta");
+		context.waitTicks(34);
+		photo("c18-medo-pequeno");
+		context.waitTicks(44);
+		photo("c18b-botao");
+		context.waitTicks(36);
+		photo("c18c-dormiu");
 		context.waitTicks(50);
 		check("ele some", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
 		check("a grade desce", !server.computeOnServer(s -> BedArena.isCribUp(player(s).level(), RUG)), "grade");
