@@ -1,3 +1,6 @@
 {
-  "item.sab.onirita_ingot": "Lingote de Onirita"
+  "item.sab.onirita_ingot": "Lingote de Onirita",
+  "item.sab.umbrita_ingot": "Lingote de Umbrita",
+  "block.sab.onirita_ore": "Minério de Onirita",
+  "block.sab.umbrita_ore": "Minério de Umbrita"
 }

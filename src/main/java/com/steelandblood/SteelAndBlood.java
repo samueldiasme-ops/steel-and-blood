@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
 
+import com.steelandblood.block.ModBlocks;
 import com.steelandblood.item.ModItems;
 
 public class SteelAndBlood implements ModInitializer {
@@ -16,5 +17,6 @@ public class SteelAndBlood implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.initialize();
+		ModBlocks.initialize();
 	}
 }

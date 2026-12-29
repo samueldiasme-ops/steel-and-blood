@@ -15,6 +15,7 @@ import com.steelandblood.SteelAndBlood;
 
 public class ModItems {
 	public static final Item ONIRITA_INGOT = register("onirita_ingot", Item::new, new Item.Properties());
+	public static final Item UMBRITA_INGOT = register("umbrita_ingot", Item::new, new Item.Properties());
 
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SteelAndBlood.id(name));
@@ -25,6 +26,9 @@ public class ModItems {
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
-				.register(tab -> tab.accept(ONIRITA_INGOT));
+				.register(tab -> {
+			tab.accept(ONIRITA_INGOT);
+			tab.accept(UMBRITA_INGOT);
+		});
 	}
 }

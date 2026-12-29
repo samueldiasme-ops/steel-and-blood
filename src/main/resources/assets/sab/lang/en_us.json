@@ -1,3 +1,6 @@
 {
-  "item.sab.onirita_ingot": "Onirite Ingot"
+  "item.sab.onirita_ingot": "Onirite Ingot",
+  "item.sab.umbrita_ingot": "Umbrite Ingot",
+  "block.sab.onirita_ore": "Onirite Ore",
+  "block.sab.umbrita_ore": "Umbrite Ore"
 }
