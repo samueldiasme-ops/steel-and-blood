@@ -108,7 +108,6 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			player.removeAllEffects();
 			player.setHealth(player.getMaxHealth());
 			player.getFoodData().setFoodLevel(10); // sem regeneração durante a medida
-			player.invulnerableTime = 0;
 		});
 	}
 
@@ -251,7 +250,6 @@ public class FerreiroClientTest implements FabricClientGameTest {
 
 	private static void restore(ServerPlayer player) {
 		player.setHealth(player.getMaxHealth());
-		player.invulnerableTime = 0;
 	}
 
 	/** Fotos da parede de armas e de um chefe novo, visto de lado. */
