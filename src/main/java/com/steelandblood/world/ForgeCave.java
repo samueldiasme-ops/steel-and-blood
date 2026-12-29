@@ -200,7 +200,10 @@ public class ForgeCave {
 					start.offset(new BlockPos(cx - 31 - ax, cy - 1 - ay, cz - 52 - az).rotate(rotation)),
 					start.offset(new BlockPos(cx + 31 - ax, cy + 26 - ay, cz + 31 - az).rotate(rotation)));
 			BossAreas.add(level, arena);
-			ForgeData.set(level, center);
+			// o chefe fica em pé no chão, um bloco acima do piso
+			BlockPos door = center.above().offset(new BlockPos(0, 0, -26).rotate(rotation));
+			ForgeData.set(level, center.above(), door);
+			ForgeArena.placeBoss(level, center.above(), Vec3.atBottomCenterOf(door));
 
 			// guardas novos no lugar dos antigos
 			for (SkeletonGuardEntity old : level.getEntitiesOfClass(SkeletonGuardEntity.class, box(cave))) {

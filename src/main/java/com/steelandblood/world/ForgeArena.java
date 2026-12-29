@@ -64,24 +64,28 @@ public class ForgeArena {
 				.filter(center -> center.closerThan(feet, 90))
 				.orElseGet(() -> feet.relative(Direction.fromYRot(source.getRotation().y), 10));
 
-		for (FerreiroEntity old : level.getEntitiesOfClass(FerreiroEntity.class,
-				new AABB(anchor).inflate(48))) {
+		placeBoss(level, anchor, source.getPosition());
+		source.sendSuccess(() -> Component.literal("O Ferreiro Caído despertou"), true);
+		return 1;
+	}
+
+	/** Deixa um Ferreiro novo ao lado do poste da corrente, virado para o ponto indicado. */
+	static void placeBoss(ServerLevel level, BlockPos anchor, Vec3 lookAt) {
+		for (FerreiroEntity old : level.getEntitiesOfClass(FerreiroEntity.class, new AABB(anchor).inflate(48))) {
 			old.discard();
 		}
 
 		FerreiroEntity boss = ModEntities.FERREIRO.create(level, EntitySpawnReason.COMMAND);
 		Vec3 home = Vec3.atBottomCenterOf(anchor);
-		// ao lado do poste da corrente, virado para quem chamou
-		Vec3 spot = home.add(source.getPosition().subtract(home).multiply(1, 0, 1).normalize().scale(4));
-		float yaw = (float) (Mth.atan2(source.getPosition().z - spot.z, source.getPosition().x - spot.x)
-				* Mth.RAD_TO_DEG) - 90;
+		Vec3 spot = home.add(lookAt.subtract(home).multiply(1, 0, 1).normalize().scale(4));
+		float yaw = (float) (Mth.atan2(lookAt.z - spot.z, lookAt.x - spot.x) * Mth.RAD_TO_DEG) - 90;
 		boss.setAnchor(anchor);
 		boss.snapTo(spot.x, spot.y, spot.z, yaw, 0);
 		boss.setYBodyRot(yaw);
 		boss.setYHeadRot(yaw);
+		ForgeGate.open(level, anchor);
+		ForgeGate.raisePost(level, anchor);
 		level.addFreshEntity(boss);
-		source.sendSuccess(() -> Component.literal("O Ferreiro Caído despertou"), true);
-		return 1;
 	}
 
 	private static int build(CommandSourceStack source) {
@@ -162,7 +166,10 @@ public class ForgeArena {
 					new BlockPos(sizeX - 1 - startX, sizeY - 1 - startY, sizeZ - 1 - startZ).rotate(rotation));
 			BossAreas.add(level, BoundingBox.fromCorners(first, last));
 			// Centro da arena (no chão), em relação ao ponto onde o jogador chega
-			ForgeData.set(level, start.offset(new BlockPos(0, -13, 52).rotate(rotation)));
+			BlockPos center = start.offset(new BlockPos(0, -13, 52).rotate(rotation));
+			BlockPos door = start.offset(new BlockPos(0, -13, 26).rotate(rotation));
+			ForgeData.set(level, center, door);
+			placeBoss(level, center, Vec3.atBottomCenterOf(door));
 
 			if (source.getEntity() instanceof ServerPlayer player) {
 				BlockPos arrival = start.relative(facing, 1);

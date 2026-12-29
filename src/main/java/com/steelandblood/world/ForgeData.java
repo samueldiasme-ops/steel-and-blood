@@ -1,6 +1,7 @@
 package com.steelandblood.world;
 
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 
@@ -14,20 +15,23 @@ import com.steelandblood.SteelAndBlood;
 /** Onde ficou o centro da última arena da forja, para o Ferreiro nascer no lugar certo. */
 public class ForgeData extends SavedData {
 	private static final Codec<ForgeData> CODEC =
-			BlockPos.CODEC.listOf().xmap(list -> new ForgeData(list.stream().findFirst()),
-					data -> data.center.stream().toList());
+			BlockPos.CODEC.listOf().xmap(list -> new ForgeData(list.stream().findFirst(), list.stream().skip(1).findFirst()),
+					data -> Stream.concat(data.center.stream(), data.door.stream()).toList());
 
 	private static final SavedDataType<ForgeData> TYPE =
 			new SavedDataType<>(SteelAndBlood.id("forge"), ForgeData::new, CODEC, null);
 
 	private Optional<BlockPos> center;
+	/** Meio da porta da arena, na altura do chão. */
+	private Optional<BlockPos> door;
 
 	public ForgeData() {
-		this.center = Optional.empty();
+		this(Optional.empty(), Optional.empty());
 	}
 
-	private ForgeData(Optional<BlockPos> center) {
+	private ForgeData(Optional<BlockPos> center, Optional<BlockPos> door) {
 		this.center = center;
+		this.door = door;
 	}
 
 	/** Depois que o Ferreiro cai, a caverna fica em silêncio até ser gerada de novo. */
@@ -41,15 +45,21 @@ public class ForgeData extends SavedData {
 		return QUIET.contains(level);
 	}
 
-	static void set(ServerLevel level, BlockPos pos) {
+	static void set(ServerLevel level, BlockPos pos, BlockPos door) {
 		QUIET.remove(level);
 		ForgeData data = level.getDataStorage().computeIfAbsent(TYPE);
 		data.center = Optional.of(pos);
+		data.door = Optional.of(door);
 		data.setDirty();
 	}
 
 	static Optional<BlockPos> center(ServerLevel level) {
 		ForgeData data = level.getDataStorage().get(TYPE);
 		return data == null ? Optional.empty() : data.center;
+	}
+
+	static Optional<BlockPos> door(ServerLevel level) {
+		ForgeData data = level.getDataStorage().get(TYPE);
+		return data == null ? Optional.empty() : data.door;
 	}
 }

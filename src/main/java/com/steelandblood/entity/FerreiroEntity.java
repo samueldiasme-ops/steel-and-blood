@@ -1,14 +1,22 @@
 package com.steelandblood.entity;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -37,6 +45,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -58,6 +67,15 @@ public class FerreiroEntity extends PathfinderMob {
 	public static final float SLAM_DAMAGE = 6;
 	public static final float SPIN_DAMAGE = 14;
 	public static final float PULL_DAMAGE = 4;
+	public static final float CHARGE_DAMAGE = 10;
+	/** Brasa que acerta e brasa no chão (por segundo). */
+	public static final float EMBER_DAMAGE = 4;
+	public static final float EMBER_FLOOR_DAMAGE = 2;
+	public static final double EMBER_RADIUS = 2.7;
+	private static final int EMBER_FLOOR_TICKS = 120;
+	private static final double CHARGE_SPEED = 1.9;
+	/** De onde os outros jogadores são trazidos para assistir à apresentação. */
+	private static final double GATHER_RANGE = 400;
 	public static final float HEAD_MULTIPLIER = 1.5F;
 	public static final double CHAIN_LENGTH = 15;
 	/** Até onde um jogador conta como participante da luta. */
@@ -76,13 +94,18 @@ public class FerreiroEntity extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> SONG =
 			SynchedEntityData.defineId(FerreiroEntity.class, EntityDataSerializers.INT);
 
+	/** Onde as brasas caem. */
+	private static final EntityDataAccessor<Vector3fc> EMBER_AT =
+			SynchedEntityData.defineId(FerreiroEntity.class, EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Boolean> EMBER_FLOOR =
+			SynchedEntityData.defineId(FerreiroEntity.class, EntityDataSerializers.BOOLEAN);
+
 	private static final ResourceKey<DamageType> ATTACK =
 			ResourceKey.create(Registries.DAMAGE_TYPE, SteelAndBlood.id("ferreiro"));
 
 	// servidor
 	private int animTicks;
 	private int cooldown = 40;
-	private int attacks;
 	private int participants = 1;
 	private int alone;
 	private boolean phaseTwo;
@@ -96,8 +119,22 @@ public class FerreiroEntity extends PathfinderMob {
 	/** Quantos golpes pegaram na cabeça (os testes conferem). */
 	private int headshots;
 
+	private boolean introduced;
+	private boolean gateShut;
+	private int emberFloor;
+	/** Investidas que faltam: verdadeiro mira num jogador, falso vai para um lado qualquer. */
+	private final Deque<Boolean> charges = new ArrayDeque<>();
+	private boolean chargeNext;
+	private ServerPlayer chargeTarget;
+	private Vec3 chargeDirection = Vec3.ZERO;
+	private Vec3 chargeFrom = Vec3.ZERO;
+	private double chargeLength;
+	private double chargeDone;
+	private int chargesMade;
+
 	// cliente
 	private int clientAnimStart;
+	private int clientFloorStart;
 
 	public FerreiroEntity(EntityType<? extends FerreiroEntity> type, Level level) {
 		super(type, level);
@@ -121,6 +158,8 @@ public class FerreiroEntity extends PathfinderMob {
 		builder.define(ANCHOR, BlockPos.ZERO);
 		builder.define(PULLED, 0);
 		builder.define(SONG, 0);
+		builder.define(EMBER_AT, new Vector3f());
+		builder.define(EMBER_FLOOR, false);
 	}
 
 	@Override
@@ -129,6 +168,10 @@ public class FerreiroEntity extends PathfinderMob {
 
 		if (ANIM.equals(key) && level().isClientSide()) {
 			clientAnimStart = tickCount;
+		}
+
+		if (EMBER_FLOOR.equals(key) && level().isClientSide()) {
+			clientFloorStart = tickCount;
 		}
 	}
 
@@ -163,6 +206,35 @@ public class FerreiroEntity extends PathfinderMob {
 
 	public int pulledId() {
 		return entityData.get(PULLED);
+	}
+
+	public Vec3 emberAt() {
+		return new Vec3(entityData.get(EMBER_AT));
+	}
+
+	/** Ticks desde que as brasas caíram, ou -1 se não há brasas no chão. */
+	public float emberFloorTime(float partial) {
+		return entityData.get(EMBER_FLOOR) ? tickCount - clientFloorStart + partial : -1;
+	}
+
+	/** Quantas investidas já fez (os testes conferem). */
+	public int chargesMade() {
+		return chargesMade;
+	}
+
+	public boolean isIntroduced() {
+		return introduced;
+	}
+
+	/** O jogador está assistindo a uma cena deste chefe? */
+	public boolean isShowing(Entity viewer, float partial) {
+		return anim().isCutscene(animTime(partial)) && viewer.level() == level() && !viewer.isSpectator()
+				&& viewer.position().distanceTo(Vec3.atBottomCenterOf(anchor())) <= 40;
+	}
+
+	/** Durante as cenas ninguém se machuca. */
+	public static boolean isWatching(ServerPlayer player) {
+		return player.level().getEntities(ModEntities.FERREIRO, boss -> boss.isShowing(player, 0)).size() > 0;
 	}
 
 	public void setAnchor(BlockPos pos) {
@@ -222,7 +294,7 @@ public class FerreiroEntity extends PathfinderMob {
 	}
 
 	public boolean isInvulnerablePhase() {
-		return anim() == BossAnim.ROAR || anim() == BossAnim.DEATH;
+		return anim() == BossAnim.ROAR || anim() == BossAnim.INTRO || anim().isDeath();
 	}
 
 	@Override
@@ -230,6 +302,15 @@ public class FerreiroEntity extends PathfinderMob {
 		boolean command = source.getEntity() == null && source.getDirectEntity() == null;
 
 		if (isInvulnerablePhase() && !command) {
+			return false;
+		}
+
+		// ninguém tira vida dele antes da apresentação
+		if (!introduced && !passive && !command) {
+			if (source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+				introduce(level, player);
+			}
+
 			return false;
 		}
 
@@ -262,7 +343,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return ModEntities.DEATH;
+		return null; // o som da queda vem na cena final
 	}
 
 	@Override
@@ -340,6 +421,10 @@ public class FerreiroEntity extends PathfinderMob {
 	}
 
 	private void reset() {
+		charges.clear();
+		chargeNext = false;
+		openGate();
+		clearEmbers();
 		participants = 1;
 		phaseTwo = false;
 		cooldown = 40;
@@ -395,14 +480,28 @@ public class FerreiroEntity extends PathfinderMob {
 		}
 
 		alone = 0;
+		emberFloorTick(level, players);
+
+		if (!passive && !introduced) {
+			players.stream().filter(this::onFloor).findFirst().ifPresent(player -> introduce(level, player));
+
+			if (!introduced) {
+				return; // ainda não o encontraram: ele espera martelando
+			}
+		}
+
+		if (introduced && !gateShut && players.stream().anyMatch(this::onFloor)) {
+			shutGate(level);
+		}
 
 		if (!phaseTwo && getHealth() <= getMaxHealth() / 2) {
 			phaseTwo = true;
+			chargeNext = true;
 			entityData.set(PULLED, 0);
 			pulled = null;
 			play(BossAnim.ROAR);
 			entityData.set(SONG, 2);
-		} else if (song() == 0 && (getHealth() < getMaxHealth() || players.stream().anyMatch(this::inArena))) {
+		} else if (song() == 0 && anim() != BossAnim.INTRO && (getHealth() < getMaxHealth() || players.stream().anyMatch(this::inArena))) {
 			// a música começa quando a luta começa
 			entityData.set(SONG, phaseTwo ? 2 : 1);
 		}
@@ -424,13 +523,22 @@ public class FerreiroEntity extends PathfinderMob {
 		} else if (!passive) {
 			BossAnim next = null;
 
-			if (phaseTwo && distanceTo(farthest) > 15) {
+			// sorteio: não dá para saber qual ataque vem
+			int roll = random.nextInt(100);
+
+			if (chargeNext || phaseTwo && (distance <= 5.5 ? roll < 25 : random.nextInt(60) == 0)) {
+				startCharges();
+				return;
+			} else if (phaseTwo && distanceTo(farthest) > 15) {
 				pull(farthest);
 				return;
 			} else if (phaseTwo && distance <= 5.5) {
-				next = ++attacks % 3 == 0 ? BossAnim.SPIN : BossAnim.SLAM;
+				next = roll < 45 ? BossAnim.SPIN : BossAnim.SLAM;
 			} else if (!phaseTwo && distance <= 5.5) {
-				next = distance <= 4 && ++attacks % 2 == 0 ? BossAnim.KICK : BossAnim.HAMMER;
+				next = distance <= 4 && roll < 45 ? BossAnim.KICK : BossAnim.HAMMER;
+			} else if (!phaseTwo && (outOfReach(target) || random.nextInt(50) == 0)) {
+				throwEmbers(players.get(random.nextInt(players.size())));
+				return;
 			}
 
 			if (next != null) {
@@ -464,6 +572,11 @@ public class FerreiroEntity extends PathfinderMob {
 		}
 
 		holdChain();
+	}
+
+	/** A corrente não deixa ele chegar perto desse jogador? */
+	private boolean outOfReach(ServerPlayer player) {
+		return player.position().subtract(Vec3.atBottomCenterOf(anchor())).horizontalDistance() > CHAIN_LENGTH + 4;
 	}
 
 	private void holdChain() {
@@ -618,6 +731,26 @@ public class FerreiroEntity extends PathfinderMob {
 				}
 			}
 			case PULL -> pullTick(level, t);
+			case INTRO -> introTick(level, t);
+			case EMBER -> emberTick(level, players, t);
+			case CHARGE_AIM, CHARGE_TURN -> {
+				aimCharge(level, players, t);
+
+				if (t >= anim.length) {
+					launchCharge(level);
+				}
+
+				return;
+			}
+			case CHARGE_RUN -> {
+				runCharge(level, players);
+				return;
+			}
+			case DIZZY -> {
+				if (t % 40 == 12 && t < 120) {
+					sound(ModEntities.DAZED, 1.6F, 1.0F);
+				}
+			}
 			case ROAR -> {
 				if (t == 6) {
 					sound(ModEntities.ROAR, 3.0F, 1.0F);
@@ -640,10 +773,339 @@ public class FerreiroEntity extends PathfinderMob {
 		holdChain();
 
 		if (t >= anim.length) {
-			cooldown = anim == BossAnim.ROAR ? 20 : interval();
+			cooldown = anim == BossAnim.ROAR ? 20 : anim == BossAnim.INTRO || anim == BossAnim.DIZZY ? 30 : interval();
 			entityData.set(PULLED, 0);
 			pulled = null;
 			play(BossAnim.IDLE);
+		}
+	}
+
+	// ---------- apresentação
+
+	/** Pisou no chão da arena? */
+	private boolean onFloor(ServerPlayer player) {
+		Vec3 offset = player.position().subtract(Vec3.atBottomCenterOf(anchor()));
+		return Math.max(Math.abs(offset.x), Math.abs(offset.z)) <= 24.8 && Math.abs(offset.y) <= 3;
+	}
+
+	/** Começa a cena: todos vão para o lado de quem encontrou o Ferreiro e assistem juntos. */
+	private void introduce(ServerLevel level, ServerPlayer finder) {
+		introduced = true;
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		Vec3 toFinder = finder.position().subtract(home).multiply(1, 0, 1);
+		toFinder = toFinder.lengthSqr() < 1 ? new Vec3(0, 0, 1) : toFinder.normalize();
+		Vec3 spot = home.add(toFinder.scale(4));
+		float yaw = (float) (Mth.atan2(toFinder.z, toFinder.x) * Mth.RAD_TO_DEG) - 90;
+		teleportTo(spot.x, spot.y, spot.z);
+		turnTo(yaw);
+		getNavigation().stop();
+		int place = 0;
+
+		for (ServerPlayer player : level.players()) {
+			if (player == finder || player.isSpectator() || !player.isAlive()
+					|| player.distanceTo(finder) > GATHER_RANGE) {
+				continue;
+			}
+
+			place++;
+			double side = (place % 2 == 0 ? -1 : 1) * 1.5 * ((place + 1) / 2);
+			Vec3 at = finder.position().add(-toFinder.z * side, 0, toFinder.x * side);
+
+			if (!level.noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(at))) {
+				at = finder.position();
+			}
+
+			player.stopRiding();
+			player.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw + 180, 0, true);
+		}
+
+		shutGate(level);
+		play(BossAnim.INTRO);
+	}
+
+	private void turnTo(float yaw) {
+		setYRot(yaw);
+		yBodyRot = yaw;
+		yHeadRot = yaw;
+	}
+
+	private void introTick(ServerLevel level, int t) {
+		if (t == 38) {
+			sound(ModEntities.HAMMER_SWING, 1.2F, 0.8F);
+		}
+
+		if (t == 47) {
+			Vec3 point = ahead(2.5, -1.4);
+			impact(level, point, 3, ModEntities.SLAM_HIT);
+			debris(level, point, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 60, 1.0);
+		}
+
+		if (t == 82) {
+			sound(ModEntities.ROAR, 3.5F, 0.95F);
+		}
+
+		if (t == 115) {
+			entityData.set(SONG, 1);
+			sound(ModEntities.HAMMER_HIT, 2.0F, 0.6F);
+		}
+
+		if (t > 82 && t < 148) {
+			level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 6, 3, 0.2, 3, 0.05);
+		}
+	}
+
+	private void debris(ServerLevel level, Vec3 at, BlockState state, int count, double spread) {
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.5, at.z, count, spread,
+				0.5, spread, 0.25);
+	}
+
+	// ---------- portão e escada
+
+	private void shutGate(ServerLevel level) {
+		gateShut = true;
+
+		if (com.steelandblood.world.ForgeGate.shut(level, anchor())) {
+			sound(ModEntities.CHAIN_THROW, 2.0F, 0.7F);
+		}
+	}
+
+	private void openGate() {
+		gateShut = false;
+
+		if (level() instanceof ServerLevel level) {
+			com.steelandblood.world.ForgeGate.open(level, anchor());
+		}
+	}
+
+	// ---------- brasas
+
+	public void throwEmbers(ServerPlayer player) {
+		begin(BossAnim.EMBER, player);
+		chargeTarget = player;
+	}
+
+	private void emberTick(ServerLevel level, List<ServerPlayer> players, int t) {
+		ServerPlayer target = chargeTarget;
+
+		if (target != null && target.isAlive() && t < BossAnim.EMBER_THROW) {
+			face(target.position());
+
+			if (t == BossAnim.EMBER_THROW - 1) {
+				// mira onde o jogador está agora: quem andar desvia
+				Vec3 at = new Vec3(target.getX(), anchor().getY(), target.getZ());
+				entityData.set(EMBER_AT, at.toVector3f());
+			}
+		}
+
+		if (t == 30) {
+			sound(SoundEvents.LAVA_AMBIENT, 2.0F, 0.7F);
+			Vec3 grab = ahead(1.9, -1.4);
+			level.sendParticles(ParticleTypes.LAVA, grab.x, grab.y + 0.2, grab.z, 14, 0.3, 0.1, 0.3, 0);
+		}
+
+		if (t == BossAnim.EMBER_THROW) {
+			sound(SoundEvents.FIRECHARGE_USE, 2.0F, 0.6F);
+		}
+
+		if (t == BossAnim.EMBER_LAND) {
+			Vec3 at = emberAt();
+			impact(level, at, 2, SoundEvents.GENERIC_EXPLODE.value());
+			entityData.set(EMBER_FLOOR, true);
+			emberFloor = EMBER_FLOOR_TICKS;
+
+			for (ServerPlayer player : players) {
+				if (inEmbers(player) && strike(level, player, EMBER_DAMAGE)) {
+					player.igniteForSeconds(1);
+				}
+			}
+		}
+	}
+
+	private boolean inEmbers(ServerPlayer player) {
+		Vec3 offset = player.position().subtract(emberAt());
+		return offset.horizontalDistance() <= EMBER_RADIUS && offset.y > -1 && offset.y < 1.2;
+	}
+
+	private void emberFloorTick(ServerLevel level, List<ServerPlayer> players) {
+		if (emberFloor <= 0) {
+			return;
+		}
+
+		if (--emberFloor == 0) {
+			clearEmbers();
+			return;
+		}
+
+		Vec3 at = emberAt();
+		level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.2, at.z, 3, 1.3, 0.1, 1.3, 0.02);
+
+		if (emberFloor % 20 == 0) {
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.HOSTILE, 1.5F, 0.8F);
+
+			for (ServerPlayer player : players) {
+				if (inEmbers(player)) {
+					player.hurtServer(level, new DamageSource(level.registryAccess()
+							.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ATTACK), this), EMBER_FLOOR_DAMAGE);
+				}
+			}
+		}
+	}
+
+	private void clearEmbers() {
+		emberFloor = 0;
+		entityData.set(EMBER_FLOOR, false);
+	}
+
+	// ---------- investidas
+
+	/** De 4 a 8 investidas; metade mira num jogador, em linha reta. */
+	public void startCharges() {
+		chargeNext = false;
+		chargesMade = 0;
+		charges.clear();
+		int count = random.nextIntBetweenInclusive(4, 8);
+		List<Boolean> plan = new ArrayList<>();
+
+		for (int i = 0; i < count; i++) {
+			plan.add(i < count / 2);
+		}
+
+		Collections.shuffle(plan, new Random(random.nextLong()));
+		charges.addAll(plan);
+		getNavigation().stop();
+		sound(ModEntities.ROAR, 1.5F, 1.3F);
+		play(BossAnim.CHARGE_AIM);
+	}
+
+	private void aimCharge(ServerLevel level, List<ServerPlayer> players, int t) {
+		getNavigation().stop();
+		boolean aimed = Boolean.TRUE.equals(charges.peek());
+
+		if (t == 1) {
+			chargeTarget = players.get(random.nextInt(players.size()));
+			chargeDirection = aimed ? toward(chargeTarget) : randomDirection(level, players);
+		}
+
+		// a mira trava 8 ticks antes de correr: dá tempo de sair para o lado
+		if (aimed && t <= 12 && chargeTarget != null && chargeTarget.isAlive()) {
+			chargeDirection = toward(chargeTarget);
+		}
+
+		if (t >= 4) {
+			float yaw = (float) (Mth.atan2(chargeDirection.z, chargeDirection.x) * Mth.RAD_TO_DEG) - 90;
+			turnTo(Mth.approachDegrees(getYRot(), yaw, 24));
+		}
+
+		if (t % 6 == 0 && t >= 10) {
+			sound(ModEntities.STEP, 1.2F, 1.2F);
+			debris(level, position(), Blocks.BLACKSTONE.defaultBlockState(), 8, 0.6);
+		}
+	}
+
+	private Vec3 toward(ServerPlayer player) {
+		Vec3 to = player.position().subtract(position()).multiply(1, 0, 1);
+		return to.lengthSqr() < 0.25 ? ahead(1, 0).subtract(position()) : to.normalize();
+	}
+
+	private Vec3 randomDirection(ServerLevel level, List<ServerPlayer> players) {
+		Vec3 best = null;
+		double longest = 0;
+
+		for (int i = 0; i < 40; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+			double length = freePath(level, way);
+			boolean clear = players.stream().noneMatch(p -> distanceToPath(p.position(), position(), way, length) < 3.5);
+
+			if (clear && length > 14) {
+				return way;
+			}
+
+			if (length > longest) {
+				longest = length;
+				best = way;
+			}
+		}
+
+		return best == null ? ahead(1, 0).subtract(position()) : best;
+	}
+
+	private static double distanceToPath(Vec3 point, Vec3 from, Vec3 way, double length) {
+		double along = Math.clamp(point.subtract(from).multiply(1, 0, 1).dot(way), 0.0, Math.max(0, length));
+		return point.subtract(from.add(way.scale(along))).horizontalDistance();
+	}
+
+	/** Quanto dá para correr nessa direção até bater numa parede. */
+	private double freePath(ServerLevel level, Vec3 way) {
+		AABB box = getBoundingBox().deflate(0.15, 0, 0.15).setMinY(getY() + 0.7);
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		boolean free = false;
+
+		for (double s = 0.5; s <= 60; s += 0.5) {
+			Vec3 step = way.scale(s);
+			Vec3 at = position().add(step);
+
+			if (Math.max(Math.abs(at.x - home.x), Math.abs(at.z - home.z)) > 24.2) {
+				return s - 0.5;
+			}
+
+			// o poste do meio não segura ele
+			boolean open = at.subtract(home).horizontalDistance() < 2.8 || level.noCollision(this, box.move(step));
+
+			if (open) {
+				free = true;
+			} else if (free || s > 3) {
+				return s - 0.5;
+			}
+		}
+
+		return 60;
+	}
+
+	private void launchCharge(ServerLevel level) {
+		turnTo((float) (Mth.atan2(chargeDirection.z, chargeDirection.x) * Mth.RAD_TO_DEG) - 90);
+		chargeFrom = position();
+		chargeLength = Math.max(1, freePath(level, chargeDirection));
+		chargeDone = 0;
+		play(BossAnim.CHARGE_RUN);
+		sound(ModEntities.HAMMER_SWING, 1.6F, 0.7F);
+	}
+
+	private void runCharge(ServerLevel level, List<ServerPlayer> players) {
+		Vec3 before = position();
+		double step = Math.min(CHARGE_SPEED, chargeLength - chargeDone);
+		chargeDone += step;
+		Vec3 now = chargeFrom.add(chargeDirection.scale(chargeDone));
+		setPos(now.x, chargeFrom.y, now.z);
+		setDeltaMovement(Vec3.ZERO);
+		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, before.x, before.y + 0.3, before.z, 2, 0.6, 0.1, 0.6, 0.01);
+
+		if (animTicks % 3 == 0) {
+			sound(ModEntities.STEP, 1.4F, 1.1F);
+		}
+
+		for (ServerPlayer player : players) {
+			if (Math.abs(player.getY() - getY()) < 3
+					&& distanceToPath(player.position(), before, chargeDirection, step) <= 1.8
+					&& strike(level, player, CHARGE_DAMAGE)) {
+				// joga para o lado, para fora do caminho
+				Vec3 offset = player.position().subtract(now);
+				double side = offset.x * -chargeDirection.z + offset.z * chargeDirection.x >= 0 ? 1 : -1;
+				player.setDeltaMovement(-chargeDirection.z * side * 0.9 + chargeDirection.x * 0.4, 0.45,
+						chargeDirection.x * side * 0.9 + chargeDirection.z * 0.4);
+				player.syncVelocity = true;
+				sound(ModEntities.KICK_HIT, 2.0F, 0.8F);
+			}
+		}
+
+		if (chargeDone >= chargeLength - 0.01) {
+			Vec3 wall = now.add(chargeDirection.scale(1.6)).add(0, 1.4, 0);
+			debris(level, wall, com.steelandblood.block.ModBlocks.FORGE_BRICKS.defaultBlockState(), 90, 0.7);
+			level.sendParticles(ParticleTypes.EXPLOSION, wall.x, wall.y, wall.z, 3, 0.6, 0.6, 0.6, 0);
+			sound(ModEntities.WALL, 3.0F, 1.0F);
+			chargesMade++;
+			charges.poll();
+			play(charges.isEmpty() ? BossAnim.DIZZY : BossAnim.CHARGE_TURN);
 		}
 	}
 
@@ -697,13 +1159,27 @@ public class FerreiroEntity extends PathfinderMob {
 		if (level() instanceof ServerLevel level) {
 			entityData.set(PULLED, 0);
 			entityData.set(CHAINED, false);
-			play(BossAnim.DEATH);
+			clearEmbers();
+			breakPost(level);
+			play(BossAnim.DEATH_LOW);
 
 			if (song() != 0) {
 				entityData.set(SONG, 3);
 			}
+		}
+	}
 
-			reward(level);
+	/** O poste da corrente se desfaz: ele vai morrer no meio da arena. */
+	private void breakPost(ServerLevel level) {
+		if (!com.steelandblood.world.ForgeGate.isArena(level, anchor())) {
+			return;
+		}
+
+		for (BlockPos pos : BlockPos.betweenClosed(anchor().offset(-1, 0, -1), anchor().offset(1, 2, 1))) {
+			if (!level.getBlockState(pos).isAir()) {
+				debris(level, Vec3.atCenterOf(pos), level.getBlockState(pos), 12, 0.3);
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			}
 		}
 	}
 
@@ -718,9 +1194,15 @@ public class FerreiroEntity extends PathfinderMob {
 		scatter(level, new ItemStack(Items.GOLD_INGOT), random.nextIntBetweenInclusive(1, 5));
 		scatter(level, new ItemStack(ModItems.FORGE_EYE), participants > 1 ? 2 : 1);
 
-		// XP de 20 esqueletos, do meio para fora
-		for (int i = 0; i < 20; i++) {
-			ExperienceOrb.award(level, position().add(random.nextGaussian() * 2, 0.5, random.nextGaussian() * 2), 5);
+		// XP de 20 esqueletos, jogado do meio para fora, até uns 5 blocos
+		Vec3 middle = ahead(2.1, 0).add(0, 0.8, 0);
+
+		for (int i = 0; i < 40; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			double speed = 0.12 + random.nextDouble() * 0.28;
+			ExperienceOrb orb = new ExperienceOrb(level, middle.x, middle.y, middle.z, i % 2 == 0 ? 3 : 2);
+			orb.setDeltaMovement(Math.cos(angle) * speed, 0.3 + random.nextDouble() * 0.15, Math.sin(angle) * speed);
+			level.addFreshEntity(orb);
 		}
 
 		// libera as espadas das paredes
@@ -740,19 +1222,124 @@ public class FerreiroEntity extends PathfinderMob {
 			ItemStack part = stack.copyWithCount(count / stacks + (i < count % stacks ? 1 : 0));
 			double angle = random.nextDouble() * Math.PI * 2;
 			double speed = 0.1 + random.nextDouble() * 0.2;
-			ItemEntity item = new ItemEntity(level, getX(), getY() + 1.5, getZ(), part,
+			Vec3 middle = ahead(2.1, 0);
+			ItemEntity item = new ItemEntity(level, middle.x, middle.y + 1.2, middle.z, part,
 					Math.cos(angle) * speed, 0.35, Math.sin(angle) * speed);
 			item.setDefaultPickUpDelay();
+			item.setGlowingTag(part.is(ModItems.FORGE_EYE));
 			level.addFreshEntity(item);
 		}
 	}
 
+	/**
+	 * A morte: abaixa o martelo, caminha até o meio, bate no chão, a estalactite cai,
+	 * a cabeça vai para um lado e o corpo tomba para a frente.
+	 */
 	@Override
 	protected void tickDeath() {
-		animTicks++;
+		if (!(level() instanceof ServerLevel level) || isRemoved()) {
+			return;
+		}
 
-		if (++deathTime >= BossAnim.DEATH.length && level() instanceof ServerLevel level && !isRemoved()) {
-			level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 60, 1.0, 0.8, 1.0, 0.02);
+		if (!anim().isDeath()) {
+			play(BossAnim.DEATH_LOW); // o mundo foi reaberto no meio da cena
+		}
+
+		animTicks++;
+		setDeltaMovement(Vec3.ZERO);
+		int t = animTicks;
+
+		switch (anim()) {
+			case DEATH_LOW -> {
+				if (t >= BossAnim.DEATH_LOW.length) {
+					chargeLength = position().subtract(Vec3.atBottomCenterOf(anchor())).horizontalDistance();
+					play(BossAnim.DEATH_WALK);
+				}
+			}
+			case DEATH_WALK -> deathWalk(level, t);
+			default -> deathScene(level, t);
+		}
+	}
+
+	private void deathWalk(ServerLevel level, int t) {
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		Vec3 left = home.subtract(position()).multiply(1, 0, 1);
+		// devagar; se estiver muito longe, no máximo 8 segundos
+		double speed = Math.max(0.12, chargeLength / 160);
+
+		if (left.horizontalDistance() <= speed) {
+			setPos(home.x, home.y, home.z);
+			play(BossAnim.DEATH_END);
+			return;
+		}
+
+		Vec3 way = left.normalize();
+		turnTo(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90, 10));
+		setPos(getX() + way.x * speed, home.y, getZ() + way.z * speed);
+
+		// o martelo vem arrastando e soltando faíscas
+		Vec3 tip = ahead(1.2, 1.4);
+		level.sendParticles(ParticleTypes.LAVA, tip.x, tip.y + 0.1, tip.z, 1, 0.1, 0, 0.1, 0);
+		level.sendParticles(ParticleTypes.CRIT, tip.x, tip.y + 0.1, tip.z, 3, 0.2, 0.05, 0.2, 0.1);
+
+		if (t % 10 == 0) {
+			sound(ModEntities.STEP, 1.0F, 0.8F);
+		}
+
+		if (t % 25 == 1) {
+			sound(SoundEvents.GRINDSTONE_USE, 0.8F, 0.5F);
+		}
+	}
+
+	private void deathScene(ServerLevel level, int t) {
+		Vec3 neck = ahead(1.0, 0);
+		BlockState stone = Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+
+		if (t == 28) {
+			sound(ModEntities.ROAR, 2.0F, 0.8F);
+		}
+
+		if (t == BossAnim.DEATH_SLAM) {
+			Vec3 point = ahead(4, 0.6);
+			impact(level, point, 5, ModEntities.SLAM_HIT);
+			debris(level, point, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 80, 1.4);
+		}
+
+		if (t == BossAnim.DEATH_SHAKE) {
+			sound(ModEntities.STALACTITE, 3.0F, 1.0F);
+		}
+
+		if (t > BossAnim.DEATH_SHAKE && t < BossAnim.DEATH_FALL) {
+			level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, stone), neck.x, neck.y + 9, neck.z, 6,
+					2.0, 0.6, 2.0, 0);
+		}
+
+		if (t == BossAnim.DEATH_HIT) {
+			debris(level, neck.add(0, 1.2, 0), stone, 220, 0.8);
+			level.sendParticles(ParticleTypes.EXPLOSION, neck.x, neck.y + 1.4, neck.z, 4, 0.6, 0.4, 0.6, 0);
+			sound(ModEntities.HAMMER_HIT, 3.0F, 0.6F);
+			sound(ModEntities.DEATH, 2.5F, 1.0F);
+		}
+
+		if (t == BossAnim.DEATH_DOWN) {
+			Vec3 chest = ahead(2.4, 0);
+			debris(level, chest, Blocks.BLACKSTONE.defaultBlockState(), 60, 1.2);
+			sound(ModEntities.WALL, 1.5F, 0.7F);
+		}
+
+		if (t == BossAnim.DEATH_DROP) {
+			reward(level);
+		}
+
+		// a escada desce da varanda, degrau por degrau
+		if (t >= 146 && t < 146 + 7 * 6 && (t - 146) % 6 == 0) {
+			com.steelandblood.world.ForgeGate.lowerLadder(level, anchor(), (t - 146) / 6);
+		}
+
+		if (t >= BossAnim.DEATH_END.length) {
+			Vec3 chest = ahead(2.1, 0);
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, chest.x, chest.y + 0.6, chest.z, 90, 1.4, 0.5, 1.4, 0.02);
+			reward(level);
 			remove(RemovalReason.KILLED);
 		}
 	}
@@ -765,6 +1352,8 @@ public class FerreiroEntity extends PathfinderMob {
 		output.store("Anchor", BlockPos.CODEC, anchor());
 		output.putBoolean("PhaseTwo", phaseTwo);
 		output.putInt("Participants", participants);
+		output.putBoolean("Introduced", introduced);
+		output.putBoolean("Dropped", dropped);
 	}
 
 	@Override
@@ -774,6 +1363,8 @@ public class FerreiroEntity extends PathfinderMob {
 		setAnchor(anchor.orElse(blockPosition()));
 		phaseTwo = input.getBooleanOr("PhaseTwo", false);
 		participants = input.getIntOr("Participants", 1);
+		introduced = input.getBooleanOr("Introduced", false);
+		dropped = input.getBooleanOr("Dropped", false);
 		entityData.set(CHAINED, !phaseTwo);
 	}
 }
