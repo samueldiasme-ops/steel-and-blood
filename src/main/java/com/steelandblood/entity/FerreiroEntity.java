@@ -457,7 +457,7 @@ public class FerreiroEntity extends PathfinderMob {
 		Vec3 away = player.position().subtract(position()).multiply(1, 0, 1);
 		away = away.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()) : away.normalize();
 		player.setDeltaMovement(away.x * speed, up, away.z * speed);
-		player.hurtMarked = true;
+		player.syncVelocity = true;
 	}
 
 	private void sound(SoundEvent event, float volume, float pitch) {
@@ -587,7 +587,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 			float r = (t - 36) / 12.0F;
 			Vec3 end = ahead(3.2, 0);
-			Vec3 at = pullFrom.lerp(end, Mth.clamp(r, 0, 1));
+			Vec3 at = pullFrom.lerp(end, Math.clamp(r, 0.0F, 1.0F));
 			pulled.teleportTo(at.x, at.y + 2.4 * 4 * r * (1 - r), at.z);
 			pulled.setDeltaMovement(Vec3.ZERO);
 			pulled.fallDistance = 0;

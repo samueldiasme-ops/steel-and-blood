@@ -3,24 +3,31 @@ on:
   push:
     branches: [probe]
 jobs:
-  api:
+  client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - run: ./gradlew build
       - run: |
-          set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | sed -E 's/(public|final|abstract|net\.minecraft\.|com\.mojang\.|java\.(lang|util)\.) *//g' | head -40; }
-          p net.minecraft.client.core.registries.BuiltInClientRegistries "ENTITY|Renderer"
-          p net.minecraft.client.renderer.entity.EntityRenderers "register|static"
-          p net.minecraft.world.entity.Entity "boolean hurtMarked|boolean needsSync|Sync|syncVelocity|hurtMark|markHurt"
-          p net.minecraft.world.entity.LivingEntity "hurtMarked|markHurt|knockback\("
-          p net.minecraft.client.renderer.texture.OverlayTexture "pack"
-          p net.minecraft.util.Mth "clamp\("
-          javap -p -c -classpath "$CP" net.minecraft.world.entity.LivingEntity | grep -A40 "void knockback(double, double, double, net.minecraft.world.damagesource.DamageSource, float, boolean)" | grep -E "putfield|invoke" | head
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest > client.log 2>&1; echo "saida=$?"
+          grep SABTEST client.log
+          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]" client.log | head -n 150
+          tail -n 20 client.log
+      - if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob('**/screenshots/*.png', recursive=True)):
+              im = Image.open(p).convert('RGB'); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
+              s = base64.b64encode(b.getvalue()).decode()
+              print('IMGBEGIN', p.split('/')[-1])
+              for i in range(0, len(s), 4000): print('IMG', s[i:i+4000])
+              print('IMGEND')
+          PY

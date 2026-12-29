@@ -78,7 +78,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		FerreiroModel model = FerreiroModel.get();
 		float[] points = new float[model.quads * 9];
 		float turn = model.pose(state.anim, state.animTime, points);
-		int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(state.hurt));
+		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, turn - state.yaw);
