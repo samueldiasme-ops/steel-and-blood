@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sab:reaper"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "sab:reaper"
+      }
+    ]
+  }
+}

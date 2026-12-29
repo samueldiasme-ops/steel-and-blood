@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OEO",
+    "OOO",
+    "OOO"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "E": "minecraft:blaze_powder"
+  },
+  "result": {
+    "id": "sab:knight_chestplate"
+  }
+}

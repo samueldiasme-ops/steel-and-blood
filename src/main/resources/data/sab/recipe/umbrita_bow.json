@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " OS",
+    "O S",
+    " OS"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "sab:umbrita_bow"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OEO",
+    "O O"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "E": "minecraft:bone"
+  },
+  "result": {
+    "id": "sab:knight_boots"
+  }
+}

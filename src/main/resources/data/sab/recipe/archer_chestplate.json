@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OEO",
+    "OOO",
+    "OOO"
+  ],
+  "key": {
+    "O": "sab:onirita_ingot",
+    "E": "minecraft:string"
+  },
+  "result": {
+    "id": "sab:archer_chestplate"
+  }
+}

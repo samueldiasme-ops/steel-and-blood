@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OOO",
+    "OEO",
+    "O O"
+  ],
+  "key": {
+    "O": "sab:onirita_ingot",
+    "E": "minecraft:leather"
+  },
+  "result": {
+    "id": "sab:archer_leggings"
+  }
+}

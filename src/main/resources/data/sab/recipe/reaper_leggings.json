@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OOO",
+    "OEO",
+    "O O"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "E": "minecraft:leather"
+  },
+  "result": {
+    "id": "sab:reaper_leggings"
+  }
+}

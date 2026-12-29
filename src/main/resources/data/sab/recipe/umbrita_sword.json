@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "O",
+    "O",
+    "S"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "sab:umbrita_sword"
+  }
+}

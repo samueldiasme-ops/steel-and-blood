@@ -1,0 +1,6 @@
+{
+  "parent": "sab:item/umbrita_bow",
+  "textures": {
+    "layer0": "sab:item/umbrita_bow_pulling_2"
+  }
+}

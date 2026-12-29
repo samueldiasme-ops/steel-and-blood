@@ -18,5 +18,6 @@ public class SteelAndBlood implements ModInitializer {
 	public void onInitialize() {
 		ModItems.initialize();
 		ModBlocks.initialize();
+		SetBonus.initialize();
 	}
 }

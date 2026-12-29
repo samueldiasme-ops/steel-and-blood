@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OEO",
+    "O O"
+  ],
+  "key": {
+    "O": "sab:onirita_ingot",
+    "E": "minecraft:rabbit_hide"
+  },
+  "result": {
+    "id": "sab:archer_boots"
+  }
+}

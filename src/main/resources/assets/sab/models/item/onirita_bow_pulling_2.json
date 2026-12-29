@@ -1,0 +1,6 @@
+{
+  "parent": "sab:item/onirita_bow",
+  "textures": {
+    "layer0": "sab:item/onirita_bow_pulling_2"
+  }
+}

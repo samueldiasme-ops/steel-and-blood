@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OOO",
+    "OEO"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "E": "minecraft:flint"
+  },
+  "result": {
+    "id": "sab:knight_helmet"
+  }
+}

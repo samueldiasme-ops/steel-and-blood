@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OOO",
+    "OEO",
+    "O O"
+  ],
+  "key": {
+    "O": "sab:umbrita_ingot",
+    "E": "minecraft:redstone"
+  },
+  "result": {
+    "id": "sab:knight_leggings"
+  }
+}
