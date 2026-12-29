@@ -139,7 +139,6 @@ public class CaveClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(20);
-			client.options.hideGui = true;
 		});
 		// montanha vista de fora (centro dela: -120, -150)
 		look(at(-255, 120, -385), at(-120, 75, -150), "montanha", 400);
