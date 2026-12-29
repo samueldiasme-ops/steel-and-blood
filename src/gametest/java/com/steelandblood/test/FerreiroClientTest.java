@@ -112,9 +112,9 @@ public class FerreiroClientTest implements FabricClientGameTest {
 
 	/** Põe o jogador a uma distância do chefe (à frente), mirando numa altura dele. */
 	private void stand(double distance, double height) {
-		double z = home.z + 6 + distance;
-		server.runCommand("tp @p " + home.x + " " + home.y + " " + z + " facing " + home.x + " " + (home.y + height)
-				+ " " + (home.z + 6));
+		// o olho fica a 1,62 do chão: calcula o ângulo para o centro do chefe
+		double pitch = -Math.toDegrees(Math.atan2(height - 1.62, distance));
+		server.runCommand("tp @p " + home.x + " " + home.y + " " + (home.z + 6 + distance) + " 180 " + (float) pitch);
 	}
 
 	private void restore() {
@@ -136,6 +136,21 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		return before - bossHealth();
 	}
 
+	private void shot(String name, double height, int headshots) {
+		placeBoss();
+		stand(8, height);
+		context.waitTicks(30);
+		float before = bossHealth();
+		int heads = server.computeOnServer(s -> boss(s).headshots());
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(25);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(10);
+		float lost = before - bossHealth();
+		int gained = server.computeOnServer(s -> boss(s).headshots()) - heads;
+		check(name, lost > 0 && gained == headshots, "tirou " + lost + ", cabeça " + gained);
+	}
+
 	private void hitbox() {
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
 		context.waitTicks(10);
@@ -147,19 +162,17 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		float head = swing(2.75);
 		check("espada na cabeça tira x1,5", head > 10.4F && head < 10.6F, "tirou " + head);
 
-		for (double[] aim : new double[][] { { 1.3, 1 }, { 2.75, 1.5 } }) {
-			placeBoss();
-			server.runCommand("tp @p " + (home.x + 8) + " " + home.y + " " + home.z);
-			context.waitTicks(25);
-			float before = bossHealth();
-			server.runCommand("summon minecraft:arrow " + home.x + " " + (home.y + aim[0]) + " " + (home.z + 10)
-					+ " {Motion:[0.0d,0.05d,-1.5d],damage:2.0d}");
-			context.waitTicks(10);
-			float lost = before - bossHealth();
-			boolean ok = aim[1] == 1 ? lost > 0 && lost < 4 : lost > 4;
-			check(aim[1] == 1 ? "flecha no tronco" : "flecha na cabeça x1,5", ok, "tirou " + lost);
-		}
+		// tiros de arco de verdade, a 8 blocos (a mira da cabeça compensa a queda da flecha)
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:bow");
+		server.runCommand("give @p minecraft:arrow 16");
+		shot("flecha no tronco", 1.4, 0);
+		shot("flecha na cabeça conta como cabeça", 2.85, 1);
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+		context.waitTicks(10);
 
+		placeBoss();
+		stand(5, 1.8);
+		context.waitTicks(20);
 		context.takeScreenshot("01-frente");
 	}
 

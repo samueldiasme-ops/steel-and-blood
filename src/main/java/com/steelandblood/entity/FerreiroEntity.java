@@ -93,6 +93,8 @@ public class FerreiroEntity extends PathfinderMob {
 	/** Só para os testes: não escolhe ataques sozinho. */
 	private boolean passive;
 	private int lastGroan = -100;
+	/** Quantos golpes pegaram na cabeça (os testes conferem). */
+	private int headshots;
 
 	// cliente
 	private int clientAnimStart;
@@ -215,6 +217,10 @@ public class FerreiroEntity extends PathfinderMob {
 		return false;
 	}
 
+	public int headshots() {
+		return headshots;
+	}
+
 	public boolean isInvulnerablePhase() {
 		return anim() == BossAnim.ROAR || anim() == BossAnim.DEATH;
 	}
@@ -231,6 +237,7 @@ public class FerreiroEntity extends PathfinderMob {
 		boolean damaged = super.hurtServer(level, source, head ? amount * HEAD_MULTIPLIER : amount);
 
 		if (damaged && head) {
+			headshots++;
 			level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.8, getZ(), 24, 0.5, 0.3, 0.5, 0.4);
 			sound(SoundEvents.ANVIL_LAND, 0.4F, 1.8F);
 
