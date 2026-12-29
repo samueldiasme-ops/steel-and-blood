@@ -548,10 +548,37 @@
       "sab:cama/botao"
     ]
   },
-  "cama_encolhe": {
-    "subtitle": "subtitles.sab.cama_encolhe",
+  "mei_james": {
     "sounds": [
-      "sab:cama/encolhe"
+      {
+        "name": "sab:mei/james",
+        "stream": true
+      }
+    ]
+  },
+  "cama_grito": {
+    "subtitle": "subtitles.sab.cama_grito",
+    "sounds": [
+      "sab:cama/grito"
+    ]
+  },
+  "cama_gemido": {
+    "subtitle": "subtitles.sab.cama_gemido",
+    "sounds": [
+      "sab:cama/gemido"
+    ]
+  },
+  "cama_fogo": {
+    "subtitle": "subtitles.sab.cama_fogo",
+    "sounds": [
+      "sab:cama/fogo"
+    ]
+  },
+  "cama_cinza": {
+    "subtitle": "subtitles.sab.cama_cinza",
+    "sounds": [
+      "sab:cama/cinza1",
+      "sab:cama/cinza2"
     ]
   }
 }

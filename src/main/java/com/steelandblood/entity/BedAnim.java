@@ -37,6 +37,9 @@ public enum BedAnim {
 	public static final int TITLE_IN = 147;
 	public static final int TITLE_OUT = 198;
 	public static final int DEATH_CAMERA = 215;
+	/** A porta se escancara e, logo depois, a luz bate e ele pega fogo. */
+	public static final int DEATH_DOOR = 64;
+	public static final float DEATH_FIRE = 67.2F;
 
 	public static final List<String> FILES = Arrays.stream(values()).map(anim -> anim.file).toList();
 

@@ -145,6 +145,12 @@ final class PartModel {
 
 	/** Desenha as peças dos grupos pedidos (um bit por grupo). */
 	void emit(float[] m, int groups, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, boolean glowPass) {
+		emit(m, groups, pose, consumer, light, overlay, glowPass, -1);
+	}
+
+	/** O mesmo, com as peças pintadas por cima (chefe virando carvão). */
+	void emit(float[] m, int groups, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, boolean glowPass,
+			int color) {
 		for (int s = 0; s < slots.length; s++) {
 			Piece piece = pieces[slots[s]];
 			int k = s * 12;
@@ -155,14 +161,14 @@ final class PartModel {
 
 			for (int f = 0; f < piece.glow.length; f++) {
 				if (!glowPass || piece.glow[f]) {
-					face(piece, f, m, k, pose, consumer, light, overlay, glowPass ? 0.003F : 0);
+					face(piece, f, m, k, pose, consumer, light, overlay, glowPass ? 0.003F : 0, color);
 				}
 			}
 		}
 	}
 
 	private static void face(Piece piece, int f, float[] m, int k, PoseStack.Pose pose, VertexConsumer consumer, int light,
-			int overlay, float out) {
+			int overlay, float out, int color) {
 		float[] q = piece.shape;
 		int i = f * 9;
 		float ox = q[i], oy = q[i + 1], oz = q[i + 2], ax = q[i + 3], ay = q[i + 4], az = q[i + 5];
@@ -199,15 +205,15 @@ final class PartModel {
 		}
 
 		float u0 = piece.uv[f * 4], v0 = piece.uv[f * 4 + 1], u1 = piece.uv[f * 4 + 2], v1 = piece.uv[f * 4 + 3];
-		vertex(consumer, pose, x, y, z, u0, v0, nx, ny, nz, light, overlay);
-		vertex(consumer, pose, x + vx, y + vy, z + vz, u0, v1, nx, ny, nz, light, overlay);
-		vertex(consumer, pose, x + ux + vx, y + uy + vy, z + uz + vz, u1, v1, nx, ny, nz, light, overlay);
-		vertex(consumer, pose, x + ux, y + uy, z + uz, u1, v0, nx, ny, nz, light, overlay);
+		vertex(consumer, pose, x, y, z, u0, v0, nx, ny, nz, light, overlay, color);
+		vertex(consumer, pose, x + vx, y + vy, z + vz, u0, v1, nx, ny, nz, light, overlay, color);
+		vertex(consumer, pose, x + ux + vx, y + uy + vy, z + uz + vz, u1, v1, nx, ny, nz, light, overlay, color);
+		vertex(consumer, pose, x + ux, y + uy, z + uz, u1, v0, nx, ny, nz, light, overlay, color);
 	}
 
 	private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
-			float nx, float ny, float nz, int light, int overlay) {
-		consumer.addVertex(pose, x, y, z).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light)
+			float nx, float ny, float nz, int light, int overlay, int color) {
+		consumer.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(overlay).setLight(light)
 				.setNormal(pose, nx, ny, nz);
 	}
 }

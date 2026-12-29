@@ -55,10 +55,11 @@ public final class BossCutscene {
 			{ 80, 26, 9, 7.6F, 1.3F, 0.6F }, { 106, 30, 9, 9.4F, 1.9F, 0.3F }, { 130, 24, 5, 10.2F, 2.5F, 0.4F },
 			{ 146, 18, 2, 8.8F, 2.5F, 0.6F }, { 188, 14, 2, 9.4F, 2.2F, 0.5F }, { 217, 18, 8, 11, 2.3F, 0.3F } };
 	private static final float[][] BED_DEATH = {
-			{ 0, 34, 6, 8.4F, 2.25F, 0.45F }, { 32, 28, 8, 8.1F, 1.91F, 0.45F }, { 52, 24, 12, 8.4F, 1.69F, 0.22F },
-			{ 68, 22, 15, 9.7F, 1.69F, 0.00F }, { 92, 18, 16, 8.7F, 1.46F, 0.34F }, { 104, 12, 14, 5.0F, 1.12F, 1.01F },
-			{ 124, 10, 15, 4.5F, 1.12F, 1.01F }, { 142, 6, 22, 4.6F, 1.35F, 0.45F }, { 162, 2, 24, 4.8F, 1.12F, 0.90F },
-			{ 186, 0, 26, 4.8F, 0.90F, 1.35F }, { 208, -2, 28, 4.4F, 0.45F, 2.25F }, { 216, -2, 28, 4.4F, 0.45F, 2.36F } };
+			{ 0, 34, 6, 8.4F, 2.25F, 0.45F }, { 32, 28, 8, 8.1F, 1.91F, 0.45F }, { 48, 22, 10, 9.6F, 1.8F, 0.0F },
+			{ 63, 20, 11, 9.8F, 1.9F, -0.2F }, { 70, 16, 5, 9.4F, 2.6F, 0.2F }, { 96, 2, 3, 8.2F, 2.7F, 0.45F },
+			{ 108, -10, 9, 7.2F, 1.6F, 1.35F }, { 128, -16, 10, 5.9F, 1.35F, 1.9F }, { 144, -10, 12, 5.5F, 0.9F, 1.9F },
+			{ 160, -4, 12, 4.3F, 0.75F, 2.0F }, { 172, 0, 18, 4.7F, 0.62F, 2.0F }, { 190, 6, 18, 8.2F, 1.35F, 0.56F },
+			{ 204, 4, 20, 7.0F, 1.0F, 1.2F }, { 216, 2, 22, 5.2F, 0.45F, 2.5F } };
 	private static final float[][] OCTO_INTRO = {
 			{ 0, 26, 11, 9.1F, 1.12F, 0.00F }, { 46, 20, 12, 5.2F, 0.79F, 0.00F }, { 60, 20, 11, 7.3F, 2.25F, 0.00F },
 			{ 74, 22, 15, 8.1F, 0.90F, 0.00F }, { 102, 26, 20, 7.3F, 0.45F, 0.00F }, { 124, 22, 28, 4.7F, 0.22F, 0.00F },
@@ -80,10 +81,11 @@ public final class BossCutscene {
 			0xD6341E, 0xFF9650);
 	private static final Film BEDROOM = new Film(BED_INTRO, BED_DEATH,
 			new float[][] { { 66, 5, 0.06F, 1 }, { 79, 5, 0.06F, 1 }, { 90, 14, 0.07F, 1 }, { 125, 8, 0.12F, 1 }, { 137, 44, 0.05F, 0 } },
-			new float[][] { { 27, 8, 0.12F, 1 }, { 46, 10, 0.25F, 1 } },
+			new float[][] { { 27, 8, 0.12F, 1 }, { 46, 10, 0.25F, 1 }, { 64, 9, 0.22F, 1 }, { 67, 36, 0.08F, 0 }, { 106, 9, 0.2F, 1 },
+					{ 146, 7, 0.12F, 1 }, { 161, 6, 0.08F, 1 }, { 196, 9, 0.2F, 1 } },
 			BedAnim.INTRO.length, BedAnim.DEATH_CAMERA, BedAnim.TITLE_IN, BedAnim.TITLE_OUT, "entity.sab.cama_andante",
 			"boss.sab.cama.place",
-			"boss.sab.cama.end", 178, 206, 0x8254F0, 0xBEA0FF);
+			"boss.sab.cama.end", 180, 208, 0x8254F0, 0xBEA0FF);
 
 	private static final Film DRAIN = new Film(OCTO_INTRO, OCTO_DEATH,
 			new float[][] { { 52, 9, 0.18F, 1 }, { 74, 5, 0.06F, 1 }, { 85, 16, 0.07F, 1 }, { 126, 10, 0.12F, 1 }, { 154, 52, 0.05F, 0 } },
@@ -223,6 +225,16 @@ public final class BossCutscene {
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
 		float end = intro ? film.introEnd : film.deathEnd;
+
+		if (film == BEDROOM && !intro) {
+			// a luz da porta bate de uma vez
+			float flash = 1 - Math.abs(time - BedAnim.DEATH_FIRE) / 3;
+
+			if (flash > 0) {
+				graphics.fill(0, 0, width, height, (int) (flash * 190) << 24 | 0xFFECBE);
+			}
+		}
+
 		int bar = Math.round(height * 0.09F * Math.clamp(Math.min(time / 8, (end - time) / 6), 0.0F, 1.0F));
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);

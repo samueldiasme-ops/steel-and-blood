@@ -17,13 +17,19 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import com.steelandblood.SteelAndBlood;
+import com.steelandblood.entity.ModEntities;
 
-/** Chamadas do Metre Mei: ao entrar na caverna (uma vez por jogador) e depois da vitória. */
+/** Chamadas do Metre Mei: ao entrar na caverna, perto do James (uma vez por jogador) e depois da vitória. */
 public final class MeiCalls {
 	public static final String ENTRANCE = "entrada";
 	public static final String VICTORY = "final";
+	/** Antes do James, o Faroleiro Afogado. */
+	public static final String JAMES = "james";
 	/** Marca no jogador que já ouviu a chamada da entrada. */
 	private static final String HEARD = "sab_mei_entrada";
+	private static final String HEARD_JAMES = "sab_mei_james";
+	/** De quão longe do James a conversa começa: dá tempo de ouvir no caminho. */
+	private static final double NEAR_JAMES = 62;
 
 	/** Avisa o jogo do jogador qual chamada tocar. */
 	public record Call(String name) implements CustomPacketPayload {
@@ -50,6 +56,10 @@ public final class MeiCalls {
 								.then(Commands.literal(VICTORY).executes(context -> {
 									call(context.getSource().getPlayerOrException(), VICTORY);
 									return 1;
+								}))
+								.then(Commands.literal(JAMES).executes(context -> {
+									call(context.getSource().getPlayerOrException(), JAMES);
+									return 1;
 								})))));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0) {
@@ -63,8 +73,17 @@ public final class MeiCalls {
 						&& !level.canSeeSky(player.blockPosition()) && !ForgeData.isQuiet(level) && player.addTag(HEARD)) {
 					call(player, ENTRANCE);
 				}
+
+				if (!player.isSpectator() && player.isAlive() && nearJames(level, player) && player.addTag(HEARD_JAMES)) {
+					call(player, JAMES);
+				}
 			}
 		});
+	}
+
+	private static boolean nearJames(ServerLevel level, ServerPlayer player) {
+		return !level.getEntities(ModEntities.KEEPER, james -> james.isAlive()
+				&& james.position().distanceTo(player.position()) < NEAR_JAMES).isEmpty();
 	}
 
 	public static void call(ServerPlayer player, String name) {
@@ -75,7 +94,10 @@ public final class MeiCalls {
 
 	/** Caverna nova: a história começa de novo para todos. */
 	static void forget(MinecraftServer server) {
-		server.getPlayerList().getPlayers().forEach(player -> player.removeTag(HEARD));
+		server.getPlayerList().getPlayers().forEach(player -> {
+			player.removeTag(HEARD);
+			player.removeTag(HEARD_JAMES);
+		});
 	}
 
 	private MeiCalls() {

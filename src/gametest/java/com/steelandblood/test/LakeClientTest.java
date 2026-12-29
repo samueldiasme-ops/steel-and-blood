@@ -67,6 +67,7 @@ public class LakeClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
 			scenery();
+			jamesCall();
 			keeper();
 			lantern();
 			octopus();
@@ -200,10 +201,36 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("recifes vivos", corals > 200, corals + " blocos");
 	}
 
-	private void view(double x, double y, double z, double yaw, double pitch) {
-		server.runCommand("gamemode spectator @p");
-		tp(x, y, z, yaw, pitch);
-		context.waitTicks(8);
+	/** O Metre Mei apresenta o James, com a piada da salada de fruta. */
+	private void jamesCall() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		tp(SAND.x + 6, SAND.y, SAND.z + 24, 160, 0);
+		context.waitTicks(45);
+		check("o Metre Mei liga perto do James", callActive(), "chamada");
+		photo("j01-chamada");
+		int[] meme = { -1 };
+
+		for (int i = 0; i < 160 && meme[0] < 7; i++) {
+			context.waitTicks(5);
+			meme[0] = context.computeOnClient(c -> com.steelandblood.client.MeiCall.line());
+
+			if (meme[0] == 6 && i % 4 == 0) {
+				photo("j02-salada");
+			}
+		}
+
+		context.waitTicks(40);
+		photo("j03-habilidade");
+		check("conta a piada da salada de fruta", meme[0] == 7, "fala " + meme[0]);
+		server.runCommand("effect clear @p");
+		context.waitTicks(500);
+		check("a chamada termina", !callActive(), "chamada");
+		restore();
+	}
+
+	private boolean callActive() {
+		return context.computeOnClient(c -> com.steelandblood.client.MeiCall.active());
 	}
 
 	private void begin(int attack) {
@@ -287,19 +314,14 @@ public class LakeClientTest implements FabricClientGameTest {
 		int after = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
 		check("a maré traz pedra nova", after > before, before + " para " + after);
 
-		// facho visto de lado, com o alvo parado atrás da pedra
-		stageKeeper(SAND.add(KeeperArenaDirection(4).scale(9.8)));
-		begin(KeeperEntity.BEAM);
-		context.waitTicks(22);
-		Vec3 aside = SAND.add(KeeperArenaDirection(4).scale(5)).add(new Vec3(-KeeperArenaDirection(4).z, 0, KeeperArenaDirection(4).x).scale(11));
-		Vec3 look = SAND.add(KeeperArenaDirection(4).scale(5)).subtract(aside);
+		// facho chegando, visto dos olhos do jogador
 		outside(false);
-		view(aside.x, aside.y + 5, aside.z, Math.toDegrees(Math.atan2(look.z, look.x)) - 90, 24);
-		photo("f10-facho-de-lado");
-		server.runCommand("gamemode survival @p");
-		tp(SAND.x, SAND.y, SAND.z + 12, 180, 0);
+		stageKeeper(SAND.add(KeeperArenaDirection(4).scale(6)).add(KeeperArenaDirection(6).scale(5)));
+		begin(KeeperEntity.BEAM);
+		context.waitTicks(16);
+		photo("f10-facho");
+		context.waitTicks(120);
 		outside(true);
-		context.waitTicks(100);
 
 		// luta sozinho e morte
 		server.runOnServer(s -> keeper(s).setPassive(false));
@@ -679,7 +701,12 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("drops dos mobs", loot[0] > 1700 && loot[1] > 60 && loot[1] < 145 && loot[2] > 1300 && loot[3] > 60 && loot[3] < 145,
 				"cristais " + loot[0] + ", guarda-chuvas " + loot[1] + ", XP " + loot[2] + ", conchas " + loot[3]);
 		server.runOnServer(s -> player(s).level().getEntities(ModEntities.SAILOR, m -> true).forEach(net.minecraft.world.entity.Entity::discard));
-		context.waitTicks(330);
+
+		for (int i = 0; i < 33; i++) {
+			context.waitTicks(10);
+			restore();
+		}
+
 		int born = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.SAILOR, m -> true).size()
 				+ player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).size());
 		check("os mobs nascem no lago", born > 0, born + " em volta");

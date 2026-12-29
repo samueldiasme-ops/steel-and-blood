@@ -116,11 +116,11 @@ public class OctopusRenderer extends EntityRenderer<OctopusEntity, OctopusRender
 
 			for (int i = 0; i < sides; i++) {
 				double a = i * Math.PI * 2 / sides, b = (i + 1) * Math.PI * 2 / sides;
-				slope(consumer, entry, a, b, 0, 0, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
-				vertex(consumer, entry, a, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
-				vertex(consumer, entry, a, radius, 0, 0x30051820, 0xF000F0);
-				vertex(consumer, entry, b, radius, 0, 0x30051820, 0xF000F0);
-				vertex(consumer, entry, b, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
+				slope(consumer, entry, a, b, 0, 0, radius * 0.7F, 0, 0xD0051820, 0xF000F0);
+				vertex(consumer, entry, a, radius * 0.7F, 0, 0xD0051820, 0xF000F0);
+				vertex(consumer, entry, a, radius, 0, 0x90051820, 0xF000F0);
+				vertex(consumer, entry, b, radius, 0, 0x90051820, 0xF000F0);
+				vertex(consumer, entry, b, radius * 0.7F, 0, 0xD0051820, 0xF000F0);
 			}
 		});
 		pose.popPose();

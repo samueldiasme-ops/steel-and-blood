@@ -258,7 +258,10 @@ public final class ModEntities {
 	public static final SoundEvent SAILOR_DEATH = register("marujo_morte");
 	public static final SoundEvent BED_DOOR = register("cama_porta");
 	public static final SoundEvent BED_BUTTON = register("cama_botao");
-	public static final SoundEvent BED_SHRINK = register("cama_encolhe");
+	public static final SoundEvent BED_SCREAM = register("cama_grito");
+	public static final SoundEvent BED_GROAN = register("cama_gemido");
+	public static final SoundEvent BED_FIRE = register("cama_fogo");
+	public static final SoundEvent BED_ASH = register("cama_cinza");
 
 	private static SoundEvent register(String name) {
 		Identifier id = SteelAndBlood.id(name);
