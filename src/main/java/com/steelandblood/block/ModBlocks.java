@@ -42,9 +42,23 @@ public class ModBlocks {
 	public static final Block SWORD_STAND = register("sword_stand", SwordStandBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
 
+	/** A moldura em volta do mapa: ninguém quebra. */
+	public static final Block GILDED_FRAME = register("gilded_frame", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK).strength(-1, 3600000).noLootTable());
+	public static final Block GILDED_WOOD = register("gilded_wood", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).strength(-1, 3600000).noLootTable());
+	public static final Block LEAVES_ORANGE = leaves("dream_leaves_orange");
+	public static final Block LEAVES_RED = leaves("dream_leaves_red");
+	public static final Block LEAVES_BLUE = leaves("dream_leaves_blue");
+
 	public static final BlockEntityType<SwordStandBlockEntity> SWORD_STAND_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, SteelAndBlood.id("sword_stand"),
 			FabricBlockEntityTypeBuilder.create(SwordStandBlockEntity::new, SWORD_STAND).build());
+
+	private static Block leaves(String name) {
+		return register(name, Block::new,
+				BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).noLootTable());
+	}
 
 	private static Block register(String name) {
 		return register(name, Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE));
@@ -77,6 +91,11 @@ public class ModBlocks {
 			tab.accept(UMBRITA_ORE.asItem());
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
+			tab.accept(GILDED_FRAME.asItem());
+			tab.accept(GILDED_WOOD.asItem());
+			tab.accept(LEAVES_ORANGE.asItem());
+			tab.accept(LEAVES_RED.asItem());
+			tab.accept(LEAVES_BLUE.asItem());
 			tab.accept(FORGE_BRICKS.asItem());
 			tab.accept(FORGE_PILLAR.asItem());
 			tab.accept(FORGE_EMBER.asItem());

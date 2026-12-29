@@ -1,0 +1,20 @@
+{
+  "type": "sab:quadro",
+  "generator": {
+    "type": "sab:quadro",
+    "biome_source": {
+      "type": "sab:quadro",
+      "biomes": [
+        "sab:reino",
+        "sab:outono",
+        "sab:noite",
+        "sab:areias",
+        "sab:lago",
+        "sab:picos",
+        "sab:sonho",
+        "sab:forjas",
+        "sab:tela"
+      ]
+    }
+  }
+}
