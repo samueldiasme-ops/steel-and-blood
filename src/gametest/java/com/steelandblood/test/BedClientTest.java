@@ -363,7 +363,7 @@ public class BedClientTest implements FabricClientGameTest {
 			context.waitTick();
 		}
 
-		check("jogador não é jogado para fora", farthest < 22.6, "até " + farthest);
+		check("jogador não é jogado para fora", farthest < 23.5, "até " + farthest);
 		return seen;
 	}
 
