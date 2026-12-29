@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import com.steelandblood.client.BossMusic;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.ModEntities;
@@ -50,8 +51,11 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 
 			log("forja e chefe prontos");
+			double length = context.computeOnClient(client -> BossMusic.checkSong());
+			check("música abre e os laços não param", length > 159 && length < 161, "duração " + length);
 			hitbox();
 			log("hitbox ok");
+			song("música da fase 1", 1);
 			attacks();
 			log("ataques ok");
 			phaseTwoAndDeath();
@@ -85,6 +89,11 @@ public class FerreiroClientTest implements FabricClientGameTest {
 	private static FerreiroEntity boss(MinecraftServer s) {
 		ServerLevel level = player(s).level();
 		return level.getEntities(ModEntities.FERREIRO, boss -> true).get(0);
+	}
+
+	private void song(String name, int expected) {
+		int state = context.computeOnClient(client -> BossMusic.state());
+		check(name, state == expected, "parte " + state);
 	}
 
 	private float bossHealth() {
@@ -228,6 +237,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		float during = swing(1.5);
 		check("sem dano durante o rugido", during == 0, "tirou " + during);
 		context.takeScreenshot("07-rugido");
+		song("música pula para a fase 2 no rugido", 2);
 		context.waitTicks(40);
 		boolean chained = server.computeOnServer(s -> boss(s).isChained());
 		check("corrente quebrada na fase 2", !chained, "acorrentado " + chained);
@@ -235,6 +245,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		server.runCommand("damage @e[type=sab:ferreiro_caido,limit=1] 5000");
 		context.waitTicks(25);
 		context.takeScreenshot("08-morte");
+		song("música vai para o final na morte", 3);
 		context.waitTicks(40);
 		String drops = server.computeOnServer(s -> {
 			StringBuilder found = new StringBuilder();

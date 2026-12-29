@@ -72,6 +72,10 @@ public class FerreiroEntity extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> PULLED =
 			SynchedEntityData.defineId(FerreiroEntity.class, EntityDataSerializers.INT);
 
+	/** Música da luta: 0 parada, 1 fase 1, 2 fase 2, 3 final. */
+	private static final EntityDataAccessor<Integer> SONG =
+			SynchedEntityData.defineId(FerreiroEntity.class, EntityDataSerializers.INT);
+
 	private static final ResourceKey<DamageType> ATTACK =
 			ResourceKey.create(Registries.DAMAGE_TYPE, SteelAndBlood.id("ferreiro"));
 
@@ -114,6 +118,7 @@ public class FerreiroEntity extends PathfinderMob {
 		builder.define(CHAINED, true);
 		builder.define(ANCHOR, BlockPos.ZERO);
 		builder.define(PULLED, 0);
+		builder.define(SONG, 0);
 	}
 
 	@Override
@@ -138,6 +143,16 @@ public class FerreiroEntity extends PathfinderMob {
 
 	public boolean isChained() {
 		return entityData.get(CHAINED);
+	}
+
+	public int song() {
+		return entityData.get(SONG);
+	}
+
+	/** Está dentro da arena (e não na caverna acima dela)? */
+	private boolean inArena(ServerPlayer player) {
+		Vec3 offset = player.position().subtract(Vec3.atBottomCenterOf(anchor()));
+		return offset.horizontalDistance() <= 26 && Math.abs(offset.y) <= 10;
 	}
 
 	public BlockPos anchor() {
@@ -362,6 +377,7 @@ public class FerreiroEntity extends PathfinderMob {
 		if (players.isEmpty()) {
 			getNavigation().stop();
 			play(BossAnim.IDLE);
+			entityData.set(SONG, 0);
 
 			// todos morreram ou saíram: depois de 10 s a luta recomeça
 			if (++alone == 200 && (getHealth() < getMaxHealth() || participants > 1 || !isChained())) {
@@ -378,6 +394,10 @@ public class FerreiroEntity extends PathfinderMob {
 			entityData.set(PULLED, 0);
 			pulled = null;
 			play(BossAnim.ROAR);
+			entityData.set(SONG, 2);
+		} else if (song() == 0 && (getHealth() < getMaxHealth() || players.stream().anyMatch(this::inArena))) {
+			// a música começa quando a luta começa
+			entityData.set(SONG, phaseTwo ? 2 : 1);
 		}
 
 		ServerPlayer target = players.stream().min(Comparator.comparingDouble(this::distanceTo)).orElseThrow();
@@ -667,6 +687,11 @@ public class FerreiroEntity extends PathfinderMob {
 			entityData.set(PULLED, 0);
 			entityData.set(CHAINED, false);
 			play(BossAnim.DEATH);
+
+			if (song() != 0) {
+				entityData.set(SONG, 3);
+			}
+
 			reward(level);
 		}
 	}

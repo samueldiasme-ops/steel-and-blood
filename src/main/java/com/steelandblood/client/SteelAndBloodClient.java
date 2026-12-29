@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 
 import com.steelandblood.SteelAndBlood;
@@ -17,5 +18,6 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		EntityRendererProvider<FerreiroEntity> ferreiro = FerreiroRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("ferreiro_caido"), ferreiro);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
+		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 	}
 }

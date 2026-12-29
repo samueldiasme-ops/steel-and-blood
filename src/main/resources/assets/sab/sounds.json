@@ -116,5 +116,13 @@
     "sounds": [
       "sab:ferreiro/estalactite"
     ]
+  },
+  "music.ferreiro": {
+    "sounds": [
+      {
+        "name": "sab:music/ferreiro_luta",
+        "stream": true
+      }
+    ]
   }
 }

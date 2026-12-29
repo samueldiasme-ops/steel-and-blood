@@ -27,6 +27,8 @@ public final class ModEntities {
 					.noLootTable()
 					.build(FERREIRO_KEY));
 
+	/** A música da luta, composta pelo Samuel. */
+	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
 	public static final SoundEvent SPIN_SOUND = sound("giro");
 	public static final SoundEvent STEP = sound("passo");
@@ -49,9 +51,13 @@ public final class ModEntities {
 	public static final SoundEvent DAZED = sound("tontura");
 	public static final SoundEvent STALACTITE = sound("estalactite");
 
-	private static SoundEvent sound(String name) {
-		Identifier id = SteelAndBlood.id("ferreiro_" + name);
+	private static SoundEvent register(String name) {
+		Identifier id = SteelAndBlood.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	private static SoundEvent sound(String name) {
+		return register("ferreiro_" + name);
 	}
 
 	public static void initialize() {
