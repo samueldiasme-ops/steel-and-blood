@@ -153,9 +153,9 @@ public class CaveClientTest implements FabricClientGameTest {
 					chests++;
 				}
 				if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
-					String text = sign.getFrontText().getMessage(0, false).getString();
+					String text = sign.saveWithoutMetadata(level.registryAccess()).toString();
 					log("placa: " + text);
-					signs += text.isEmpty() ? 0 : 1;
+					signs += text.contains("Ferreiro") || text.contains("martelo") ? 1 : 0;
 				}
 			}
 			int golems = level.getEntitiesOfClass(BigorninhaEntity.class, new AABB(arrive, arrive).inflate(400)).size();
@@ -292,6 +292,7 @@ public class CaveClientTest implements FabricClientGameTest {
 		outside("cabana", -4, -face - 24, 15, -face - 9, 9, 3);
 		outside("trilha", -34, -face - 30, 5, -face, 30, 6);
 		outside("lagoa", -40, 66, -54, 99, 18, 0);
+		outside("boca_verde", -3, -face - 22, -2, -face, 6, 3);
 		outside("torre", -24, 14, -2, 33, 16, 6);
 		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 		look(at(-188, 48, -240), at(-186, 45, -222), "entrada_dentro", 120);
@@ -305,6 +306,8 @@ public class CaveClientTest implements FabricClientGameTest {
 		look(at(-84, 39, -218), at(-72, 32, -200), "mina", 120);
 		look(at(-62, 27, -72), at(-62, 18, -54), "forja_esquecida", 120);
 		look(at(-44, 27, -126), at(-30, 20, -110), "gaiolas", 120);
+		look(at(-75, 32, -107), at(-81, 26, -120), "mao", 160);
+		look(at(-81, 33, -106), at(-81, 27, -120), "mao_frente", 120);
 		Vec3 guard = guards().stream().findFirst().map(g -> g.position()).orElse(null);
 		if (guard != null) {
 			float yaw = server.computeOnServer(s -> {

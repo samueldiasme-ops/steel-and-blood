@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -318,6 +319,53 @@ final class MountainDetails {
 			post(4, z);
 		}
 		reserve(0, -face - 10, 6);
+	}
+
+	// ------------------------------------------------------------------ boca verde da caverna
+	/** Arco de pedra com musgo, folhas e cipós em volta da entrada, com um lago de vitórias-régias ao lado. */
+	void greenMouth(int face) {
+		int z = -face - 1;
+
+		for (int x = -9; x <= 9; x++) {
+			for (int y = 0; y <= 13; y++) {
+				double d = Math.hypot(x, y * 0.85);
+				if (d < 4.6 || d > 9.5) {
+					continue;
+				}
+				for (int dz = 0; dz <= 1; dz++) {
+					int k = random.nextInt(12);
+					if (d < 6.6) {
+						set(x, y, z + dz, k < 4 ? Blocks.MOSSY_COBBLESTONE : k < 7 ? Blocks.MOSSY_STONE_BRICKS
+								: k < 9 ? Blocks.MOSS_BLOCK : k < 11 ? Blocks.STONE : Blocks.CRACKED_STONE_BRICKS);
+					} else if (dz == 1 && k < 9) {
+						set(x, y, z + dz, of(k < 6 ? Blocks.AZALEA_LEAVES : k < 8 ? Blocks.FLOWERING_AZALEA_LEAVES
+								: Blocks.OAK_LEAVES).setValue(LeavesBlock.PERSISTENT, true));
+					}
+				}
+			}
+		}
+		// cipós caindo do arco, na frente
+		for (int x = -7; x <= 7; x++) {
+			for (int y = 12; y >= 4; y--) {
+				if (m.filled(x, y, z) && !m.filled(x, y, z - 1) && random.nextInt(3) == 0) {
+					BlockState vine = of(Blocks.VINE).setValue(VineBlock.SOUTH, true);
+					for (int k = 0; k <= random.nextInt(4) && !m.filled(x, y - k, z - 1) && y - k > 1; k++) {
+						set(x, y - k, z - 1, vine);
+					}
+					break;
+				}
+			}
+		}
+		pond(-14, -face - 11, 6);
+		for (int i = 0; i < 60; i++) {
+			int x = -14 + random.nextInt(19) - 9;
+			int pz = -face - 11 + random.nextInt(17) - 8;
+			int g = CaveMountain.height(x, pz);
+			if (Math.abs(x) > 5 && m.filled(x, g, pz)) {
+				set(x, g + 1, pz, random.nextInt(4) == 0 ? Blocks.FLOWERING_AZALEA : random.nextInt(3) == 0 ? Blocks.AZALEA
+						: Blocks.MOSS_CARPET);
+			}
+		}
 	}
 
 	// ------------------------------------------------------------------ árvores mortas, troncos e pedras

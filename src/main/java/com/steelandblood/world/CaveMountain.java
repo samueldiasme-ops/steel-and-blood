@@ -340,6 +340,8 @@ public class CaveMountain {
 			set(x, 7, z, ModBlocks.FORGE_BRICKS.defaultBlockState());
 		}
 
+		details.greenMouth(face);
+
 		// fumaça saindo da cratera
 		int lava = lavaLevel();
 		for (int[] at : new int[][] { { 0, 0 }, { 6, 3 }, { -5, 5 }, { 3, -7 }, { -7, -3 } }) {
