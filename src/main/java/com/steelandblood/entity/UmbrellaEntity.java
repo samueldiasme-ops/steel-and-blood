@@ -195,10 +195,6 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
-	}
-
-	@Override
 	public boolean canBreatheUnderwater() {
 		return true;
 	}
