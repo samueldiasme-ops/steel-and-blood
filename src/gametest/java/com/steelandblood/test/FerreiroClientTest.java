@@ -137,6 +137,8 @@ public class FerreiroClientTest implements FabricClientGameTest {
 	}
 
 	private void shot(String name, double height, int headshots) {
+		// parado durante a medida: senão ele anda até o jogador antes do tiro
+		server.runOnServer(s -> boss(s).setNoAi(true));
 		placeBoss();
 		stand(8, height);
 		context.waitTicks(30);
@@ -149,6 +151,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		float lost = before - bossHealth();
 		int gained = server.computeOnServer(s -> boss(s).headshots()) - heads;
 		check(name, lost > 0 && gained == headshots, "tirou " + lost + ", cabeça " + gained);
+		server.runOnServer(s -> boss(s).setNoAi(false));
 	}
 
 	private void hitbox() {
