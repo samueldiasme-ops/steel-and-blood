@@ -94,6 +94,11 @@ public final class Morning extends SavedData {
 		return here;
 	}
 
+	/** Os bichos da antiga noite estão em paz neste mundo? */
+	public static boolean isPeaceful(ServerLevel level) {
+		return here && level.dimension() == PaintedKingdom.LEVEL;
+	}
+
 	private static void tell(ServerPlayer player, boolean rising) {
 		if (ServerPlayNetworking.canSend(player, Sun.TYPE)) {
 			ServerPlayNetworking.send(player, new Sun(here, rising));

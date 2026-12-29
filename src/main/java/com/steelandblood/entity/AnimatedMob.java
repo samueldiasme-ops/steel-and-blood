@@ -115,9 +115,14 @@ public abstract class AnimatedMob extends PathfinderMob {
 	}
 
 	protected void scatter(ServerLevel level, ItemStack stack, int pieces, double height) {
+		scatter(level, stack, pieces, height, 0.12);
+	}
+
+	/** Quanto maior a força, mais longe os itens caem. */
+	protected void scatter(ServerLevel level, ItemStack stack, int pieces, double height, double force) {
 		for (int i = 0; i < pieces; i++) {
 			double angle = random.nextDouble() * Math.PI * 2;
-			double speed = 0.12 + random.nextDouble() * 0.14;
+			double speed = force + random.nextDouble() * 0.14;
 			ItemEntity item = new ItemEntity(level, getX(), getY() + height, getZ(), stack.copy(), Math.cos(angle) * speed, 0.38,
 					Math.sin(angle) * speed);
 			item.setDefaultPickUpDelay();

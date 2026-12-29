@@ -37,10 +37,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import com.steelandblood.world.BossAreas;
+import com.steelandblood.world.Morning;
 
 /**
  * Papa-Sonhos, o mob da Noite sem Fim: atrai com a lua acesa, apaga a lua, aparece atrás do jogador
- * e arranha duas vezes. Tem medo de tocha. Um em cada 50 nasce dourado.
+ * e arranha duas vezes. Tem medo de tocha. Um em cada 50 nasce dourado. Depois que amanhece, fica amigo.
  */
 public class PapaSonhosEntity extends Monster {
 	public static final float SCRATCH_DAMAGE = 2;
@@ -176,6 +177,11 @@ public class PapaSonhosEntity extends Monster {
 			return;
 		}
 
+		if (Morning.isPeaceful(level)) {
+			friendlyTick(level);
+			return;
+		}
+
 		LivingEntity target = getTarget();
 
 		switch (anim()) {
@@ -191,6 +197,46 @@ public class PapaSonhosEntity extends Monster {
 			}
 			default -> roam(level, target);
 		}
+	}
+
+	/** De manhã ele não ataca ninguém: chega perto, cantarola e solta corações. Se apanhar, só foge. */
+	private void friendlyTick(ServerLevel level) {
+		setTarget(null);
+
+		if (flee > 0) {
+			flee--;
+			play(GLIDE);
+			return;
+		}
+
+		Player friend = level.getNearestPlayer(this, 10);
+
+		if (friend == null || friend.isSpectator()) {
+			play(getNavigation().isDone() ? FLOAT : GLIDE);
+			return;
+		}
+
+		double distance = distanceTo(friend);
+		getLookControl().setLookAt(friend, 30, 30);
+
+		if (distance > 4) {
+			if (tickCount % 20 == 0) {
+				getNavigation().moveTo(friend, 0.8);
+			}
+		} else {
+			getNavigation().stop();
+
+			if (random.nextInt(70) == 0) {
+				level.sendParticles(ParticleTypes.HEART, getX(), getY() + 2.6, getZ(), 1, 0.3, 0.2, 0.3, 0);
+			}
+		}
+
+		play(getNavigation().isDone() ? FLOAT : GLIDE);
+	}
+
+	@Override
+	public void setTarget(LivingEntity target) {
+		super.setTarget(level() instanceof ServerLevel level && Morning.isPeaceful(level) ? null : target);
 	}
 
 	private void roam(ServerLevel level, LivingEntity target) {
@@ -366,7 +412,16 @@ public class PapaSonhosEntity extends Monster {
 			return false; // no escuro não há o que acertar
 		}
 
-		return super.hurtServer(level, source, amount);
+		boolean hurt = super.hurtServer(level, source, amount);
+
+		if (hurt && isAlive() && Morning.isPeaceful(level) && source.getEntity() != null) {
+			flee = FLEE_TICKS;
+			Vec3 away = position().subtract(source.getEntity().position()).multiply(1, 0, 1).normalize().scale(12);
+			getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, 1.5);
+			sound(ModEntities.PAPA_SCARED, 1.2F, 1.0F);
+		}
+
+		return hurt;
 	}
 
 	/** O dourado, além das lágrimas, tem 20% de chance de soltar uma maçã dourada. */

@@ -74,6 +74,7 @@ public class LakeClientTest implements FabricClientGameTest {
 			octopusDeath();
 			mobs();
 			items();
+			respawn();
 		}
 
 		log("FIM falhas=" + failures.size());
@@ -593,6 +594,9 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("a entrada abre", !server.computeOnServer(s -> DrainArena.isGateClosed(player(s).level(), DRAIN)), "portão");
 		check("solta a Tampa e a Corrente", count(ModItems.DRAIN_PLUG, HOME, 26) == 1 && count(ModItems.DRAIN_CHAIN, HOME, 26) == 1,
 				count(ModItems.DRAIN_PLUG, HOME, 26) + " e " + count(ModItems.DRAIN_CHAIN, HOME, 26));
+		int lost = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(HOME, HOME).inflate(3.4, 16, 3.4),
+				i -> i.getY() < HOME.y - 1.5).size());
+		check("nenhum item cai no buraco do ralo", lost == 0, "perdidos " + lost);
 		context.waitTicks(10);
 		photo("p20-depois");
 	}
@@ -714,6 +718,18 @@ public class LakeClientTest implements FabricClientGameTest {
 				+ player(s).level().getEntities(ModEntities.UMBRELLA, m -> true).size());
 		check("os mobs nascem no lago", born > 0, born + " em volta");
 		restore();
+	}
+
+	private void respawn() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("kill @p");
+		context.waitTicks(20);
+		context.runOnClient(c -> c.player.respawn());
+		context.waitTicks(60);
+		boolean home = server.computeOnServer(s -> player(s).isAlive()
+				&& player(s).level().dimension() == com.steelandblood.world.PaintedKingdom.LEVEL);
+		check("quem morre no reino volta na vila", home, "lugar " + where());
+		photo("r01-voltou-na-vila");
 	}
 
 	private void items() {

@@ -31,10 +31,12 @@ public class ModItems {
 	public static final Item ONIRITA_INGOT = register("onirita_ingot", Item::new, new Item.Properties());
 	public static final Item UMBRITA_INGOT = register("umbrita_ingot", Item::new, new Item.Properties());
 	// Item único do Ferreiro Caído (uma das 5 peças da espada do último chefe)
-	public static final Item FORGE_EYE = register("forge_eye", Item::new, new Item.Properties().fireResistant());
+	public static final Item FORGE_EYE = register("forge_eye", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("piece")));
 
 	// Item único da Cama Andante: o olho que ela roubou do ursinho
-	public static final Item TEDDY_BUTTON = register("teddy_button", Item::new, new Item.Properties().fireResistant());
+	public static final Item TEDDY_BUTTON = register("teddy_button", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("piece")));
 	public static final Item PATCHWORK_BLANKET = register("patchwork_blanket", PatchworkBlanketItem::new,
 			new Item.Properties().stacksTo(1).component(DataComponents.LORE, new ItemLore(List.of(
 					Component.translatable("tooltip.sab.blanket")
@@ -45,7 +47,8 @@ public class ModItems {
 	// Mini chefe e chefe do Lago Fundo
 	public static final Item KEEPER_LANTERN = register("keeper_lantern", Item::new,
 			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("lantern", "lantern2")));
-	public static final Item DRAIN_PLUG = register("drain_plug", Item::new, new Item.Properties().fireResistant());
+	public static final Item DRAIN_PLUG = register("drain_plug", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("piece")));
 	public static final Item DRAIN_CHAIN = register("drain_chain", LakeItems.DrainChainItem::new,
 			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("chain")));
 	public static final Item STORM_UMBRELLA = register("storm_umbrella", Item::new,
