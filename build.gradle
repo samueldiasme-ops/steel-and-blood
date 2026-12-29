@@ -2,6 +2,16 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+fabricApi {
+	// teste que abre o jogo de verdade, luta com o chefe e tira fotos
+	configureTests {
+		createSourceSet = true
+		modId = "sab-test"
+		enableGameTests = false
+		eula = true
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

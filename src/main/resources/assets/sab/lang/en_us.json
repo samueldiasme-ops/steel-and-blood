@@ -36,5 +36,10 @@
   "message.sab.stand_locked": "Defeat the Fallen Smith to take it",
   "message.sab.stand_a": "Stand: fork",
   "message.sab.stand_b": "Stand: triangle",
-  "message.sab.stand_c": "Stand: post"
+  "message.sab.stand_c": "Stand: post",
+  "entity.sab.ferreiro_caido": "The Fallen Blacksmith",
+  "message.sab.headshot": "Headshot! x1.5 damage",
+  "death.attack.sab.ferreiro": "%1$s was crushed by the Fallen Blacksmith",
+  "death.attack.sab.ferreiro.player": "%1$s was crushed by the Fallen Blacksmith",
+  "subtitles.sab.ferreiro_giro": "Fallen Blacksmith roars"
 }

@@ -36,5 +36,10 @@
   "message.sab.stand_locked": "Derrote o Ferreiro Caído para pegar",
   "message.sab.stand_a": "Suporte: Forquilha",
   "message.sab.stand_b": "Suporte: Triângulo",
-  "message.sab.stand_c": "Suporte: Poste"
+  "message.sab.stand_c": "Suporte: Poste",
+  "entity.sab.ferreiro_caido": "O Ferreiro Caído",
+  "message.sab.headshot": "Na cabeça! Dano x1,5",
+  "death.attack.sab.ferreiro": "%1$s foi esmagado pelo Ferreiro Caído",
+  "death.attack.sab.ferreiro.player": "%1$s foi esmagado pelo Ferreiro Caído",
+  "subtitles.sab.ferreiro_giro": "Ferreiro Caído ruge"
 }

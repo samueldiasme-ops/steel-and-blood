@@ -9,7 +9,8 @@
 	"icon": "assets/sab/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.steelandblood.SteelAndBlood"]
+		"main": ["com.steelandblood.SteelAndBlood"],
+		"client": ["com.steelandblood.client.SteelAndBloodClient"]
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",
