@@ -16,7 +16,38 @@ jobs:
           set +e
           JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          echo "JAR=$JAR"
-          echo "=== IDR"; javap -classpath "$CP" -c -p 'net.minecraft.client.renderer.entity.DisplayRenderer$ItemDisplayRenderer' | grep -E "submitInner|Axis|ldc|rotat|invokevirtual.*(submit|mulPose)" | cut -c1-200 | head -30
-          echo "=== GENERATED"; unzip -p "$JAR" assets/minecraft/models/item/generated.json || echo sem-assets; find ~/.gradle -name '*.jar' -path '*26.4.1*' | head
-          echo "=== ENT"; javap -classpath "$CP" net.minecraft.world.entity.EntityType | grep -E "loadEntityRecursive|ITEM_DISPLAY| create\("; javap -classpath "$CP" net.minecraft.world.entity.EntityTypes | grep ITEM_DISPLAY; javap -classpath "$CP" net.minecraft.world.level.storage.TagValueInput | grep create; javap -classpath "$CP" net.minecraft.world.entity.Entity | grep -E " load\(| getSlot\(|addTag|entityTags|getTags"; javap -classpath "$CP" net.minecraft.world.entity.SlotAccess
+          p() { echo "=== $1"; javap -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | sed -E 's/(public|final|abstract|net\.minecraft\.|com\.mojang\.|net\.fabricmc\.fabric\.|java\.(lang|util)\.) *//g' | head -${3:-60}; }
+          l() { echo "=== LIST $1"; unzip -Z1 "$JAR" | grep -E "$1" | grep -v '\$' | sed 's/.class$//' | head -${2:-40}; }
+          p net.minecraft.client.renderer.entity.EntityRenderer "submit|createRenderState|extractRenderState|BoundingBoxFor|shouldRender|EntityRenderer\(|shadow"
+          p net.minecraft.client.renderer.entity.state.EntityRenderState "" 30
+          p net.minecraft.client.renderer.SubmitNodeCollector
+          p net.minecraft.client.renderer.OrderedSubmitNodeCollector "submitCustomGeometry|submitNameTag"
+          l 'rendertype/RenderType[A-Za-z]*.class'
+          p net.minecraft.client.renderer.rendertype.RenderTypes "entity|eyes|lightning|debugQuads" 40
+          p com.mojang.blaze3d.vertex.VertexConsumer "" 30
+          p net.minecraft.client.renderer.texture.OverlayTexture "" 10
+          l 'client/gui/Gui[A-Za-z]*.class'
+          p net.minecraft.client.gui.GuiGraphicsExtractor " text\(| fill\(| centeredText| guiWidth| guiHeight| blit\(| blitSprite\(| outline" 30
+          p net.minecraft.client.gui.GuiGraphics " drawString\(| fill\(| guiWidth" 10
+          p net.minecraft.client.Minecraft " getInstance| getDeltaTracker| font;| player;| level;" 12
+          p net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+          p net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
+          l 'fabric/api/client/rendering/v1/Entity[A-Za-z]*Registry'
+          p net.minecraft.client.renderer.entity.EntityRenderers "register" 5
+          p net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry
+          p net.minecraft.world.entity.EntityType\$Builder "of\(|sized|eyeHeight|build\(|fireImmune|clientTrackingRange|updateInterval|notInPeaceful|noLootTable|canSpawnFar"
+          p net.minecraft.world.entity.LivingEntity "boolean hurtServer|void die\(|void actuallyHurt|void knockback|isPushable|boolean causeFallDamage|void dropFromLootTable|void dropAllDeathLoot|void dropExperience|void tickDeath|int hurtTime|void push\(|boolean canBeAffected|addEffect\(" 30
+          p net.minecraft.world.entity.Mob "removeWhenFarAway|setPersistenceRequired|registerGoals|serverAiStep|customServerAiStep|getTarget" 12
+          p net.minecraft.world.entity.Entity "boolean hurtServer|boolean isPickable|boolean isPushable|readAdditionalSaveData|addAdditionalSaveData|void defineSynchedData|onSyncedDataUpdated|startSeenByPlayer|stopSeenByPlayer|boolean canBeCollidedWith|void push\(|lerpMotion|hurtMarked|needsSync|hurtOrSimulate|spawnAtLocation\(" 24
+          p net.minecraft.server.level.ServerBossEvent "" 20
+          p net.minecraft.world.damagesource.DamageSource "DamageSource\(|getDirectEntity|getEntity|is\(" 12
+          p net.minecraft.world.damagesource.DamageTypes "MOB_ATTACK|ARROW" 6
+          p net.minecraft.world.damagesource.DamageSources "source\(|mobAttack|noAggro" 8
+          p net.minecraft.world.effect.MobEffects "SLOWNESS" 3
+          p net.minecraft.world.entity.ExperienceOrb "award" 4
+          p net.minecraft.world.entity.item.ItemEntity "ItemEntity\(|setDeltaMovement|setDefaultPickUpDelay" 6
+          p net.minecraft.network.syncher.EntityDataSerializers "BLOCK_POS|VECTOR3| INT;|BOOLEAN" 8
+          p net.minecraft.sounds.SoundEvents "ANVIL_LAND|IRON_GOLEM_ATTACK|RAVAGER_ROAR|CHAIN_BREAK|MACE_SMASH_GROUND|WARDEN_ROAR" 8
+          F=$(find ~/.gradle -name 'fabric-client-gametest-api-v1*.jar' ! -name '*sources*' | head -1); echo "CGT=$F"
+          l2() { unzip -Z1 "$F" | grep -E 'api/client/gametest/.*class$' | sed 's/.class$//' ; }; l2
+          for c in context.ClientGameTestContext context.TestSingleplayerContext context.TestServerContext TestInput world.TestWorldBuilder context.TestClientWorldContext; do p net.fabricmc.fabric.api.client.gametest.v1.$c "" 40; done
