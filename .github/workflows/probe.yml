@@ -17,10 +17,6 @@ jobs:
           JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
           echo "JAR=$JAR"
-          echo "=== REG"; javap -classpath "$CP" -p net.minecraft.core.registries.BuiltInRegistries | grep -i render
-          echo "=== BER registration"; javap -classpath "$CP" -c -p net.minecraft.client.renderer.blockentity.BlockEntityRenderers | grep -A14 "static <T.*void register" | grep -E "invoke|getstatic"
-          echo "=== FABRIC"; for j in $(find ~/.gradle -name 'fabric-*.jar' ! -name '*sources*' | grep -E "render|registry|object-builder"); do unzip -Z1 "$j" | grep -E "api/.*(Renderer|RenderRegistry)[A-Za-z]*\.class$" | grep -iE "blockentity|block_entity|BlockEntity|DynamicRegistr|BuiltIn" ; unzip -Z1 "$j" | grep -E "classtweaker|accesswidener" | while read f; do unzip -p "$j" "$f" | grep -i "BlockEntityRenderers" | head -5; done; done | sort -u
-          echo "=== BLOCKBEHAVIOUR"; javap -classpath "$CP" -p net.minecraft.world.level.block.state.BlockBehaviour | grep -E " (useItemOn|useWithoutItem|getShape|rotate|mirror)\("
-          echo "=== SHELFSUBMITITEM"; javap -classpath "$CP" -c -p net.minecraft.client.renderer.blockentity.ShelfRenderer | grep -A70 "private static void submitItem" | grep -E "invoke|getstatic|iconst|ldc|getfield" | cut -c1-200
-          echo "=== ENTITYBLOCK"; javap -classpath "$CP" net.minecraft.world.level.block.EntityBlock
-          echo "=== MISC"; javap -classpath "$CP" net.minecraft.world.Containers | grep dropItemStack; javap -classpath "$CP" net.minecraft.world.level.storage.ValueOutput | grep -E "store|putBoolean"; javap -classpath "$CP" net.minecraft.world.level.storage.ValueInput | grep -E " read\("; javap -classpath "$CP" net.minecraft.tags.ItemTags | grep " SWORDS"; javap -classpath "$CP" net.minecraft.world.entity.player.Player | grep -E "sendOverlayMessage|displayClientMessage|sendSystemMessage|isCreative|isSecondaryUseActive"; javap -classpath "$CP" net.minecraft.client.renderer.texture.OverlayTexture | grep NO_OVERLAY
+          echo "=== CLIENTREG"; javap -classpath "$CP" -p net.minecraft.client.core.registries.ClientRegistries
+          echo "=== FABRICHITS"; find ~/.gradle .gradle -name 'fabric-*.jar' ! -name '*sources*' | sort -u > jars.txt; wc -l < jars.txt
+          while read j; do mkdir -p x && rm -rf x/* && unzip -qo "$j" -d x 2>/dev/null; grep -rlE "BLOCK_ENTITY_RENDERER|BlockEntityRendererProvider|client/core/registries/ClientRegistries" x | sed "s|^x/|$(basename $j): |"; grep -rhE "BlockEntityRenderer|ClientRegistries" x --include=*.classtweaker --include=*.accesswidener | head -5; done < jars.txt | sort -u
