@@ -135,6 +135,13 @@ final class PaintedMap {
 		return biomes[z * biomeSide + x];
 	}
 
+	/** Posição da Noite sem Fim na lista de biomas da dimensão. */
+	private static final int ENDLESS_NIGHT = 2;
+
+	boolean isEndlessNight(int x, int z) {
+		return biome(x >> 2, z >> 2) == ENDLESS_NIGHT;
+	}
+
 	interface Painter {
 		void set(int x, int y, int z, BlockState state);
 	}
