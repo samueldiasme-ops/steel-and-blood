@@ -45,6 +45,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
 		MeiCall.initialize();
+		Sunrise.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 	}

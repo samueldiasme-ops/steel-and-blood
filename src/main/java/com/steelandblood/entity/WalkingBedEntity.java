@@ -52,6 +52,7 @@ import net.minecraft.world.phys.Vec3;
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.item.ModItems;
 import com.steelandblood.world.BedArena;
+import com.steelandblood.world.Morning;
 
 /**
  * A Cama Andante, chefe da Noite sem Fim. Fase 1: pula em cima do jogador e se fecha para soltar
@@ -1043,6 +1044,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			reward(level);
 			level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.6, getZ(), 60, 1.2, 0.8, 1.2, 0.02);
 			BedArena.lowerCrib(level, anchor());
+			Morning.rise(level);
 			remove(RemovalReason.KILLED);
 		}
 	}

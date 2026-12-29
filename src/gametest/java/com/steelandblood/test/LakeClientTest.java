@@ -205,7 +205,8 @@ public class LakeClientTest implements FabricClientGameTest {
 	private void jamesCall() {
 		server.runCommand("gamemode survival @p");
 		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
-		tp(SAND.x + 6, SAND.y, SAND.z + 24, 160, 0);
+		tp(SAND.x, SAND.y, SAND.z + 14.5, 180, -4);
+		server.runOnServer(s -> keeper(s).setPassive(true));
 		context.waitTicks(45);
 		check("o Metre Mei liga perto do James", callActive(), "chamada");
 		photo("j01-chamada");
@@ -226,6 +227,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		server.runCommand("effect clear @p");
 		context.waitTicks(500);
 		check("a chamada termina", !callActive(), "chamada");
+		server.runOnServer(s -> keeper(s).setPassive(false));
 		restore();
 	}
 

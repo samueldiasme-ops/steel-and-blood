@@ -74,6 +74,7 @@ public class BedClientTest implements FabricClientGameTest {
 			phaseTwo();
 			fight();
 			death();
+			morning();
 			dreamEater();
 			blanket();
 		}
@@ -465,6 +466,39 @@ public class BedClientTest implements FabricClientGameTest {
 		check("drops do chefe", loot[0] >= 18 && loot[0] <= 36 && loot[1] >= 12 && loot[1] <= 24 && loot[2] == 1 && loot[3] == 1,
 				"lã " + loot[0] + ", madeira " + loot[1] + ", botão " + loot[2] + ", cobertor " + loot[3]);
 		photo("c19-drops");
+	}
+
+	/** Depois do chefe, a Noite sem Fim vira manhã para sempre e muda de nome. */
+	private void morning() {
+		context.waitTicks(20);
+		photo("d01-amanhecendo");
+		context.waitTicks(70);
+		photo("d02-nome-novo");
+		context.waitTicks(100);
+		server.runCommand("time set midnight");
+		context.waitTicks(20);
+		float light = context.computeOnClient(c -> c.level.environmentAttributes().getValue(
+				net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position(),
+				new net.minecraft.world.attribute.SpatialAttributeInterpolator()));
+		check("é dia no bioma mesmo à meia-noite", light > 0.9F, "luz do céu " + light);
+		String here = context.computeOnClient(c -> c.level.getBiome(c.player.blockPosition()).unwrapKey().orElseThrow().identifier().toString());
+		String there = server.computeOnServer(s -> player(s).level().getBiome(player(s).blockPosition()).unwrapKey().orElseThrow().identifier().toString());
+		check("o bioma muda de nome", here.equals("sab:manha") && there.equals("sab:manha"), here + " e " + there);
+		server.runCommand("gamemode spectator @p");
+		tp(178, 104, 236, 140, 22);
+		context.waitTicks(170);
+		photo("d03-manha-de-longe");
+		tp(112.5, 82, 204, 180, 14);
+		context.waitTicks(80);
+		photo("d04-manha-no-quarto");
+		server.runCommand("sab noite");
+		context.waitTicks(200);
+		float dark = context.computeOnClient(c -> c.level.environmentAttributes().getValue(
+				net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position(),
+				new net.minecraft.world.attribute.SpatialAttributeInterpolator()));
+		check("o comando traz a noite de volta", dark < 0.4F, "luz do céu " + dark);
+		server.runCommand("time set noon");
+		server.runCommand("gamemode survival @p");
 	}
 
 	private PapaSonhosEntity papa(MinecraftServer s, double x, double z, boolean golden) {
