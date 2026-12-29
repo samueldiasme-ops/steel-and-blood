@@ -673,7 +673,7 @@ public class FerreiroEntity extends PathfinderMob {
 				if (t == 20) {
 					for (ServerPlayer player : players) {
 						if (inFront(player, 5.0) && strike(level, player, KICK_DAMAGE)) {
-							launch(player, 0.75, 0.35);
+							launch(player, 0.5, 0.3);
 							sound(ModEntities.KICK_HIT, 1.8F, 1.0F);
 						}
 					}
@@ -836,7 +836,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 		if (t == 47) {
 			Vec3 point = ahead(2.5, -1.4);
-			impact(level, point, 3, ModEntities.SLAM_HIT);
+			crash(level, point, 1.2, ModEntities.SLAM_HIT);
 			debris(level, point, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 60, 1.0);
 		}
 
@@ -852,6 +852,13 @@ public class FerreiroEntity extends PathfinderMob {
 		if (t > 82 && t < 148) {
 			level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 6, 3, 0.2, 3, 0.05);
 		}
+	}
+
+	/** Pancada das cenas: poeira baixa e brasas, sem o clarão que tamparia a câmera. */
+	private void crash(ServerLevel level, Vec3 point, double size, SoundEvent noise) {
+		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, point.x, point.y + 0.2, point.z, 16, size, 0.1, size, 0.02);
+		level.sendParticles(ParticleTypes.LAVA, point.x, point.y + 0.2, point.z, 24, size * 0.6, 0.1, size * 0.6, 0);
+		level.playSound(null, point.x, point.y, point.z, noise, SoundSource.HOSTILE, 2.5F, 1.0F);
 	}
 
 	private void debris(ServerLevel level, Vec3 at, BlockState state, int count, double spread) {
@@ -1301,7 +1308,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 		if (t == BossAnim.DEATH_SLAM) {
 			Vec3 point = ahead(4, 0.6);
-			impact(level, point, 5, ModEntities.SLAM_HIT);
+			crash(level, point, 2, ModEntities.SLAM_HIT);
 			debris(level, point, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 80, 1.4);
 		}
 
@@ -1316,7 +1323,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 		if (t == BossAnim.DEATH_HIT) {
 			debris(level, neck.add(0, 1.2, 0), stone, 220, 0.8);
-			level.sendParticles(ParticleTypes.EXPLOSION, neck.x, neck.y + 1.4, neck.z, 4, 0.6, 0.4, 0.6, 0);
+			level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, neck.x, neck.y + 1.4, neck.z, 14, 0.8, 0.4, 0.8, 0.03);
 			sound(ModEntities.HAMMER_HIT, 3.0F, 0.6F);
 			sound(ModEntities.DEATH, 2.5F, 1.0F);
 		}

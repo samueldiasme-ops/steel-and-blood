@@ -37,6 +37,12 @@ public class FerreiroClientTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		log("inicio");
+		context.runOnClient(client -> {
+			client.options.languageCode = "pt_br";
+			client.getLanguageManager().setSelected("pt_br");
+			client.reloadResourcePacks();
+		});
+		context.waitTicks(100);
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			server = world.getServer();
@@ -279,7 +285,9 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		check("câmera da cena final", context.computeOnClient(client -> BossCutscene.active()), "ligada");
 		waitAnim(BossAnim.DEATH_END, 52, 60);
 		context.takeScreenshot("10-morte-pancada");
-		waitAnim(BossAnim.DEATH_END, 80, 60);
+		waitAnim(BossAnim.DEATH_END, 73, 60);
+		context.takeScreenshot("10b-morte-teto");
+		waitAnim(BossAnim.DEATH_END, 81, 60);
 		context.takeScreenshot("11-morte-estalactite");
 		waitAnim(BossAnim.DEATH_END, 92, 60);
 		context.takeScreenshot("12-morte-cabeca");
@@ -329,6 +337,13 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		return limit;
 	}
 
+	/** Vai para um ponto e olha para outro. */
+	private void look(Vec3 feet, Vec3 target) {
+		Vec3 d = target.subtract(feet.add(0, 1.62, 0));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", feet.x, feet.y, feet.z,
+				Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.atan2(d.y, d.horizontalDistance()))));
+	}
+
 	private void embers() {
 		placeBoss();
 		stand(10, 1.5);
@@ -337,7 +352,8 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> boss(s).throwEmbers(player(s)));
 		waitAnim(BossAnim.EMBER, 52, 80);
 		context.takeScreenshot("15-brasas-na-mao");
-		waitAnim(BossAnim.EMBER, 74, 80);
+		server.runCommand("tp @p ~ ~ ~ ~ -22");
+		waitAnim(BossAnim.EMBER, 70, 80);
 		context.takeScreenshot("16-brasas-voando");
 		waitAnim(BossAnim.EMBER, 86, 80);
 		float hit = server.computeOnServer(s -> player(s).getMaxHealth() - player(s).getHealth());
@@ -382,8 +398,11 @@ public class FerreiroClientTest implements FabricClientGameTest {
 				return Math.max(Math.abs(o.x), Math.abs(o.z));
 			}));
 
-			if (!photo && server.computeOnServer(s -> boss(s).anim() == BossAnim.CHARGE_RUN && boss(s).chargesMade() == 1)) {
+			if (!photo && server.computeOnServer(s -> boss(s).anim() == BossAnim.CHARGE_RUN && boss(s).chargesMade() == 1 && boss(s).animTime(0) >= 2)) {
 				photo = true;
+				Vec3 b = server.computeOnServer(s -> boss(s).position());
+				look(home.add(3, 0, 3), b.add(0, 1.6, 0));
+				context.waitTicks(3);
 				context.takeScreenshot("18-investida");
 			}
 
@@ -397,10 +416,9 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		check("investida tira 5 corações", worst == 10, "tirou " + worst + ", acertou " + hits);
 		check("não atravessa a parede", farthest < 25, "longe " + farthest);
 		Vec3 at = server.computeOnServer(s -> boss(s).position());
-		Vec3 eye = at.add(home.subtract(at).normalize().scale(7));
-		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, home.y,
-				eye.z, at.x, home.y + 2.6, at.z));
+		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(7)), at.add(0, 2.6, 0));
 		context.waitTicks(40);
+		log("tonto em " + at + ", jogador em " + server.computeOnServer(s -> player(s).position() + " " + player(s).getYRot()));
 		context.takeScreenshot("19-tonto");
 		float before = bossHealth();
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));

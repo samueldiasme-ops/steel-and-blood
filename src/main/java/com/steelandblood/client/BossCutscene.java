@@ -29,22 +29,23 @@ public final class BossCutscene {
 
 	/** Tick, giro em volta do chefe (0 = de frente), inclinação, distância, altura e avanço do alvo. */
 	private static final float[][] INTRO = {
-			{ 0, 16, 10, 5.8F, 2.25F, 0.3F }, { 20, 24, 10, 5.2F, 2.25F, 0.3F }, { 37, 28, 9, 5.8F, 2.7F, 0.3F },
-			{ 43, 29, 9, 5.8F, 2.7F, 0.3F }, { 47, 31, 9, 5.4F, 1.5F, 0.4F }, { 63, 34, 8, 5.1F, 1.5F, 0.4F },
-			{ 71, 36, 7, 5.6F, 2.1F, 0.3F }, { 83, 42, 4, 6.6F, 3.5F, 0.3F }, { 88, 43, 4, 6.5F, 3.6F, 0.3F },
-			{ 95, 52, 3, 4.0F, 3.5F, 0.5F }, { 109, 57, 3, 3.8F, 3.6F, 0.5F }, { 116, 40, 4, 6.6F, 3.5F, 0.3F },
-			{ 149, 34, 4, 6.1F, 3.5F, 0.3F }, { 167, 24, 9, 5.8F, 2.4F, 0.3F }, { 176, 22, 9, 5.9F, 2.4F, 0.3F } };
+			{ 0, 16, 8, 9.4F, 2.3F, 0.3F }, { 20, 24, 8, 8.4F, 2.3F, 0.3F }, { 37, 28, 8, 8.8F, 2.5F, 0.4F },
+			{ 43, 29, 8, 8.8F, 2.5F, 0.4F }, { 47, 31, 10, 8.0F, 1.9F, 0.8F }, { 63, 34, 9, 7.6F, 1.9F, 0.8F },
+			{ 71, 36, 7, 8.4F, 2.4F, 0.5F }, { 83, 42, 3, 9.6F, 3.0F, 0.4F }, { 88, 43, 3, 9.5F, 3.0F, 0.4F },
+			{ 95, 52, 2, 5.6F, 3.0F, 0.7F }, { 109, 57, 2, 5.2F, 3.1F, 0.7F }, { 116, 38, 3, 9.6F, 2.5F, 0.4F },
+			{ 149, 30, 3, 8.8F, 2.5F, 0.4F }, { 167, 24, 8, 8.8F, 2.3F, 0.3F }, { 176, 22, 8, 9.0F, 2.3F, 0.3F } };
 	private static final float[][] DEATH = {
-			{ 0, 58, 9, 9.2F, 2.9F, 1.7F }, { 24, 66, 6, 10.2F, 3.4F, 1.7F }, { 48, 66, 8, 10.2F, 3.0F, 1.7F },
-			{ 55, 66, 8, 10.2F, 3.1F, 1.7F }, { 70, 70, 3, 14.5F, 5.8F, 1.7F }, { 76, 70, 3, 14.5F, 5.8F, 1.7F },
-			{ 85, 76, 9, 11.0F, 3.2F, 1.7F }, { 108, 82, 15, 10.4F, 2.2F, 1.9F }, { 118, 70, 20, 10.8F, 2.1F, 2.1F },
-			{ 130, 64, 28, 12.5F, 1.7F, 2.1F } };
+			{ 0, 42, 9, 8.2F, 2.4F, 1.0F }, { 24, 46, 5, 9.0F, 3.0F, 0.8F }, { 44, 48, 6, 9.0F, 2.8F, 1.2F },
+			{ 50, 48, 9, 8.2F, 1.9F, 2.0F }, { 58, 50, 6, 9.0F, 2.6F, 1.6F }, { 68, 54, -4, 15.0F, 7.6F, 1.0F },
+			{ 75, 54, -4, 15.0F, 7.6F, 1.0F }, { 85, 58, 8, 8.8F, 2.4F, 1.4F }, { 108, 62, 16, 7.8F, 1.3F, 2.4F },
+			{ 118, 56, 22, 8.2F, 1.2F, 2.8F }, { 130, 50, 30, 10.0F, 1.0F, 2.6F } };
 
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
 			VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
 			VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.HOTBAR, VanillaHudElements.HELD_ITEM_TOOLTIP,
-			VanillaHudElements.MOB_EFFECTS, VanillaHudElements.OVERLAY_MESSAGE, VanillaHudElements.SCOREBOARD };
+			VanillaHudElements.MOB_EFFECTS, VanillaHudElements.OVERLAY_MESSAGE, VanillaHudElements.SCOREBOARD,
+			VanillaHudElements.CHAT };
 
 	private static FerreiroEntity showing;
 

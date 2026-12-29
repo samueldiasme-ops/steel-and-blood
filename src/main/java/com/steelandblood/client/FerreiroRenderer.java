@@ -69,6 +69,10 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		state.animTime = boss.animTime(partial);
 		state.yaw = boss.getViewYRot(partial);
 		state.hurt = boss.hurtTime > 0;
+		// a forja dele ilumina o corpo; nas cenas, um pouco mais
+		int glow = boss.anim().isCutscene(state.animTime) ? 13 : 8;
+		int block = state.lightCoords >> 4 & 15;
+		state.lightCoords = state.lightCoords & ~0xFF | Math.max(glow, block) << 4;
 		Vec3 position = boss.getPosition(partial);
 		state.anchorChain = boss.isChained() && !boss.anchor().equals(net.minecraft.core.BlockPos.ZERO)
 				? Vec3.atBottomCenterOf(boss.anchor()).add(0, 2.6, 0).subtract(position)
@@ -208,13 +212,13 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 			double angle = random.nextDouble() * Math.PI * 2;
 			double distance = 2.6 * Math.sqrt(random.nextDouble()) * size;
 			double flicker = 0.65 + 0.35 * Math.sin(time * 0.75 + i * 1.7);
-			double w = (0.22 + random.nextDouble() * 0.23) * size;
-			double h = (0.5 + random.nextDouble() * 0.85) * flicker * size;
+			double w = (0.26 + random.nextDouble() * 0.28) * size;
+			double h = (0.35 + random.nextDouble() * 0.6) * flicker * size;
 			double sway = Math.sin(time * 0.45 + i) * 0.09;
 			Vec3 p = at.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
 			cube(consumer, pose, p, w, h * 0.55, i * 37, 0xFFE8480A, FULL_BRIGHT);
-			cube(consumer, pose, p.add(sway * 0.5, h * 0.5, 0), w * 0.7, h * 0.35, i * 53, 0xFFFF8A1E, FULL_BRIGHT);
-			cube(consumer, pose, p.add(sway, h * 0.82, 0), w * 0.36, h * 0.32, i * 29, 0xFFFFD34A, FULL_BRIGHT);
+			cube(consumer, pose, p.add(sway * 0.5, h * 0.35, 0), w * 0.72, h * 0.45, i * 53, 0xFFFF8A1E, FULL_BRIGHT);
+			cube(consumer, pose, p.add(sway, h * 0.7, 0), w * 0.4, h * 0.4, i * 29, 0xFFFFD34A, FULL_BRIGHT);
 		}
 	}
 
@@ -235,17 +239,20 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 
 		for (int i = 0; i < 4; i++) {
 			int j = (i + 1) % 4;
-			float nx = (float) Math.cos(a + (i + 1) * Math.PI / 2), nz = (float) Math.sin(a + (i + 1) * Math.PI / 2);
-			vertex(consumer, pose, xs[i], low, zs[i], 0, 1, nx, 0, nz, color, light, OverlayTexture.NO_OVERLAY);
-			vertex(consumer, pose, xs[i], high, zs[i], 0, 0, nx, 0, nz, color, light, OverlayTexture.NO_OVERLAY);
-			vertex(consumer, pose, xs[j], high, zs[j], 1, 0, nx, 0, nz, color, light, OverlayTexture.NO_OVERLAY);
-			vertex(consumer, pose, xs[j], low, zs[j], 1, 1, nx, 0, nz, color, light, OverlayTexture.NO_OVERLAY);
+			boolean fire = light == FULL_BRIGHT; // fogo não tem lado escuro
+			float nx = fire ? 0 : (float) Math.cos(a + (i + 1) * Math.PI / 2);
+			float nz = fire ? 0 : (float) Math.sin(a + (i + 1) * Math.PI / 2);
+			float ny = fire ? 1 : 0;
+			vertex(consumer, pose, xs[i], low, zs[i], 0, 1, nx, ny, nz, color, light, OverlayTexture.NO_OVERLAY);
+			vertex(consumer, pose, xs[i], high, zs[i], 0, 0, nx, ny, nz, color, light, OverlayTexture.NO_OVERLAY);
+			vertex(consumer, pose, xs[j], high, zs[j], 1, 0, nx, ny, nz, color, light, OverlayTexture.NO_OVERLAY);
+			vertex(consumer, pose, xs[j], low, zs[j], 1, 1, nx, ny, nz, color, light, OverlayTexture.NO_OVERLAY);
 		}
 
 		for (int side = 0; side < 2; side++) {
 			for (int i = 0; i < 4; i++) {
 				vertex(consumer, pose, xs[i], side == 0 ? low : high, zs[i], i == 0 || i == 3 ? 0 : 1, i < 2 ? 0 : 1, 0,
-						side == 0 ? -1 : 1, 0, color, light, OverlayTexture.NO_OVERLAY);
+						side == 0 && light != FULL_BRIGHT ? -1 : 1, 0, color, light, OverlayTexture.NO_OVERLAY);
 			}
 		}
 	}
