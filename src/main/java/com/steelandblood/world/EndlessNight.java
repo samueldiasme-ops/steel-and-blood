@@ -59,7 +59,7 @@ public final class EndlessNight {
 		}
 
 		float share = inside / (float) total;
-		return Mth.clamp((share - 0.15F) / 0.45F, 0F, 1F);
+		return Math.clamp((share - 0.15F) / 0.45F, 0F, 1F);
 	}
 
 	private interface Blend<T> {
