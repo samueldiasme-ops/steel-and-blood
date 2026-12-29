@@ -196,7 +196,7 @@ public final class MeiCall {
 		int row = y + 93;
 
 		for (FormattedText part : client.font.splitIgnoringLanguage(FormattedText.of(text), WIDTH - 18)) {
-			String line = part.getString();
+			String line = part.getString(999);
 			graphics.text(client.font, line.substring(0, Math.clamp(left, 0, line.length())), x + 9, row, 0xFFF0ECE4, true);
 			left -= line.length() + 1;
 			row += 10;
