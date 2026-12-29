@@ -33,6 +33,13 @@ public class ModItems {
 	// Item único do Ferreiro Caído (uma das 5 peças da espada do último chefe)
 	public static final Item FORGE_EYE = register("forge_eye", Item::new, new Item.Properties().fireResistant());
 
+	// Item único da Cama Andante: o olho que ela roubou do ursinho
+	public static final Item TEDDY_BUTTON = register("teddy_button", Item::new, new Item.Properties().fireResistant());
+	public static final Item PATCHWORK_BLANKET = register("patchwork_blanket", PatchworkBlanketItem::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.LORE, new ItemLore(List.of(
+					Component.translatable("tooltip.sab.blanket")
+							.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
+
 	private static final TagKey<Item> REPAIRS_ONIRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_onirita"));
 	private static final TagKey<Item> REPAIRS_UMBRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_umbrita"));
 	private static final TagKey<Block> INCORRECT_FOR_ONIRITA = TagKey.create(Registries.BLOCK, SteelAndBlood.id("incorrect_for_onirita_tool"));
@@ -113,7 +120,11 @@ public class ModItems {
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
-				.register(tab -> tab.accept(FORGE_EYE));
+				.register(tab -> {
+					tab.accept(FORGE_EYE);
+					tab.accept(TEDDY_BUTTON);
+				});
+		PatchworkBlanketItem.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);
@@ -121,6 +132,7 @@ public class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> {
 			tab.accept(ONIRITA_PICKAXE);
 			tab.accept(UMBRITA_PICKAXE);
+			tab.accept(PATCHWORK_BLANKET);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(tab -> {
 			tab.accept(ONIRITA_SWORD);

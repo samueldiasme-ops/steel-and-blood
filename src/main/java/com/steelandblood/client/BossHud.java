@@ -5,11 +5,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FerreiroEntity;
+import com.steelandblood.entity.WalkingBedEntity;
 
 /** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores e das Bigorninhas aliadas. */
 final class BossHud {
@@ -26,12 +29,25 @@ final class BossHud {
 			return;
 		}
 
-		FerreiroEntity boss = null;
+		LivingEntity boss = null;
+		boolean second = false;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
-			if (entity instanceof FerreiroEntity found && (found.isAlive() || found.anim() == BossAnim.DEATH_LOW || found.anim() == BossAnim.DEATH_WALK)
-					&& found.position().distanceTo(client.player.position()) < 36) {
+			if (entity.position().distanceTo(client.player.position()) >= 36) {
+				continue;
+			}
+
+			if (entity instanceof FerreiroEntity found
+					&& (found.isAlive() || found.anim() == BossAnim.DEATH_LOW || found.anim() == BossAnim.DEATH_WALK)) {
 				boss = found;
+				second = !found.isChained();
+				break;
+			}
+
+			// deitada, ela parece uma cama comum: sem barra que entregue a surpresa
+			if (entity instanceof WalkingBedEntity found && found.isAlive() && found.anim() != BedAnim.SLEEP) {
+				boss = found;
+				second = found.isSecondPhase();
 				break;
 			}
 		}
@@ -48,7 +64,7 @@ final class BossHud {
 		graphics.centeredText(client.font, boss.getDisplayName(), graphics.guiWidth() / 2, top - 12, 0xFFFFD27A);
 		graphics.fill(left - 2, top - 2, left + width + 2, top + 8, 0xFF120C0E);
 		graphics.fill(left, top, left + width, top + 6, 0xFF3A1A1C);
-		graphics.fill(left, top, left + Math.round(width * ratio), top + 6, boss.isChained() ? 0xFFC8322C : 0xFFFF7A1A);
+		graphics.fill(left, top, left + Math.round(width * ratio), top + 6, second ? 0xFFFF7A1A : 0xFFC8322C);
 		// o risco da segunda fase
 		graphics.fill(left + width / 2 - 1, top - 4, left + width / 2 + 1, top + 10, 0xFFFFE9B0);
 
@@ -56,7 +72,7 @@ final class BossHud {
 	}
 
 	/** Só os outros: a própria vida o jogador já vê. */
-	private static int party(GuiGraphicsExtractor graphics, Minecraft client, FerreiroEntity boss) {
+	private static int party(GuiGraphicsExtractor graphics, Minecraft client, LivingEntity boss) {
 		Vec3 center = boss.position();
 		int y = MeiCall.below(40);
 

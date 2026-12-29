@@ -21,6 +21,13 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("esqueleto_guarda"), skeleton);
 		EntityRendererProvider<com.steelandblood.entity.BigorninhaEntity> anvil = BigorninhaRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("bigorninha"), anvil);
+		EntityRendererProvider<com.steelandblood.entity.WalkingBedEntity> bed = WalkingBedRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("cama_andante"), bed);
+		EntityRendererProvider<com.steelandblood.entity.ShadowHandsEntity> hands = ShadowHandsRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("maos_da_sombra"), hands);
+		EntityRendererProvider<com.steelandblood.entity.PapaSonhosEntity> papa = PapaSonhosRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("papa_sonhos"), papa);
+		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
 		MeiCall.initialize();

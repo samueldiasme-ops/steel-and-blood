@@ -172,6 +172,8 @@ public final class PaintedKingdom {
 			}
 		}
 
+		PapaSpawner.tick(level);
+
 		if (server.getTickCount() % 4 != 0) {
 			return;
 		}
@@ -248,6 +250,10 @@ public final class PaintedKingdom {
 
 		if (inside(chunk, trader)) {
 			ForgeCave.spawnTrader(level, trader);
+		}
+
+		if (inside(chunk, map.point("cama"))) {
+			BedArena.place(level, map.point("cama"));
 		}
 
 		if (inside(chunk, map.point("centro"))) {

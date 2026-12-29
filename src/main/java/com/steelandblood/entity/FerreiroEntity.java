@@ -61,7 +61,7 @@ import com.steelandblood.item.ModItems;
  * Fase 2 (metade da vida): quebra as correntes; martelada no chão, giro duplo e puxão.
  * Danos em pontos de vida (2 pontos = 1 coração).
  */
-public class FerreiroEntity extends PathfinderMob {
+public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 	public static final float KICK_DAMAGE = 4;
 	public static final float HAMMER_DAMAGE = 6;
 	public static final float SLAM_DAMAGE = 6;
@@ -181,9 +181,14 @@ public class FerreiroEntity extends PathfinderMob {
 		return BossAnim.values()[entityData.get(ANIM) & 0xFF];
 	}
 
-	/** Ticks desde o começo da animação atual. */
+	@Override
 	public float animTime(float partial) {
 		return (level().isClientSide() ? tickCount - clientAnimStart : animTicks) + partial;
+	}
+
+	@Override
+	public boolean inIntro() {
+		return anim() == BossAnim.INTRO;
 	}
 
 	public boolean isChained() {
@@ -226,7 +231,7 @@ public class FerreiroEntity extends PathfinderMob {
 		return introduced;
 	}
 
-	/** O jogador está assistindo a uma cena deste chefe? */
+	@Override
 	public boolean isShowing(Entity viewer, float partial) {
 		return anim().isCutscene(animTime(partial)) && viewer.level() == level() && !viewer.isSpectator()
 				&& viewer.position().distanceTo(Vec3.atBottomCenterOf(anchor())) <= 40;
@@ -799,6 +804,14 @@ public class FerreiroEntity extends PathfinderMob {
 		teleportTo(spot.x, spot.y, spot.z);
 		turnTo(yaw);
 		getNavigation().stop();
+		gather(level, finder, toFinder, yaw);
+		shutGate(level);
+		play(BossAnim.INTRO);
+	}
+
+	/** Traz os outros jogadores para o lado de quem encontrou o chefe, virados para ele. */
+	static void gather(ServerLevel level, ServerPlayer finder, Vec3 away, float yaw) {
+		Vec3 toFinder = away.lengthSqr() < 1 ? new Vec3(0, 0, 1) : away.normalize();
 		int place = 0;
 
 		for (ServerPlayer player : level.players()) {
@@ -818,9 +831,6 @@ public class FerreiroEntity extends PathfinderMob {
 			player.stopRiding();
 			player.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw + 180, 0, true);
 		}
-
-		shutGate(level);
-		play(BossAnim.INTRO);
 	}
 
 	private void turnTo(float yaw) {

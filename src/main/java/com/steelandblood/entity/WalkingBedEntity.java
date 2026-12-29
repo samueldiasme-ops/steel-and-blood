@@ -1,0 +1,1118 @@
+package com.steelandblood.entity;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import com.steelandblood.SteelAndBlood;
+import com.steelandblood.item.ModItems;
+import com.steelandblood.world.BedArena;
+
+/**
+ * A Cama Andante, chefe da Noite sem Fim. Fase 1: pula em cima do jogador e se fecha para soltar
+ * mãos do chão. Fase 2 (metade da vida): a cama quebra; porretes, cobertor e bocão.
+ * Danos em pontos de vida (2 pontos = 1 coração).
+ */
+public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
+	public static final float JUMP_DAMAGE = 8;
+	public static final float HAND_DAMAGE = 4;
+	public static final float CLUB_DAMAGE = 6;
+	/** O bocão tira 5 corações: três mordidas e a cuspida. */
+	public static final float CHEW_DAMAGE = 2;
+	public static final float SPIT_DAMAGE = 4;
+	public static final float HEAD_MULTIPLIER = 1.5F;
+	/** Raio do tapete onde a luta acontece. */
+	public static final double RADIUS = 21;
+	private static final double FIGHT_RANGE = 27;
+	private static final int DARK_TICKS = 60;
+	private static final int CHEW_TICKS = 48;
+	private static final int[] CLUB_HITS = { 14, 31, 51 };
+	private static final int[] WAVES = { 10, 38, 66 };
+	private static final int HIDDEN_TICKS = 116;
+	private static final String[] WOOL = { "blue", "cyan", "yellow", "purple", "red", "white" };
+
+	private static final EntityDataAccessor<Integer> ANIM =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<BlockPos> ANCHOR =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.BLOCK_POS);
+	/** Onde ele vai cair, ou onde o cobertor vai chegar. */
+	private static final EntityDataAccessor<Vector3fc> LAND =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.VECTOR3);
+	/** Jogador debaixo do cobertor. */
+	private static final EntityDataAccessor<Integer> COVERED =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> SECOND =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.BOOLEAN);
+
+	private static final ResourceKey<DamageType> ATTACK =
+			ResourceKey.create(Registries.DAMAGE_TYPE, SteelAndBlood.id("cama_andante"));
+
+	private static HeadTrack heads;
+
+	// servidor
+	private int animTicks;
+	private int cooldown = 30;
+	private int participants = 1;
+	private int alone;
+	private boolean introduced;
+	private boolean dropped;
+	private boolean hidLast;
+	/** Só para os testes: não escolhe ataques sozinho. */
+	private boolean passive;
+	private int headshots;
+	private int lastGroan = -100;
+	private final Set<UUID> hit = new HashSet<>();
+	private Vec3 jumpFrom = Vec3.ZERO;
+	private ServerPlayer covered;
+	private int dark;
+	private ServerPlayer swallowed;
+	private boolean rescued;
+
+	// cliente
+	private int clientAnimStart;
+
+	public WalkingBedEntity(EntityType<? extends WalkingBedEntity> type, Level level) {
+		super(type, level);
+		setPersistenceRequired();
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return PathfinderMob.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, 600)
+				.add(Attributes.MOVEMENT_SPEED, 0.27)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+				.add(Attributes.STEP_HEIGHT, 1.1)
+				.add(Attributes.FOLLOW_RANGE, 48);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(ANIM, 0);
+		builder.define(ANCHOR, BlockPos.ZERO);
+		builder.define(LAND, new Vector3f());
+		builder.define(COVERED, 0);
+		builder.define(SECOND, false);
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+
+		if (ANIM.equals(key) && level().isClientSide()) {
+			clientAnimStart = tickCount;
+		}
+	}
+
+	// ---------- estado visível
+
+	public BedAnim anim() {
+		return BedAnim.values()[entityData.get(ANIM) & 0xFF];
+	}
+
+	@Override
+	public float animTime(float partial) {
+		return (level().isClientSide() ? tickCount - clientAnimStart : animTicks) + partial;
+	}
+
+	public BlockPos anchor() {
+		return entityData.get(ANCHOR);
+	}
+
+	public void setAnchor(BlockPos pos) {
+		entityData.set(ANCHOR, pos);
+	}
+
+	public Vec3 land() {
+		return new Vec3(entityData.get(LAND));
+	}
+
+	public int coveredId() {
+		return entityData.get(COVERED);
+	}
+
+	public boolean isSecondPhase() {
+		return entityData.get(SECOND);
+	}
+
+	public boolean isIntroduced() {
+		return introduced;
+	}
+
+	public int headshots() {
+		return headshots;
+	}
+
+	public void setPassive(boolean value) {
+		passive = value;
+	}
+
+	@Override
+	public boolean inIntro() {
+		return anim() == BedAnim.INTRO;
+	}
+
+	@Override
+	public boolean isShowing(Entity viewer, float partial) {
+		return anim().isCutscene(animTime(partial)) && viewer.level() == level() && !viewer.isSpectator()
+				&& viewer.position().distanceTo(Vec3.atBottomCenterOf(anchor())) <= 40;
+	}
+
+	/** Durante as cenas ninguém se machuca. */
+	public static boolean isWatching(ServerPlayer player) {
+		return !player.level().getEntities(ModEntities.WALKING_BED, boss -> boss.isShowing(player, 0)).isEmpty();
+	}
+
+	public void play(BedAnim anim) {
+		if (anim.loop && anim() == anim) {
+			return;
+		}
+
+		// o contador faz o cliente perceber quando a mesma animação recomeça
+		entityData.set(ANIM, ((entityData.get(ANIM) >> 8) + 1 << 8) | anim.ordinal());
+		animTicks = 0;
+		hit.clear();
+	}
+
+	private BedAnim resting() {
+		return !introduced && !passive ? BedAnim.SLEEP : isSecondPhase() ? BedAnim.IDLE2 : BedAnim.IDLE;
+	}
+
+	// ---------- dano recebido
+
+	/** O trecho (no mundo) passa pela cabeça? */
+	public boolean hitsHead(Vec3 from, Vec3 to) {
+		if (heads == null) {
+			heads = new HeadTrack("/sab_boss/cama_cabeca.txt", BedAnim.FILES);
+		}
+
+		AABB head = heads.box(anim().ordinal(), animTicks);
+
+		if (head == null) {
+			return false;
+		}
+
+		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		Vec3 a = from.subtract(position()).yRot(yaw);
+		Vec3 b = to.subtract(position()).yRot(yaw);
+		return head.contains(a) || head.clip(a, b).isPresent();
+	}
+
+	private boolean isHeadshot(DamageSource source) {
+		Entity direct = source.getDirectEntity();
+
+		if (direct instanceof Projectile projectile) {
+			Vec3 step = projectile.getDeltaMovement();
+			return hitsHead(projectile.position().subtract(step), projectile.position().add(step.scale(1.5)));
+		}
+
+		if (direct instanceof ServerPlayer player && player != swallowed) {
+			Vec3 eye = player.getEyePosition();
+			return hitsHead(eye, eye.add(player.getLookAngle().scale(7)));
+		}
+
+		return false;
+	}
+
+	/** Fechado embaixo da cama, só a madeira leva a pancada. */
+	public boolean isClosed() {
+		return anim() == BedAnim.HIDDEN || anim() == BedAnim.HIDE && animTicks >= 14;
+	}
+
+	public boolean isInvulnerablePhase() {
+		return isClosed() || anim() == BedAnim.INTRO || anim() == BedAnim.BREAK || anim() == BedAnim.DEATH;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		boolean command = source.getEntity() == null && source.getDirectEntity() == null;
+
+		if (isInvulnerablePhase() && !command) {
+			if (isClosed() && source.getEntity() instanceof ServerPlayer) {
+				sound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.7F);
+				debris(level, position().add(0, 1, 0), Blocks.DARK_OAK_PLANKS.defaultBlockState(), 8, 0.8);
+			}
+
+			return false;
+		}
+
+		// ninguém tira vida dele antes da apresentação
+		if (!introduced && !passive && !command) {
+			if (source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+				introduce(level, player);
+			}
+
+			return false;
+		}
+
+		boolean head = isHeadshot(source);
+		boolean damaged = super.hurtServer(level, source, head ? amount * HEAD_MULTIPLIER : amount);
+
+		if (damaged && head) {
+			headshots++;
+			Vec3 face = ahead(2.6, 0);
+			level.sendParticles(ParticleTypes.CRIT, face.x, face.y + 2, face.z, 24, 0.6, 0.4, 0.6, 0.4);
+			sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.5F, 1.6F);
+
+			if (source.getEntity() instanceof ServerPlayer player) {
+				player.sendOverlayMessage(Component.translatable("message.sab.headshot"));
+			}
+		}
+
+		// quem está na boca é solto quando um amigo acerta ele
+		if (damaged && swallowed != null && anim() == BedAnim.CHEW && source.getEntity() instanceof ServerPlayer friend
+				&& friend != swallowed) {
+			rescued = true;
+		}
+
+		return damaged;
+	}
+
+	@Override
+	protected SoundEvent getHurtSound(DamageSource source) {
+		if (tickCount - lastGroan < 40) {
+			return null;
+		}
+
+		lastGroan = tickCount;
+		return ModEntities.BED_HURT;
+	}
+
+	@Override
+	protected SoundEvent getDeathSound() {
+		return null; // o som vem na cena final
+	}
+
+	@Override
+	protected SoundEvent getAmbientSound() {
+		return anim() == BedAnim.SLEEP ? ModEntities.BED_LULLABY : anim() == resting() ? ModEntities.BED_CREAK : null;
+	}
+
+	@Override
+	public int getAmbientSoundInterval() {
+		return 200;
+	}
+
+	@Override
+	protected float getSoundVolume() {
+		return 1.4F;
+	}
+
+	@Override
+	protected void playStepSound(BlockPos pos, BlockState state) {
+		// os passos dele seguem a animação, não os blocos
+	}
+
+	@Override
+	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	public boolean removeWhenFarAway(double distance) {
+		return false;
+	}
+
+	@Override
+	public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+		return false;
+	}
+
+	// ---------- luta
+
+	List<ServerPlayer> fighters(ServerLevel level) {
+		Vec3 center = Vec3.atBottomCenterOf(anchor());
+		List<ServerPlayer> list = new ArrayList<>();
+
+		for (ServerPlayer player : level.players()) {
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative()
+					&& player.position().distanceTo(center) <= FIGHT_RANGE) {
+				list.add(player);
+			}
+		}
+
+		return list;
+	}
+
+	public static float healthFor(int players) {
+		return switch (Math.max(1, players)) {
+			case 1 -> 600;
+			case 2 -> 900;
+			case 3 -> 1200;
+			default -> 1500;
+		};
+	}
+
+	private int interval() {
+		return participants >= 3 ? 40 : participants == 2 ? 50 : 60;
+	}
+
+	/** Mais gente entrando aumenta a vida; alguém sair ou morrer não diminui. */
+	private void scale(int players) {
+		if (players > participants) {
+			float extra = healthFor(players) - healthFor(participants);
+			participants = players;
+			getAttribute(Attributes.MAX_HEALTH).setBaseValue(healthFor(players));
+			setHealth(getHealth() + extra);
+		}
+	}
+
+	private void reset() {
+		release();
+		uncover();
+		participants = 1;
+		cooldown = 30;
+		introduced = false;
+		entityData.set(SECOND, false);
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(healthFor(1));
+		setHealth(getMaxHealth());
+		removeAllEffects();
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		teleportTo(home.x, home.y, home.z);
+		play(BedAnim.SLEEP);
+
+		if (level() instanceof ServerLevel level) {
+			BedArena.lowerCrib(level, anchor());
+		}
+	}
+
+	private void turnTo(float yaw) {
+		setYRot(yaw);
+		yBodyRot = yaw;
+		yHeadRot = yaw;
+	}
+
+	private float yawTo(Vec3 target) {
+		return (float) (Mth.atan2(target.z - getZ(), target.x - getX()) * Mth.RAD_TO_DEG) - 90;
+	}
+
+	private void face(Vec3 target, float step) {
+		turnTo(Mth.approachDegrees(getYRot(), yawTo(target), step));
+	}
+
+	/** Ponto no chão a certa distância à frente e ao lado. */
+	private Vec3 ahead(double forward, double side) {
+		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		return position().add(-Mth.sin(yaw) * forward + Mth.cos(yaw) * side, 0,
+				Mth.cos(yaw) * forward + Mth.sin(yaw) * side);
+	}
+
+	/** Não deixa o ponto sair do tapete. */
+	private Vec3 onRug(Vec3 point, double radius) {
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		Vec3 offset = point.subtract(home).multiply(1, 0, 1);
+		double length = offset.length();
+		Vec3 flat = length > radius ? home.add(offset.scale(radius / length)) : home.add(offset);
+		return new Vec3(flat.x, home.y, flat.z);
+	}
+
+	boolean damage(ServerLevel level, ServerPlayer player, float amount) {
+		return player.hurtServer(level, new DamageSource(level.registryAccess()
+				.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ATTACK), this), amount);
+	}
+
+	/** Cada golpe pega cada jogador uma vez só. */
+	private boolean strike(ServerLevel level, ServerPlayer player, float amount) {
+		return !hit.contains(player.getUUID()) && hit.add(player.getUUID()) && damage(level, player, amount);
+	}
+
+	private void launch(ServerPlayer player, double speed, double up) {
+		Vec3 away = player.position().subtract(position()).multiply(1, 0, 1);
+		away = away.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()) : away.normalize();
+		player.setDeltaMovement(away.x * speed, up, away.z * speed);
+		player.syncVelocity = true;
+	}
+
+	private void sound(SoundEvent event, float volume, float pitch) {
+		level().playSound(null, getX(), getY(), getZ(), event, SoundSource.HOSTILE, volume, pitch);
+	}
+
+	private void debris(ServerLevel level, Vec3 at, BlockState state, int count, double spread) {
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.3, at.z, count, spread, 0.3,
+				spread, 0.2);
+	}
+
+	private void impact(ServerLevel level, Vec3 at, int count, double spread, SoundEvent noise, float volume) {
+		debris(level, at, Blocks.DARK_OAK_PLANKS.defaultBlockState(), count, spread);
+		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.2, at.z, count / 6, spread, 0.1, spread, 0.02);
+		level.playSound(null, at.x, at.y, at.z, noise, SoundSource.HOSTILE, volume, 1.0F);
+	}
+
+	@Override
+	protected void customServerAiStep(ServerLevel level) {
+		super.customServerAiStep(level);
+
+		if (isDeadOrDying()) {
+			return;
+		}
+
+		animTicks++;
+		List<ServerPlayer> players = fighters(level);
+
+		if (introduced) {
+			scale(players.size());
+		}
+
+		blanketTick();
+
+		if (players.isEmpty()) {
+			getNavigation().stop();
+
+			if (anim() != BedAnim.INTRO || animTicks >= BedAnim.INTRO.length) {
+				release();
+				play(resting());
+			}
+
+			// todos morreram ou saíram: depois de 5 s a grade abre e a luta recomeça
+			if (++alone == 100 && introduced) {
+				reset();
+			}
+
+			return;
+		}
+
+		alone = 0;
+
+		if (!introduced && !passive) {
+			play(BedAnim.SLEEP);
+			players.stream().filter(this::nearBed).findFirst().ifPresent(player -> introduce(level, player));
+			return;
+		}
+
+		if (anim() == BedAnim.SLEEP) {
+			play(resting()); // o mundo foi reaberto no meio da luta
+		}
+
+		ServerPlayer target = players.stream().filter(player -> player != swallowed)
+				.min(Comparator.comparingDouble(this::distanceTo)).orElse(players.get(0));
+
+		switch (anim()) {
+			case IDLE, WALK, IDLE2, WALK2 -> chase(level, players, target);
+			default -> attackTick(level, players, target);
+		}
+	}
+
+	private void chase(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
+		if (!isSecondPhase() && getHealth() <= getMaxHealth() / 2) {
+			getNavigation().stop();
+			play(BedAnim.BREAK);
+			return;
+		}
+
+		if ((anim() == BedAnim.WALK || anim() == BedAnim.WALK2) && animTicks % 6 == 0) {
+			sound(ModEntities.BED_STEP, 0.7F, 0.9F + random.nextFloat() * 0.25F);
+		}
+
+		double distance = distanceTo(target);
+
+		if (cooldown > 0) {
+			cooldown--;
+		} else if (!passive && choose(players, target, distance)) {
+			return;
+		}
+
+		face(target.position(), 12);
+
+		if (distance > 4.6) {
+			if (tickCount % 5 == 0 || getNavigation().isDone()) {
+				Vec3 goal = onRug(target.position(), RADIUS - 3);
+				getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0);
+			}
+
+			play(isSecondPhase() ? BedAnim.WALK2 : BedAnim.WALK);
+		} else {
+			getNavigation().stop();
+			play(resting());
+		}
+	}
+
+	/** Sorteio: não dá para saber qual ataque vem. */
+	private boolean choose(List<ServerPlayer> players, ServerPlayer target, double distance) {
+		int roll = random.nextInt(100);
+		ServerPlayer anyone = players.get(random.nextInt(players.size()));
+
+		if (!isSecondPhase()) {
+			hidLast = !hidLast && roll < 45;
+			begin(hidLast ? BedAnim.HIDE : BedAnim.JUMP, anyone);
+			return true;
+		}
+
+		boolean canCover = dark <= 0;
+
+		if (distance <= 6.5) {
+			begin(roll < 45 ? BedAnim.CLUBS : roll < 75 || !canCover ? BedAnim.BITE_AIM : BedAnim.BLANKET, target);
+			return true;
+		}
+
+		if (canCover && roll < 6) {
+			begin(BedAnim.BLANKET, anyone);
+			return true;
+		}
+
+		if (distance <= 9 && roll < 14) {
+			begin(BedAnim.BITE_AIM, target);
+			return true;
+		}
+
+		return false;
+	}
+
+	/** Começa um ataque agora (usado pela própria IA e pelos testes). */
+	public void begin(BedAnim attack, ServerPlayer target) {
+		getNavigation().stop();
+
+		if (target != null && attack != BedAnim.HIDE) {
+			turnTo(yawTo(target.position()));
+			aimAt(target);
+		}
+
+		play(attack);
+
+		switch (attack) {
+			case JUMP, BLANKET -> sound(ModEntities.BED_CREAK, 1.4F, 1.1F);
+			case HIDE -> sound(ModEntities.BED_CREAK, 1.6F, 0.8F);
+			case BITE_AIM -> sound(ModEntities.BED_GROWL, 1.8F, 1.2F);
+			default -> {
+			}
+		}
+	}
+
+	private void aimAt(ServerPlayer target) {
+		entityData.set(LAND, onRug(target.position(), RADIUS - 2.5).toVector3f());
+	}
+
+	private void attackTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
+		BedAnim anim = anim();
+		int t = animTicks;
+		getNavigation().stop();
+
+		switch (anim) {
+			case INTRO -> introTick(level, t);
+			case JUMP -> jumpTick(level, players, target, t);
+			case HIDE -> {
+				if (t == 14) {
+					impact(level, position(), 50, 1.8, ModEntities.BED_SLAM, 1.6F);
+				}
+
+				if (t >= anim.length) {
+					play(BedAnim.HIDDEN);
+					return;
+				}
+			}
+			case HIDDEN -> {
+				hiddenTick(level, players, t);
+
+				if (t >= HIDDEN_TICKS) {
+					play(BedAnim.SHOW);
+					sound(ModEntities.BED_CREAK, 1.6F, 1.0F);
+				}
+
+				return;
+			}
+			case BREAK -> breakTick(level, players, t);
+			case CLUBS -> clubsTick(level, players, target, t);
+			case BLANKET -> throwTick(level, players, target, t);
+			case BITE_AIM -> {
+				if (t < 12) {
+					face(target.position(), 20);
+				}
+
+				if (t >= anim.length) {
+					play(BedAnim.BITE);
+					jumpFrom = position();
+					return;
+				}
+			}
+			case BITE -> {
+				biteTick(level, players, t);
+
+				if (anim() == BedAnim.CHEW) {
+					return;
+				}
+			}
+			case CHEW -> {
+				chewTick(level, t);
+				return;
+			}
+			case SPIT -> spitTick(level, t);
+			default -> {
+			}
+		}
+
+		if (t >= anim.length) {
+			// depois de sair do esconderijo ele fica um tempo aberto: é a hora de bater
+			cooldown = switch (anim) {
+				case INTRO, BREAK -> 25;
+				case SHOW -> 70;
+				default -> interval();
+			};
+			play(resting());
+		}
+	}
+
+	private void jumpTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target, int t) {
+		if (t < 9) {
+			face(target.position(), 16);
+			aimAt(target); // a sombra acompanha até ele sair do chão
+		}
+
+		if (t == BedAnim.JUMP_UP) {
+			jumpFrom = position();
+			sound(ModEntities.BED_JUMP, 1.8F, 1.0F);
+		}
+
+		if (t >= BedAnim.JUMP_UP && t <= BedAnim.JUMP_LAND) {
+			float r = (t - BedAnim.JUMP_UP) / (float) (BedAnim.JUMP_LAND - BedAnim.JUMP_UP);
+			Vec3 at = jumpFrom.lerp(land(), r * r * (3 - 2 * r));
+			setPos(at.x, anchor().getY() + 3.7 * 4 * r * (1 - r), at.z);
+			setDeltaMovement(Vec3.ZERO);
+		}
+
+		if (t == BedAnim.JUMP_LAND) {
+			impact(level, position(), 130, 2.6, ModEntities.BED_SLAM, 3.0F);
+
+			for (ServerPlayer player : players) {
+				if (player.position().subtract(position()).horizontalDistance() <= 4.4
+						&& Math.abs(player.getY() - getY()) < 2.5 && strike(level, player, JUMP_DAMAGE)) {
+					launch(player, 1.0, 0.5);
+				}
+			}
+		}
+	}
+
+	private void hiddenTick(ServerLevel level, List<ServerPlayer> players, int t) {
+		for (int wave : WAVES) {
+			if (t == wave) {
+				sound(ModEntities.BED_PUDDLE, 1.6F, 1.0F);
+
+				for (ServerPlayer player : players) {
+					if (!player.isPassenger()) {
+						hands(level, onRug(player.position(), RADIUS));
+					}
+				}
+			}
+		}
+
+		if (t % 50 == 5) {
+			sound(ModEntities.BED_LULLABY, 0.8F, 0.8F);
+		}
+	}
+
+	/** Abre uma poça de sombra neste ponto. */
+	public void hands(ServerLevel level, Vec3 at) {
+		ShadowHandsEntity hands = ModEntities.SHADOW_HANDS.create(level, EntitySpawnReason.MOB_SUMMONED);
+		hands.setBoss(this);
+		hands.snapTo(at.x, at.y, at.z, getYRot(), 0);
+		level.addFreshEntity(hands);
+	}
+
+	private void breakTick(ServerLevel level, List<ServerPlayer> players, int t) {
+		if (t == 4 || t == 14) {
+			sound(ModEntities.BED_CREAK, 2.0F, t == 4 ? 1.0F : 1.4F);
+		}
+
+		if (t == BedAnim.BREAK_SNAP) {
+			entityData.set(SECOND, true);
+			impact(level, position().add(0, 1.6, 0), 260, 2.0, ModEntities.BED_BREAK, 3.0F);
+			debris(level, position().add(0, 2.2, 0), wool("blue"), 80, 1.6);
+			debris(level, position().add(0, 2.2, 0), wool("white"), 80, 1.6);
+
+			// os pedaços empurram quem está colado, sem machucar
+			for (ServerPlayer player : players) {
+				if (player.distanceTo(this) < 5) {
+					launch(player, 0.7, 0.35);
+				}
+			}
+		}
+
+		if (t == BedAnim.BREAK_SNAP + 6) {
+			sound(ModEntities.BED_ROAR, 3.0F, 1.0F);
+		}
+	}
+
+	private static BlockState wool(String color) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(color + "_wool")).defaultBlockState();
+	}
+
+	private void clubsTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target, int t) {
+		// segue o jogador entre as batidas e trava um instante antes de cada uma
+		if (t < 9 || t > 17 && t < 26 || t > 34 && t < 45) {
+			face(target.position(), 9);
+		}
+
+		for (int i = 0; i < CLUB_HITS.length; i++) {
+			if (t == CLUB_HITS[i] - 5) {
+				sound(ModEntities.BED_SWING, 1.4F, i == 2 ? 0.8F : 1.0F);
+			}
+
+			if (t == CLUB_HITS[i]) {
+				Vec3 point = ahead(5.1, i == 0 ? 0.4 : i == 1 ? -0.4 : 0);
+				double reach = i == 2 ? 3.3 : 2.2;
+				impact(level, point, i == 2 ? 90 : 45, reach * 0.4, ModEntities.BED_SLAM, i == 2 ? 2.4F : 1.6F);
+
+				for (ServerPlayer player : players) {
+					boolean under = distanceToPath(player.position(), ahead(1.5, 0), point) <= 1.1;
+
+					if ((player.position().distanceTo(point) <= reach || under) && strike(level, player, CLUB_DAMAGE)) {
+						launch(player, 0.8, 0.4);
+					}
+				}
+			}
+		}
+	}
+
+	private static double distanceToPath(Vec3 point, Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1);
+		double r = Math.clamp(point.subtract(from).multiply(1, 0, 1).dot(way) / Math.max(0.01, way.lengthSqr()), 0.0, 1.0);
+		return point.subtract(from.add(way.scale(r))).horizontalDistance();
+	}
+
+	// ---------- cobertor
+
+	private void throwTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target, int t) {
+		if (t < BedAnim.BLANKET_THROW) {
+			face(target.position(), 14);
+
+			// mira onde o jogador está quando solta: quem andar desvia
+			if (t == BedAnim.BLANKET_THROW - 1) {
+				entityData.set(LAND, target.position().toVector3f());
+			}
+		}
+
+		if (t == BedAnim.BLANKET_THROW) {
+			sound(ModEntities.BED_BLANKET, 2.0F, 1.0F);
+		}
+
+		if (t == BedAnim.BLANKET_LAND) {
+			for (ServerPlayer player : players) {
+				if (player.position().distanceTo(land()) <= 1.9) {
+					cover(player);
+					break;
+				}
+			}
+		}
+	}
+
+	/** Joga o cobertor em cima do jogador: 3 segundos no escuro. */
+	public void cover(ServerPlayer player) {
+		covered = player;
+		dark = DARK_TICKS;
+		entityData.set(COVERED, player.getId());
+		level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_FALL, SoundSource.HOSTILE,
+				2.0F, 0.6F);
+	}
+
+	private void blanketTick() {
+		if (dark > 0 && (--dark == 0 || covered == null || !covered.isAlive() || covered.level() != level())) {
+			uncover();
+		}
+	}
+
+	private void uncover() {
+		dark = 0;
+		covered = null;
+		entityData.set(COVERED, 0);
+	}
+
+	// ---------- bocão
+
+	private void biteTick(ServerLevel level, List<ServerPlayer> players, int t) {
+		if (t == 1) {
+			sound(ModEntities.BED_JUMP, 1.4F, 0.8F);
+		}
+
+		if (t <= 6) {
+			Vec3 way = ahead(1, 0).subtract(position());
+			Vec3 at = onRug(jumpFrom.add(way.scale(5.4 * t / 6.0)), RADIUS - 2);
+			setPos(at.x, at.y, at.z);
+			setDeltaMovement(Vec3.ZERO);
+			Vec3 mouth = ahead(2.8, 0);
+
+			for (ServerPlayer player : players) {
+				if (Math.abs(player.getY() - getY()) < 2.2 && distanceToPath(player.position(), position(), mouth) <= 1.5) {
+					swallow(player);
+					return;
+				}
+			}
+		}
+	}
+
+	public void swallow(ServerPlayer player) {
+		swallowed = player;
+		rescued = false;
+		player.startRiding(this, true, false);
+		play(BedAnim.CHEW);
+		sound(ModEntities.BED_CHEW, 2.0F, 0.7F);
+	}
+
+	private void chewTick(ServerLevel level, int t) {
+		if (swallowed == null || !swallowed.isAlive() || swallowed.level() != level) {
+			swallowed = null;
+			play(BedAnim.SPIT);
+			return;
+		}
+
+		// agachar não solta: só o amigo ou o fim da mastigada
+		if (swallowed.getVehicle() != this) {
+			swallowed.startRiding(this, true, false);
+		}
+
+		if (t % 12 == 4) {
+			sound(ModEntities.BED_CHEW, 1.6F, 0.9F + random.nextFloat() * 0.2F);
+		}
+
+		if (t == 10 || t == 22 || t == 34) {
+			damage(level, swallowed, CHEW_DAMAGE);
+		}
+
+		if (rescued || t >= CHEW_TICKS) {
+			play(BedAnim.SPIT);
+		}
+	}
+
+	private void spitTick(ServerLevel level, int t) {
+		if (t != 6 || swallowed == null) {
+			return;
+		}
+
+		ServerPlayer player = swallowed;
+		release();
+		sound(ModEntities.BED_SPIT, 2.0F, 1.0F);
+		Vec3 mouth = ahead(3.6, 0);
+		player.teleportTo(mouth.x, mouth.y + 1.4, mouth.z);
+
+		if (!rescued) {
+			damage(level, player, SPIT_DAMAGE);
+		}
+
+		launch(player, rescued ? 0.7 : 1.5, 0.5);
+	}
+
+	/** Solta quem estiver na boca. */
+	private void release() {
+		if (swallowed != null) {
+			ServerPlayer player = swallowed;
+			swallowed = null;
+
+			if (player.getVehicle() == this) {
+				player.stopRiding();
+			}
+		}
+	}
+
+	public boolean isSwallowing(Entity entity) {
+		return hasPassenger(entity);
+	}
+
+	@Override
+	protected void positionRider(Entity passenger, MoveFunction move) {
+		Vec3 mouth = ahead(2.2, 0);
+		move.accept(passenger, mouth.x, mouth.y + 1.1, mouth.z);
+	}
+
+	@Override
+	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+		Vec3 mouth = ahead(3.6, 0);
+		return new Vec3(mouth.x, mouth.y + 0.2, mouth.z);
+	}
+
+	// ---------- apresentação
+
+	private boolean nearBed(ServerPlayer player) {
+		Vec3 offset = player.position().subtract(Vec3.atBottomCenterOf(anchor()));
+		return offset.horizontalDistance() <= 15 && Math.abs(offset.y) <= 4;
+	}
+
+	private void introduce(ServerLevel level, ServerPlayer finder) {
+		introduced = true;
+		Vec3 home = Vec3.atBottomCenterOf(anchor());
+		teleportTo(home.x, home.y, home.z);
+		float yaw = yawTo(finder.position());
+		turnTo(yaw);
+		getNavigation().stop();
+		FerreiroEntity.gather(level, finder, finder.position().subtract(home).multiply(1, 0, 1), yaw);
+		BedArena.raiseCrib(level, anchor());
+		play(BedAnim.INTRO);
+	}
+
+	private void introTick(ServerLevel level, int t) {
+		switch (t) {
+			case 3 -> sound(ModEntities.BED_LULLABY, 1.6F, 1.0F);
+			case 40 -> sound(ModEntities.BED_GROWL, 1.0F, 0.7F);
+			case 62 -> sound(ModEntities.BED_CREAK, 1.2F, 0.8F);
+			case 66, 72, 79, 84, 90, 94, 98, 101 -> sound(ModEntities.BED_HAND, 1.6F, 0.85F + (t - 66) * 0.008F);
+			case 106 -> sound(ModEntities.BED_CREAK, 2.4F, 1.1F);
+			case 125 -> impact(level, ahead(1.8, 0), 50, 1.2, ModEntities.BED_SLAM, 1.4F);
+			case 135 -> sound(ModEntities.BED_ROAR, 3.5F, 1.0F);
+			case 152 -> sound(ModEntities.BED_SLAM, 2.0F, 0.6F);
+			default -> {
+			}
+		}
+	}
+
+	// ---------- morte e recompensas
+
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+
+		if (level() instanceof ServerLevel level) {
+			release();
+			uncover();
+			ejectPassengers();
+			level.getEntities(ModEntities.SHADOW_HANDS, hands -> hands.distanceTo(this) < 60).forEach(Entity::discard);
+			setPos(getX(), anchor().getY(), getZ());
+			play(BedAnim.DEATH);
+			sound(ModEntities.BED_ROAR, 2.5F, 1.25F);
+		}
+	}
+
+	@Override
+	protected void tickDeath() {
+		if (!(level() instanceof ServerLevel level) || isRemoved()) {
+			return;
+		}
+
+		if (anim() != BedAnim.DEATH) {
+			play(BedAnim.DEATH); // o mundo foi reaberto no meio da cena
+		}
+
+		animTicks++;
+		setDeltaMovement(Vec3.ZERO);
+		int t = animTicks;
+
+		if (t == 28 || t == 50) {
+			impact(level, position(), 60, 1.8, ModEntities.BED_SLAM, t == 50 ? 2.4F : 1.4F);
+		}
+
+		if (t == 62) {
+			sound(ModEntities.BED_DEATH, 2.4F, 1.0F);
+		}
+
+		// encolhe de volta para o tamanho de um medo de criança
+		if (t > 90 && t < 112) {
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 8, 1.8, 0.7, 1.8, 0.05);
+			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 6, 1.2, 0.2, 1.2, 0.03);
+		}
+
+		if (t == 112) {
+			sound(ModEntities.BED_LULLABY, 2.0F, 1.2F);
+			reward(level);
+		}
+
+		if (t >= BedAnim.DEATH.length) {
+			reward(level);
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.6, getZ(), 50, 0.8, 0.5, 0.8, 0.08);
+			BedArena.lowerCrib(level, anchor());
+			remove(RemovalReason.KILLED);
+		}
+	}
+
+	private void reward(ServerLevel level) {
+		if (dropped) {
+			return;
+		}
+
+		dropped = true;
+		boolean group = participants > 1;
+
+		// lã do cobertor, de várias cores, e a madeira da cama
+		for (String color : WOOL) {
+			scatter(level, new ItemStack(wool(color).getBlock()), random.nextIntBetweenInclusive(3, 6), false);
+		}
+
+		scatter(level, new ItemStack(Items.DARK_OAK_LOG), random.nextIntBetweenInclusive(12, 24), false);
+		scatter(level, new ItemStack(ModItems.TEDDY_BUTTON), group ? 2 : 1, true);
+		scatter(level, new ItemStack(ModItems.PATCHWORK_BLANKET), group ? 2 : 1, true);
+
+		for (int i = 0; i < 50; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			double speed = 0.12 + random.nextDouble() * 0.28;
+			ExperienceOrb orb = new ExperienceOrb(level, getX(), getY() + 0.8, getZ(), 3);
+			orb.setDeltaMovement(Math.cos(angle) * speed, 0.3 + random.nextDouble() * 0.15, Math.sin(angle) * speed);
+			level.addFreshEntity(orb);
+		}
+	}
+
+	private void scatter(ServerLevel level, ItemStack stack, int count, boolean special) {
+		int stacks = Math.min(count, stack.getMaxStackSize() == 1 ? count : special ? count : 2);
+
+		for (int i = 0; i < stacks; i++) {
+			ItemStack part = stack.copyWithCount(count / stacks + (i < count % stacks ? 1 : 0));
+			double angle = random.nextDouble() * Math.PI * 2;
+			double speed = 0.1 + random.nextDouble() * 0.2;
+			ItemEntity item = new ItemEntity(level, getX(), getY() + 1.2, getZ(), part, Math.cos(angle) * speed, 0.35,
+					Math.sin(angle) * speed);
+			item.setDefaultPickUpDelay();
+			item.setGlowingTag(special);
+			level.addFreshEntity(item);
+		}
+	}
+
+	// ---------- salvar
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.store("Anchor", BlockPos.CODEC, anchor());
+		output.putBoolean("Second", isSecondPhase());
+		output.putInt("Participants", participants);
+		output.putBoolean("Introduced", introduced);
+		output.putBoolean("Dropped", dropped);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		setAnchor(input.read("Anchor", BlockPos.CODEC).orElse(blockPosition()));
+		entityData.set(SECOND, input.getBooleanOr("Second", false));
+		participants = input.getIntOr("Participants", 1);
+		introduced = input.getBooleanOr("Introduced", false);
+		dropped = input.getBooleanOr("Dropped", false);
+	}
+}

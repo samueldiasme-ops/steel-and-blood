@@ -136,6 +136,7 @@ marco 724 54 526 307 129
 marco 729 53 532 299 130
 marco 732 53 539 291 131
 marco 734 53 548 283 6
+cama 112 69 174
 garimpeiro 602 63 549
 garimpeiro 642 58 572
 garimpeiro 597 54 609
@@ -163,6 +164,7 @@ placa 385 71 695|Volta para|casa|Atravesse a|moldura
 placa 395 71 692|Reino do|Quadro|Bem-vindo,|aprendiz
 placa 115 69 140|Ele ainda|mora aqui|Nao olhe|embaixo
 placa 83 68 183|Voce viu|meu olho?|Caiu longe|daqui
+placa 134 69 189|So uma cama|no meio do|tapete...|NAO DEITE
 placa 116 73 679|O tempo parou|no dia em que|esqueceram|este lugar
 placa 672 70 139|A luz apagou|e ela subiu|do fundo|
 placa 407 113 117|Ele esperou|alguem voltar|ate virar|inverno
