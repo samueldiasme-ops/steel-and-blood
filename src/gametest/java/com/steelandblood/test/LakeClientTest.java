@@ -167,6 +167,8 @@ public class LakeClientTest implements FabricClientGameTest {
 	private void scenery() {
 		server.runCommand("time set 5000");
 		server.runCommand("gamerule minecraft:advance_time false");
+		server.runCommand("gamerule minecraft:send_command_feedback false");
+		server.runCommand("gamemode spectator @p");
 		tp(640, 118, 262, 197, 34);
 		context.waitTicks(320);
 		photo("l01-lago");
@@ -176,7 +178,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		tp(592, 78, 102, 180, 14);
 		context.waitTicks(120);
 		photo("l03-castelo");
-		tp(622, 52, 176, 200, 22);
+		tp(622, 57, 176, 200, 26);
 		context.waitTicks(100);
 		photo("l04-recife");
 		tp(753, 53, 128, 180, 4);
@@ -198,6 +200,12 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("recifes vivos", corals > 200, corals + " blocos");
 	}
 
+	private void view(double x, double y, double z, double yaw, double pitch) {
+		server.runCommand("gamemode spectator @p");
+		tp(x, y, z, yaw, pitch);
+		context.waitTicks(8);
+	}
+
 	private void begin(int attack) {
 		server.runOnServer(s -> keeper(s).begin(attack, player(s)));
 	}
@@ -206,6 +214,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		tp(SAND.x, SAND.y + 9, SAND.z + 17, 180, 34);
 		context.waitTicks(120);
 		photo("f01-espaco");
+		server.runCommand("gamemode creative @p");
 		check("sete pedras de pé", server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING)) == 7, "pedras");
 		server.runOnServer(s -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level())
 				.withSuppressedOutput(), "summon minecraft:zombie 688 65 228"));
@@ -277,6 +286,20 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(320);
 		int after = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
 		check("a maré traz pedra nova", after > before, before + " para " + after);
+
+		// facho visto de lado, com o alvo parado atrás da pedra
+		stageKeeper(SAND.add(KeeperArenaDirection(4).scale(9.8)));
+		begin(KeeperEntity.BEAM);
+		context.waitTicks(22);
+		Vec3 aside = SAND.add(KeeperArenaDirection(4).scale(5)).add(new Vec3(-KeeperArenaDirection(4).z, 0, KeeperArenaDirection(4).x).scale(11));
+		Vec3 look = SAND.add(KeeperArenaDirection(4).scale(5)).subtract(aside);
+		outside(false);
+		view(aside.x, aside.y + 5, aside.z, Math.toDegrees(Math.atan2(look.z, look.x)) - 90, 24);
+		photo("f10-facho-de-lado");
+		server.runCommand("gamemode survival @p");
+		tp(SAND.x, SAND.y, SAND.z + 12, 180, 0);
+		outside(true);
+		context.waitTicks(100);
 
 		// luta sozinho e morte
 		server.runOnServer(s -> keeper(s).setPassive(false));
@@ -400,7 +423,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		Vec3 b = where();
 		double turn = Math.toDegrees(Math.atan2(b.z - HOME.z, b.x - HOME.x) - Math.atan2(a.z - HOME.z, a.x - HOME.x));
 		double in = a.subtract(HOME).horizontalDistance() - b.subtract(HOME).horizontalDistance();
-		check("a corrente leva em espiral", turn > 8 && in > 0.3, String.format(Locale.ROOT, "girou %.1f graus, entrou %.2f blocos", turn, in));
+		check("a corrente leva em espiral", turn > 8 && in > 1, String.format(Locale.ROOT, "girou %.1f graus, entrou %.2f blocos", turn, in));
 		stageOcto(15, true);
 		a = where();
 		context.waitTicks(60);

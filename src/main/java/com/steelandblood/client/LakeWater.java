@@ -43,6 +43,12 @@ public final class LakeWater {
 			rise(client, player);
 		}
 
+		Vec3 fall = player.getDeltaMovement();
+
+		if (fall.y < -0.15 && LakeItems.floats(player)) {
+			player.setDeltaMovement(fall.x, Math.max(-0.15, fall.y * 0.7), fall.z);
+		}
+
 		PlankEntity plank = plankUnder(client, player);
 
 		if (plank != null) {
@@ -116,7 +122,7 @@ public final class LakeWater {
 		} else {
 			// na água a velocidade cai 20% por tick: a força compensa isso
 			spin = SPIN * Math.min(distance, 14) * (whirl ? 2.6 : force) * 0.2;
-			pull = (whirl ? 0.17 : 0.022 * force) * 0.2;
+			pull = (whirl ? 0.17 : 0.055 * force) * 0.2;
 		}
 
 		if (spin == 0 && pull == 0) {

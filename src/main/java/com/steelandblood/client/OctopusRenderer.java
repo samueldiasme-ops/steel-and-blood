@@ -97,7 +97,7 @@ public class OctopusRenderer extends EntityRenderer<OctopusEntity, OctopusRender
 		pose.popPose();
 
 		if (state.shadow != null) {
-			Puddle.submit(pose, collector, state.shadow, state.shadowSize, 0, false);
+			shade(pose, collector, state.shadow, state.shadowSize);
 		}
 
 		if (state.wave > 0 && state.wave < 23.4F) {
@@ -105,6 +105,25 @@ public class OctopusRenderer extends EntityRenderer<OctopusEntity, OctopusRender
 		}
 
 		super.submit(state, pose, collector, camera);
+	}
+
+	/** Sombra do barco na água: escura no meio e sumindo na borda. */
+	private static void shade(PoseStack pose, SubmitNodeCollector collector, Vec3 at, float radius) {
+		pose.pushPose();
+		pose.translate(at);
+		collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(WHITE), (entry, consumer) -> {
+			int sides = 24;
+
+			for (int i = 0; i < sides; i++) {
+				double a = i * Math.PI * 2 / sides, b = (i + 1) * Math.PI * 2 / sides;
+				slope(consumer, entry, a, b, 0, 0, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
+				vertex(consumer, entry, a, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
+				vertex(consumer, entry, a, radius, 0, 0x30051820, 0xF000F0);
+				vertex(consumer, entry, b, radius, 0, 0x30051820, 0xF000F0);
+				vertex(consumer, entry, b, radius * 0.7F, 0, 0xA0051820, 0xF000F0);
+			}
+		});
+		pose.popPose();
 	}
 
 	/** O anel da onda, com a crista branca. */

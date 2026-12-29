@@ -38,12 +38,17 @@ public final class LakeItems {
 	static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (player.isHolding(ModItems.STORM_UMBRELLA) && !player.onGround() && !player.isInWater()
-						&& !player.isShiftKeyDown() && !player.isFallFlying()) {
+				if (floats(player)) {
 					player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 8, 0, false, false, false));
 				}
 			}
 		});
+	}
+
+	/** De guarda-chuva na mão, caindo no ar. */
+	public static boolean floats(net.minecraft.world.entity.player.Player player) {
+		return player.isHolding(ModItems.STORM_UMBRELLA) && !player.onGround() && !player.isInWater()
+				&& !player.isShiftKeyDown() && !player.isFallFlying();
 	}
 
 	/** Corrente do Ralo: agarra um monstro de longe e traz para perto. */
