@@ -25,7 +25,14 @@ jobs:
             grep -q 'Done (' server.log && break
             sleep 3
           done
-          grep -q 'Done (' server.log && python3 .github/scripts/rcon.py "sab forja" "criada"
+          grep -q 'Done (' server.log && python3 .github/scripts/rcon.py \
+            "forceload add -32 -16 48 112::" \
+            "forceload add 200 48 215 63::" \
+            "execute positioned 0 100 0 run sab forja::criada" \
+            "summon minecraft:zombie 10 89 60 {NoAI:1b}::" \
+            "summon minecraft:zombie 205 89 55 {NoAI:1b}::" \
+            "execute if entity @e[type=minecraft:zombie,x=10,y=89,z=60,distance=..6]::failed" \
+            "execute if entity @e[type=minecraft:zombie,x=205,y=89,z=55,distance=..6]::passed"
           grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
           tail -n 15 server.log
           grep -q 'Done (' server.log

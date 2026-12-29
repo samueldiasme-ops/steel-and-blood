@@ -1,4 +1,4 @@
-"""Manda um comando ao servidor de teste por RCON e confere a resposta."""
+"""Manda comandos (comando::resposta esperada) ao servidor de teste por RCON."""
 import socket
 import struct
 import sys
@@ -23,7 +23,7 @@ def read(sock, size):
     return data
 
 
-command, expected = sys.argv[1], sys.argv[2]
+steps = [arg.split("::") for arg in sys.argv[1:]]
 for attempt in range(20):
     try:
         sock = socket.create_connection(("127.0.0.1", 25575), timeout=120)
@@ -35,7 +35,15 @@ else:
 
 if send(sock, 3, "ci")[0] == -1:
     sys.exit("senha RCON recusada")
-answer = send(sock, 2, command)[1]
-print("resposta do servidor:", answer)
-if expected not in answer:
-    sys.exit("o comando nao respondeu como esperado")
+
+failed = False
+for command, expected in steps:
+    answer = send(sock, 2, command)[1]
+    print(command, "->", answer)
+    if expected not in answer:
+        print("ERRO: esperava", expected)
+        failed = True
+    time.sleep(5 if command.startswith("forceload") else 2)
+
+if failed:
+    sys.exit("o servidor nao respondeu como esperado")

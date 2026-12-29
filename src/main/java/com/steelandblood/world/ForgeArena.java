@@ -18,9 +18,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
@@ -29,7 +31,7 @@ public class ForgeArena {
 	public static void initialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
-						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 						.then(Commands.literal("forja").executes(context -> build(context.getSource())))));
 	}
 
@@ -92,6 +94,12 @@ public class ForgeArena {
 					}
 				}
 			}
+
+			int sizeY = Integer.parseInt(header[1]);
+			BlockPos first = start.offset(new BlockPos(-startX, -startY, -startZ).rotate(rotation));
+			BlockPos last = start.offset(
+					new BlockPos(sizeX - 1 - startX, sizeY - 1 - startY, sizeZ - 1 - startZ).rotate(rotation));
+			BossAreas.add(level, BoundingBox.fromCorners(first, last));
 
 			if (source.getEntity() instanceof ServerPlayer player) {
 				BlockPos arrival = start.relative(facing, 1);

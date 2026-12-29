@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
 
+import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.item.ModItems;
@@ -21,5 +22,6 @@ public class SteelAndBlood implements ModInitializer {
 		ModBlocks.initialize();
 		SetBonus.initialize();
 		ForgeArena.initialize();
+		BossAreas.initialize();
 	}
 }
