@@ -13,6 +13,7 @@ jobs:
           distribution: 'microsoft'
       - run: ./gradlew compileJava -q
       - run: |
+          set +e
           JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
           echo "JAR=$JAR"
