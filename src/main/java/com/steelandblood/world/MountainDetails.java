@@ -250,7 +250,7 @@ final class MountainDetails {
 		set(cx + 3, floor + 1, cz + 2, Blocks.CHEST);
 		set(cx + 2, floor + 1, cz + 2, Blocks.BARREL);
 		set(cx - 2, floor + 1, cz + 2, Blocks.HAY_BLOCK);
-		set(cx, floor + 1, cz, Blocks.RED_CARPET);
+		set(cx, floor + 1, cz, Blocks.MOSS_CARPET);
 		lantern(cx, floor + 3, cz - 2, false);
 		set(cx, floor + 2, cz - 2, Blocks.SPRUCE_FENCE);
 		set(cx, floor + 1, cz - 2, Blocks.SPRUCE_FENCE);
