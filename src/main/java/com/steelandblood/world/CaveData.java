@@ -70,7 +70,8 @@ public class CaveData extends SavedData {
 	static boolean isInCave(ServerLevel level, BlockPos pos) {
 		CaveData data = level.getDataStorage().get(TYPE);
 		return data != null && data.cave.isPresent() && data.cave.get().area().isInside(pos)
-				&& !data.cave.get().arena().isInside(pos);
+				&& !data.cave.get().arena().isInside(pos)
+				&& data.cave.get().marks().stream().anyMatch(mark -> mark.pos().closerThan(pos, 15));
 	}
 
 	/** De onde o martelo "soa" para quem está aqui; vazio fora da caverna ou já na arena. */

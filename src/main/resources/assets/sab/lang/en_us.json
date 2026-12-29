@@ -84,5 +84,22 @@
   "mei.sab.final.2": "He wasn't evil, apprentice. He just forgot that the imperfect is beautiful too.",
   "mei.sab.final.3": "Keep the Forge Eye safe. You will need it further ahead.",
   "mei.sab.final.4": "But don't hang up your sword yet. The work isn't done.",
-  "mei.sab.final.5": "Now climb. And remember: measure twice, paint once."
+  "mei.sab.final.5": "Now climb. And remember: measure twice, paint once.",
+  "block.sab.gilded_frame": "Gilded Frame",
+  "block.sab.gilded_wood": "Frame Wood",
+  "block.sab.dream_leaves_orange": "Orange Painted Leaves",
+  "block.sab.dream_leaves_red": "Red Painted Leaves",
+  "block.sab.dream_leaves_blue": "Blue Painted Leaves",
+  "biome.sab.reino": "Painted Kingdom",
+  "biome.sab.outono": "Autumn Grove",
+  "biome.sab.noite": "Endless Night",
+  "biome.sab.areias": "Empty Sands",
+  "biome.sab.lago": "Deep Lake",
+  "biome.sab.picos": "Peaks",
+  "biome.sab.sonho": "Dream Mountain",
+  "biome.sab.forjas": "Abandoned Forges",
+  "biome.sab.tela": "Unpainted Canvas",
+  "ally.sab.ferreiro": "Bento the Apprentice",
+  "ally.sab.arqueira": "Lina the Archer",
+  "ally.sab.padeira": "Rosa the Baker"
 }

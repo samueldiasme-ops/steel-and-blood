@@ -1,0 +1,310 @@
+chegada 390 71 689
+volta 390 70 696
+centro 768 27 768
+porta 768 27 742
+caverna 554 25 502 799 82 799
+arena 737 25 716 799 52 799
+marco 580 70 528 374 15
+marco 608 63 552 326 20
+marco 640 58 576 280 25
+marco 592 54 610 352 62
+marco 694 58 564 340 68
+marco 684 53 598 207 33
+marco 736 53 556 274 75
+marco 638 51 636 273 82
+marco 694 47 652 138 41
+marco 612 44 670 231 93
+marco 706 44 710 200 100
+marco 736 44 656 80 47
+marco 780 45 610 146 120
+marco 768 40 684 32 52
+marco 768 40 716 0 14
+marco 579 69 535 366 16
+marco 580 67 544 358 17
+marco 585 66 550 350 18
+marco 592 64 554 342 19
+marco 600 63 553 334 1
+marco 610 62 559 318 21
+marco 614 61 567 310 22
+marco 619 60 572 302 23
+marco 627 58 574 294 24
+marco 635 58 575 286 2
+marco 638 57 584 272 26
+marco 638 57 592 264 27
+marco 641 56 599 256 28
+marco 647 55 605 248 29
+marco 653 55 608 240 30
+marco 661 54 609 232 31
+marco 669 53 606 224 32
+marco 676 53 603 216 5
+marco 689 53 604 199 34
+marco 694 52 610 191 35
+marco 697 51 617 183 36
+marco 692 50 623 175 37
+marco 686 48 626 167 38
+marco 684 47 634 159 39
+marco 688 47 641 151 40
+marco 691 47 648 143 8
+marco 701 47 648 130 42
+marco 708 46 644 122 43
+marco 715 46 640 114 44
+marco 723 45 639 106 45
+marco 731 44 640 98 46
+marco 735 44 646 90 11
+marco 741 43 661 72 48
+marco 747 42 668 64 49
+marco 751 41 674 56 50
+marco 752 41 682 48 51
+marco 760 40 684 40 13
+marco 768 40 692 24 53
+marco 768 40 700 16 54
+marco 768 40 708 8 14
+marco 636 57 583 288 2
+marco 632 57 590 296 55
+marco 627 56 596 304 56
+marco 620 56 597 312 57
+marco 612 55 594 320 58
+marco 605 55 591 328 59
+marco 599 54 596 336 60
+marco 595 54 603 344 61
+marco 648 58 576 288 2
+marco 656 58 577 296 63
+marco 664 58 577 304 64
+marco 672 58 577 312 65
+marco 679 58 576 320 66
+marco 686 58 572 328 67
+marco 690 53 593 215 5
+marco 697 53 588 223 69
+marco 703 53 583 231 70
+marco 710 53 579 239 71
+marco 716 53 574 247 72
+marco 723 53 570 255 73
+marco 729 53 564 263 74
+marco 680 53 605 215 5
+marco 677 52 612 223 76
+marco 673 52 620 231 77
+marco 668 52 626 239 78
+marco 662 51 631 247 79
+marco 656 51 636 255 80
+marco 648 51 637 263 81
+marco 685 47 653 146 8
+marco 678 46 654 154 83
+marco 669 46 656 162 84
+marco 662 46 658 170 85
+marco 655 45 661 178 86
+marco 649 45 667 186 87
+marco 645 45 674 194 88
+marco 638 44 678 202 89
+marco 630 44 677 210 90
+marco 623 44 674 218 91
+marco 615 44 671 226 92
+marco 697 47 659 146 8
+marco 700 46 666 154 94
+marco 704 46 674 162 95
+marco 707 45 681 170 96
+marco 709 45 689 178 97
+marco 709 44 696 186 98
+marco 707 44 704 194 99
+marco 697 44 710 208 10
+marco 690 44 711 216 101
+marco 682 44 712 224 102
+marco 673 44 712 232 103
+marco 665 44 711 240 104
+marco 658 44 710 248 105
+marco 649 44 709 256 106
+marco 641 44 707 264 107
+marco 634 44 705 272 108
+marco 627 44 701 267 111
+marco 622 44 695 259 112
+marco 618 44 688 251 113
+marco 615 44 681 243 9
+marco 743 44 653 88 11
+marco 751 44 649 96 114
+marco 757 44 645 104 115
+marco 762 44 638 112 116
+marco 766 44 632 120 117
+marco 770 44 625 128 118
+marco 775 44 618 136 119
+marco 694 57 555 348 4
+marco 694 57 547 355 123
+marco 694 56 539 347 124
+marco 696 56 531 339 125
+marco 700 55 525 331 126
+marco 708 55 524 323 127
+marco 716 54 524 315 128
+marco 724 54 526 307 129
+marco 729 53 532 299 130
+marco 732 53 539 291 131
+marco 734 53 548 283 6
+garimpeiro 602 63 549
+garimpeiro 642 58 572
+garimpeiro 597 54 609
+garimpeiro 688 58 563
+garimpeiro 639 51 632
+garimpeiro 621 44 663
+garimpeiro 701 44 714
+garimpeiro 697 47 644
+garimpeiro 732 44 655
+placa 575 70 524|Caverna do|Ferreiro|Siga o som do|martelo
+placa 608 63 550|Quem forja|com pressa|nao volta|para casa
+placa 637 58 587|O calor guia|quem procura|o Ferreiro|
+placa 651 58 579|MINA VELHA|Sem saida?|Ouro fica,|gente nao
+placa 633 58 585|O poco secou|faz tempo||
+placa 713 47 644|As correntes|sempre levam|ao dono|
+placa 700 47 671|Forja antiga|Nada aqui|ficou bom|
+placa 674 47 653|PERIGO|Lago de fogo||
+placa 745 44 655|Brasas|Nao e por ai||
+placa 740 44 664|Ele escuta|voce chegar||
+placa 708 47 651|O primeiro|martelo dele|Grande demais|para qualquer um
+placa 706 44 712|Quebrei 99|espadas. A 100|tambem nao|ficou boa. -F
+placa 587 70 498|CAVERNA DO|FERREIRO|Ele escuta|cada passo
+placa 387 71 654|Pintado por|Metre Mei|aos nove anos|
+placa 385 71 695|Volta para|casa|Atravesse a|moldura
+placa 395 71 692|Reino do|Quadro|Bem-vindo,|aprendiz
+placa 115 69 140|Ele ainda|mora aqui|Nao olhe|embaixo
+placa 83 68 183|Voce viu|meu olho?|Caiu longe|daqui
+placa 116 73 679|O tempo parou|no dia em que|esqueceram|este lugar
+placa 672 70 139|A luz apagou|e ela subiu|do fundo|
+placa 407 113 117|Ele esperou|alguem voltar|ate virar|inverno
+placa 199 69 443|Arvore das|historias|Ela lembra de|todos os sonhos
+placa 404 68 498|Cinco medos|cinco pecas|Uma espada|para acordar
+placa 303 72 699|Labirinto do|esconde-esconde|Conte ate|trinta
+placa 406 71 634|Forjas|Abandonadas|--->|
+placa 372 71 658|<---|Areias|Vazias|
+placa 384 71 628|Norte:|Montanha|do Sonho|
+placa 372 71 628|<--- Noroeste:|Noite sem Fim|e Picos|
+placa 552 77 526|Leste: Forjas|Norte:|Lago Fundo|
+placa 298 70 404|<--- Noite|sem Fim|Picos --->|
+placa 222 72 240|NOITE|SEM FIM|Leve luz|
+placa 224 73 658|AREIAS|VAZIAS|Leve agua|
+placa 628 67 252|LAGO|FUNDO|Nao mergulhe|sozinho
+placa 368 78 212|PICOS|Nao grite||
+ente esqueleto 765.5 40 685.5 0
+ente esqueleto 771.5 40 685.5 0
+ente esqueleto 688.5 47 658.5 0
+ente esqueleto 733.5 53 556.5 0
+ente esqueleto 740.5 53 558.5 0
+ente esqueleto 696.5 58 565.5 0
+ente bigorninha 605.5 63 549.5 0
+ente bigorninha 694.5 58 570.5 0
+ente bigorninha 640.5 51 633.5 0
+ente bigorninha 703.5 44 714.5 0
+ente bigorninha 608.5 44 658.5 0
+ente bigorninha 585.5 54 610.5 0
+ente aliado 379.5 71 670.5 0 ferreiro
+ente aliado 401.5 71 670.5 0 arqueira
+ente aliado 370.5 71 670.5 0 padeira
+ente esqueleto 520.5 70 724.5 0
+ente esqueleto 744.5 68 294.5 0
+ente esqueleto 54.5 72 338.5 0
+ente esqueleto 556.5 67 74.5 0
+ente esqueleto 262.5 73 258.5 0
+ente esqueleto 236.5 70 608.5 0
+ente esqueleto 330.5 68 478.5 0
+ente minecraft:sheep 100.5 71 496.5 54
+ente minecraft:sheep 425.5 65 500.5 64
+ente minecraft:sheep 523.5 69 33.5 16
+ente minecraft:sheep 477.5 69 490.5 128
+ente minecraft:sheep 679.5 68 259.5 150
+ente minecraft:sheep 650.5 70 404.5 193
+ente minecraft:sheep 279.5 71 152.5 168
+ente minecraft:sheep 480.5 67 509.5 352
+ente minecraft:sheep 363.5 66 270.5 336
+ente minecraft:sheep 446.5 66 497.5 344
+ente minecraft:sheep 474.5 72 292.5 56
+ente minecraft:sheep 625.5 74 299.5 260
+ente minecraft:sheep 744.5 69 419.5 236
+ente minecraft:sheep 530.5 74 172.5 131
+ente minecraft:sheep 606.5 71 457.5 119
+ente minecraft:sheep 529.5 69 28.5 128
+ente minecraft:sheep 498.5 69 558.5 232
+ente minecraft:sheep 653.5 69 272.5 290
+ente minecraft:sheep 528.5 66 472.5 107
+ente minecraft:sheep 294.5 72 112.5 205
+ente minecraft:sheep 754.5 70 253.5 255
+ente minecraft:sheep 446.5 116 371.5 31
+ente minecraft:cow 285.5 70 243.5 292
+ente minecraft:cow 754.5 66 442.5 292
+ente minecraft:cow 107.5 71 298.5 133
+ente minecraft:cow 482.5 65 211.5 4
+ente minecraft:cow 495.5 67 487.5 340
+ente minecraft:cow 137.5 72 311.5 19
+ente minecraft:cow 557.5 70 421.5 318
+ente minecraft:cow 128.5 74 309.5 275
+ente minecraft:cow 61.5 73 256.5 214
+ente minecraft:cow 25.5 67 259.5 357
+ente minecraft:cow 569.5 69 765.5 101
+ente minecraft:cow 623.5 74 290.5 301
+ente minecraft:cow 560.5 66 258.5 263
+ente minecraft:cow 760.5 68 390.5 12
+ente minecraft:rabbit 616.5 73 302.5 113
+ente minecraft:rabbit 730.5 70 757.5 44
+ente minecraft:rabbit 169.5 71 479.5 48
+ente minecraft:rabbit 296.5 72 752.5 267
+ente minecraft:rabbit 627.5 73 344.5 34
+ente minecraft:rabbit 577.5 70 474.5 277
+ente minecraft:rabbit 265.5 76 779.5 141
+ente minecraft:rabbit 752.5 70 273.5 12
+ente minecraft:rabbit 307.5 86 43.5 100
+ente minecraft:rabbit 255.5 67 477.5 35
+ente minecraft:rabbit 651.5 71 440.5 245
+ente minecraft:rabbit 191.5 73 267.5 214
+ente minecraft:rabbit 773.5 71 276.5 169
+ente minecraft:rabbit 277.5 69 386.5 126
+ente minecraft:fox 239.5 71 348.5 93
+ente minecraft:fox 228.5 69 355.5 312
+ente minecraft:fox 163.5 68 420.5 309
+ente minecraft:fox 98.5 66 417.5 188
+ente minecraft:fox 204.5 65 384.5 137
+ente minecraft:fox 259.5 71 343.5 130
+ente minecraft:fox 283.5 66 443.5 70
+ente minecraft:fox 176.5 68 420.5 291
+ente minecraft:fox 189.5 72 325.5 107
+ente minecraft:chicken 274.5 69 193.5 87
+ente minecraft:chicken 580.5 70 357.5 194
+ente minecraft:chicken 450.5 66 552.5 36
+ente minecraft:chicken 92.5 69 499.5 109
+ente minecraft:chicken 345.5 69 761.5 258
+ente minecraft:chicken 60.5 69 476.5 75
+ente minecraft:chicken 324.5 66 303.5 6
+ente minecraft:chicken 490.5 68 748.5 70
+ente minecraft:chicken 507.5 68 460.5 305
+ente minecraft:chicken 269.5 68 698.5 113
+ente minecraft:horse 440.5 65 536.5 249
+ente minecraft:horse 603.5 70 465.5 271
+ente minecraft:horse 322.5 66 602.5 298
+ente minecraft:horse 774.5 71 194.5 214
+ente minecraft:horse 697.5 71 398.5 159
+ente minecraft:horse 396.5 67 755.5 117
+ente minecraft:horse 40.5 71 337.5 194
+ente minecraft:goat 289.5 68 200.5 36
+ente minecraft:goat 407.5 72 200.5 357
+ente minecraft:goat 294.5 72 81.5 216
+ente minecraft:goat 469.5 84 119.5 118
+ente minecraft:goat 310.5 69 209.5 166
+ente minecraft:goat 358.5 104 168.5 122
+ente minecraft:goat 345.5 94 115.5 346
+ente minecraft:camel 101.5 72 641.5 257
+ente minecraft:camel 187.5 72 742.5 99
+ente minecraft:camel 127.5 70 622.5 295
+ente minecraft:camel 173.5 74 664.5 309
+ente minecraft:bat 51.5 68 43.5 251
+ente minecraft:bat 191.5 68 156.5 227
+ente minecraft:bat 60.5 69 123.5 278
+ente minecraft:bat 132.5 69 33.5 319
+ente minecraft:bat 120.5 68 262.5 183
+ente minecraft:bat 67.5 68 107.5 222
+ente minecraft:bat 53.5 69 153.5 42
+ente minecraft:bat 89.5 68 217.5 0
+ente minecraft:squid 620.5 58 150.5 237
+ente minecraft:squid 608.5 58 51.5 168
+ente minecraft:squid 618.5 58 164.5 342
+ente minecraft:squid 595.5 58 191.5 185
+ente minecraft:squid 743.5 58 169.5 261
+ente minecraft:squid 626.5 58 214.5 121
+ente bigorninha 560.5 71 470.5 0
+ente bigorninha 600.5 70 476.5 0
+ente bigorninha 700.5 70 470.5 0
+ente bigorninha 760.5 81 560.5 0
+ente bigorninha 540.5 98 600.5 0
+ente bigorninha 556.5 94 640.5 0

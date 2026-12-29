@@ -347,7 +347,7 @@ public class ForgeCave {
 	}
 
 	/** O garimpeiro: um só, parado, não leva dano de mob e troca muito a favor do jogador. */
-	private static void spawnTrader(ServerLevel level, BlockPos at) {
+	static void spawnTrader(ServerLevel level, BlockPos at) {
 		var server = level.getServer();
 		var source = server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		server.getCommands().performPrefixedCommand(source, "kill @e[type=minecraft:villager,tag=sab_garimpeiro]");
@@ -366,7 +366,7 @@ public class ForgeCave {
 				+ "Offers:{Recipes:[" + offers + "]}}");
 	}
 
-	private static String offer(String buy, int buyCount, String sell, int sellCount) {
+	static String offer(String buy, int buyCount, String sell, int sellCount) {
 		return "{buy:{id:\"" + buy + "\",count:" + buyCount + "},sell:{id:\"" + sell + "\",count:" + sellCount
 				+ "},maxUses:99999,rewardExp:0b,priceMultiplier:0.0f}";
 	}
