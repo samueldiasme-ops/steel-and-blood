@@ -85,6 +85,9 @@ public class KingdomClientTest implements FabricClientGameTest {
 			context.takeScreenshot("q30-arena");
 			boolean gate = server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(768, 28, 742)).is(Blocks.IRON_BARS));
 			check("grade fecha", gate, "grade " + gate);
+			server.runOnServer(s -> player(s).level().getEntities(ModEntities.FERREIRO, b -> true).get(0).discard());
+			touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.FERREIRO, 0, -2.6, 0, "z0-ferreiro");
+			check("o Ferreiro está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.FERREIRO, b -> true).size()) == 1, "chefe");
 			server.runCommand("gamemode creative @p");
 			tp(390.5, 71, 696.5, 0, 0);
 			context.waitTicks(40);
@@ -118,6 +121,26 @@ public class KingdomClientTest implements FabricClientGameTest {
 
 	private void tp(double x, double y, double z, double yaw, double pitch) {
 		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+	}
+
+	/** Vai até o desenho, tira foto e toca nele de verdade, com o botão direito. */
+	private void touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss boss, double dx, double dz, double yaw, String name) {
+		BlockPos at = com.steelandblood.world.BossDrawings.place(boss);
+		server.runCommand("gamemode survival @p");
+		server.runOnServer(s -> player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
+		tp(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, yaw, 14);
+		context.waitTicks(60);
+		var state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		boolean full = state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& state.getValue(com.steelandblood.block.BossDrawingBlock.FULL);
+		check("o desenho do chefe está na porta, cheio (" + name + ")", full, state.toString());
+		context.takeScreenshot(name + "-1-cheio");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(12);
+		state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		check("tocar no desenho solta o chefe (" + name + ")", state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& !state.getValue(com.steelandblood.block.BossDrawingBlock.FULL), state.toString());
+		context.takeScreenshot(name + "-2-vazio");
 	}
 
 	private void look(String name, double x, double y, double z, double tx, double ty, double tz) {

@@ -91,6 +91,24 @@ public final class ForgeGate {
 		level.playSound(null, pos, ModEntities.CHAIN_DRAG, SoundSource.BLOCKS, 1.5F, 0.9F + step * 0.05F);
 	}
 
+	/** Recolhe a escada antes de uma luta nova. */
+	static void raiseLadder(ServerLevel level, BlockPos anchor) {
+		if (!isArena(level, anchor)) {
+			return;
+		}
+
+		BlockPos door = ForgeData.door(level).orElseThrow();
+		Direction out = outward(anchor, door);
+
+		for (int y = 0; y <= 6; y++) {
+			BlockPos pos = door.relative(out.getOpposite()).relative(out.getClockWise(), 5).above(y);
+
+			if (level.getBlockState(pos).is(ModBlocks.FORGE_LADDER)) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+			}
+		}
+	}
+
 	private ForgeGate() {
 	}
 }

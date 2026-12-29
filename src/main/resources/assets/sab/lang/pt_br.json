@@ -222,5 +222,9 @@
   "subtitles.sab.cama_cinza": "Virando cinza",
   "biome.sab.manha": "Manhã sem Medo",
   "biome.sab.manha.sub": "A noite acabou",
-  "tooltip.sab.piece": "Peça rara: guarde para a espada do último chefe"
+  "tooltip.sab.piece": "Peça rara: guarde para a espada do último chefe",
+  "block.sab.boss_drawing": "Desenho da Criança",
+  "message.sab.drawing_empty": "O papel está vazio: ele está solto lá dentro",
+  "message.sab.drawing_out": "%s saiu do papel!",
+  "biome.sab.noite.sub": "O medo voltou"
 }

@@ -42,6 +42,11 @@ public class ModBlocks {
 	public static final Block SWORD_STAND = register("sword_stand", SwordStandBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
 
+	/** O desenho que chama o chefe de volta: ninguém quebra. */
+	public static final Block BOSS_DRAWING = register("boss_drawing", BossDrawingBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1, 3600000).noLootTable().noOcclusion()
+					.lightLevel(state -> state.getValue(BossDrawingBlock.FULL) ? 9 : 0));
+
 	/** A moldura em volta do mapa: ninguém quebra. */
 	public static final Block GILDED_FRAME = register("gilded_frame", Block::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK).strength(-1, 3600000).noLootTable());

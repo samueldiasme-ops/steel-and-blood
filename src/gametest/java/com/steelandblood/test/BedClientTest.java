@@ -70,11 +70,13 @@ public class BedClientTest implements FabricClientGameTest {
 			sleeping();
 			noSpawns();
 			intro();
+			retry();
 			phaseOne();
 			phaseTwo();
 			fight();
 			death();
 			morning();
+			recall();
 			dreamEater();
 			blanket();
 		}
@@ -285,6 +287,67 @@ public class BedClientTest implements FabricClientGameTest {
 		settle();
 		server.runOnServer(s -> boss(s).setHealth(600));
 		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 600, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
+	}
+
+	/** Vai até o desenho, tira foto e toca nele de verdade, com o botão direito. */
+	private void touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss boss, double dx, double dz, double yaw, String name) {
+		BlockPos at = com.steelandblood.world.BossDrawings.place(boss);
+		server.runCommand("gamemode survival @p");
+		server.runOnServer(s -> player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
+		tp(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, yaw, 14);
+		context.waitTicks(60);
+		var state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		boolean full = state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& state.getValue(com.steelandblood.block.BossDrawingBlock.FULL);
+		check("o desenho do chefe está na porta, cheio (" + name + ")", full, state.toString());
+		photo(name + "-1-cheio");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(12);
+		state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		check("tocar no desenho solta o chefe (" + name + ")", state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& !state.getValue(com.steelandblood.block.BossDrawingBlock.FULL), state.toString());
+		photo(name + "-2-vazio");
+	}
+
+	/** Quem morre ou sai e volta entra direto na luta, sem a cena. */
+	private void retry() {
+		server.runOnServer(s -> boss(s).setPassive(false));
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(125);
+		check("sem ninguém, ele volta a dormir", server.computeOnServer(s -> boss(s).anim() == BedAnim.SLEEP), "animação");
+		server.runCommand("gamemode survival @p");
+		tp(HOME.x + 2, HOME.y, HOME.z + 13, 180, 0);
+		context.waitTicks(14);
+		check("na segunda vez não tem cena", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		check("e a luta já começa", server.computeOnServer(s -> boss(s).isIntroduced() && BedArena.isCribUp(player(s).level(), RUG)), "luta");
+		server.runOnServer(s -> boss(s).setPassive(true));
+		context.waitTicks(40);
+	}
+
+	/** O desenho na porta chama o chefe de volta, com cena e tudo. */
+	private void recall() {
+		server.runCommand("sab manha");
+		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.CAMA, 2.6, 0, 90, "z1-cama");
+		check("ele está de volta", server.computeOnServer(s -> !player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
+		context.waitTicks(170);
+		photo("z1-cama-3-noite");
+		tp(HOME.x + 2, HOME.y, HOME.z + 13, 180, 0);
+		context.waitTicks(14);
+		check("chamado de volta, ele tem a cena de novo", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		context.waitTicks(230);
+		server.runOnServer(s -> {
+			boss(s).setPassive(true);
+			player(s).setHealth(20);
+			boss(s).setHealth(1);
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 40));
+		context.waitTicks(250);
+		check("morre outra vez", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
+		check("e amanhece outra vez", server.computeOnServer(s -> player(s).level().getBiome(player(s).blockPosition())
+				.getRegisteredName().equals("sab:manha")), "bioma");
+		server.runCommand("sab noite");
+		context.waitTicks(20);
 	}
 
 	private void phaseOne() {

@@ -81,6 +81,8 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	private int lastGroan = -100;
 	private int headshots;
 	private boolean introduced;
+	/** A apresentação já passou: quem morre e volta entra direto na luta. */
+	private boolean seen;
 	private boolean dropped;
 	/** Só para os testes: não escolhe ataques sozinho. */
 	private boolean passive;
@@ -707,6 +709,18 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		introduced = true;
 		float yaw = yawTo(finder.position());
 		turnTo(yaw);
+
+		if (seen) {
+			DrainArena.closeGate(level, anchor());
+			splash(level, home(), 260, 2.4);
+			sound(ModEntities.OCTO_POP, 3.0F, 1.0F);
+			sound(ModEntities.OCTO_ROAR, 3.5F, 1.0F);
+			cooldown = 30;
+			play(OctoAnim.IDLE);
+			return;
+		}
+
+		seen = true;
 		FerreiroEntity.gather(level, finder, finder.position().subtract(home()).multiply(1, 0, 1), yaw);
 		DrainArena.closeGate(level, anchor());
 		play(OctoAnim.INTRO);
@@ -827,6 +841,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		output.putBoolean("Second", isSecondPhase());
 		output.putInt("Participants", participants);
 		output.putBoolean("Introduced", introduced);
+		output.putBoolean("Seen", seen);
 		output.putBoolean("Dropped", dropped);
 	}
 
@@ -837,6 +852,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		entityData.set(SECOND, input.getBooleanOr("Second", false));
 		participants = input.getIntOr("Participants", 1);
 		introduced = input.getBooleanOr("Introduced", false);
+		seen = input.getBooleanOr("Seen", introduced);
 		dropped = input.getBooleanOr("Dropped", false);
 	}
 }

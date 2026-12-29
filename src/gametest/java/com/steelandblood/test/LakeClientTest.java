@@ -72,6 +72,7 @@ public class LakeClientTest implements FabricClientGameTest {
 			lantern();
 			octopus();
 			octopusDeath();
+			recall();
 			mobs();
 			items();
 			respawn();
@@ -599,6 +600,51 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("nenhum item cai no buraco do ralo", lost == 0, "perdidos " + lost);
 		context.waitTicks(10);
 		photo("p20-depois");
+	}
+
+	/** Vai até o desenho, tira foto e toca nele de verdade, com o botão direito. */
+	private void touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss boss, double dx, double dz, double yaw, String name) {
+		BlockPos at = com.steelandblood.world.BossDrawings.place(boss);
+		server.runCommand("gamemode survival @p");
+		server.runOnServer(s -> player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
+		tp(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, yaw, 14);
+		context.waitTicks(60);
+		var state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		boolean full = state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& state.getValue(com.steelandblood.block.BossDrawingBlock.FULL);
+		check("o desenho do chefe está na porta, cheio (" + name + ")", full, state.toString());
+		photo(name + "-1-cheio");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(12);
+		state = server.computeOnServer(s -> player(s).level().getBlockState(at));
+		check("tocar no desenho solta o chefe (" + name + ")", state.is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)
+				&& !state.getValue(com.steelandblood.block.BossDrawingBlock.FULL), state.toString());
+		photo(name + "-2-vazio");
+	}
+
+	private void recall() {
+		outside(false);
+		server.runOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(DRAIN).inflate(30)).forEach(ItemEntity::discard));
+		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.JAMES, 0, 2.6, 180, "z2-james");
+		check("James está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, b -> true).size()) == 1, "chefe");
+		server.runOnServer(s -> keeper(s).discard());
+		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.POLVO, 0, 2.6, 180, "z3-polvo");
+		check("o Polvo está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.OCTOPUS, b -> true).size()) == 1, "chefe");
+		hold(ModItems.KEEPER_LANTERN, true);
+		tp(HOME.x, HOME.y + 0.1, HOME.z + 15, 180, 0);
+		context.waitTicks(14);
+		check("chamado de volta, tem a cena", context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		photo("z3-polvo-3-cena");
+		context.waitTicks(240);
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(125);
+		server.runCommand("gamemode survival @p");
+		restore();
+		context.waitTicks(14);
+		check("na segunda vez, sem cena", !context.computeOnClient(c -> BossCutscene.active())
+				&& server.computeOnServer(s -> octo(s).isIntroduced()), "câmera");
+		server.runOnServer(s -> octo(s).discard());
+		context.waitTicks(10);
 	}
 
 	private <T extends Mob> T mob(MinecraftServer s, net.minecraft.world.entity.EntityType<T> type, Vec3 at) {

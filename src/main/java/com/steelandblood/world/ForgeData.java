@@ -41,6 +41,11 @@ public class ForgeData extends SavedData {
 		QUIET.add(level);
 	}
 
+	/** O Ferreiro voltou: o martelo soa de novo. */
+	static void wake(ServerLevel level) {
+		QUIET.remove(level);
+	}
+
 	static boolean isQuiet(ServerLevel level) {
 		return QUIET.contains(level);
 	}

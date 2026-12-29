@@ -122,6 +122,10 @@ public class BossAreas extends SavedData {
 
 	public static void initialize() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.getBlockState(hit.getBlockPos()).is(com.steelandblood.block.ModBlocks.BOSS_DRAWING)) {
+				return InteractionResult.PASS;
+			}
+
 			if (level instanceof ServerLevel server && !player.isCreative()
 					&& isPlacing(player.getItemInHand(hand).getItem())
 					&& (contains(server, hit.getBlockPos())
