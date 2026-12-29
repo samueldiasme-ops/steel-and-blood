@@ -134,18 +134,18 @@ public class KingdomClientTest implements FabricClientGameTest {
 	private void photos() {
 		server.runCommand("time add 3d");
 		server.runCommand("time set noon");
-		look("n1-fora-de-dia", 250, 82, 215, 150, 90, 150);
+		look("n1-fora-de-dia", 300, 96, 300, 150, 90, 160);
 		check("fora do bioma é dia", brightness() > 0.9F, "luz do céu " + brightness());
-		look("n2-chegando", 205, 84, 190, 130, 92, 140);
-		look("n3-lua-cheia", 190, 78, 134, 100, 135, 128);
+		look("n2-na-borda", 246, 96, 214, 130, 110, 140);
+		look("n3-lua-cheia", 196, 104, 150, 100, 134, 138);
 		check("no bioma é noite", brightness() < 0.4F, "luz do céu " + brightness());
 		String moon = context.computeOnClient(c -> c.level.environmentAttributes()
 				.getValue(EnvironmentAttributes.MOON_PHASE, c.player.position(), new SpatialAttributeInterpolator()).getSerializedName());
 		check("lua cheia no bioma", moon.equals("full_moon"), moon);
-		look("n4-quarto", 112, 96, 215, 112, 84, 110);
+		look("n4-quarto", 214, 98, 122, 112, 104, 116);
 		check("esqueleto não queima ali", !server.computeOnServer(s -> ((ServerLevel) player(s).level()).environmentAttributes()
 				.getValue(EnvironmentAttributes.MONSTERS_BURN, player(s).position(), new SpatialAttributeInterpolator())), "sol");
-		look("n5-saiu-e-voltou-o-dia", 250, 82, 215, 350, 90, 300);
+		look("n5-saiu-e-voltou-o-dia", 300, 96, 300, 400, 110, 380);
 		check("ao sair volta o dia", brightness() > 0.9F, "luz do céu " + brightness());
 	}
 

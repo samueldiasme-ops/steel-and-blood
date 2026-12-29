@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 /** Na Noite sem Fim é sempre noite de lua cheia, mesmo com sol no resto do reino. */
 public final class EndlessNight {
 	/** A lua fica a oeste, na frente de quem chega pela trilha. */
-	private static final float MOON = 52;
+	private static final float MOON = 60;
 	private static final int REACH = 24;
 	private static final int STEPS = 2;
 
