@@ -76,6 +76,18 @@ public final class ModEntities {
 					.noLootTable()
 					.build(HANDS_KEY));
 
+	private static final ResourceKey<EntityType<?>> BLANKET_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("cobertor_em_uso"));
+
+	public static final EntityType<BlanketEntity> BLANKET = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			BLANKET_KEY, EntityType.Builder.<BlanketEntity>of(BlanketEntity::new, MobCategory.MISC)
+					.sized(0.5F, 0.5F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(2)
+					.noLootTable()
+					.build(BLANKET_KEY));
+
 	private static final ResourceKey<EntityType<?>> PAPA_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("papa_sonhos"));
 

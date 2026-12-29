@@ -47,6 +47,8 @@ public class PapaSonhosEntity extends Monster {
 	/** Chance de nascer dourado: 2%. */
 	public static final int GOLDEN_ONE_IN = 50;
 
+	public static final float GOLDEN_APPLE_CHANCE = 0.2F;
+
 	public static final int FLOAT = 0;
 	public static final int GLIDE = 1;
 	public static final int DARK = 2;
@@ -365,6 +367,16 @@ public class PapaSonhosEntity extends Monster {
 		}
 
 		return super.hurtServer(level, source, amount);
+	}
+
+	/** O dourado, além das lágrimas, tem 20% de chance de soltar uma maçã dourada. */
+	@Override
+	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+		super.dropCustomDeathLoot(level, source, byPlayer);
+
+		if (isGolden() && random.nextFloat() < GOLDEN_APPLE_CHANCE) {
+			spawnAtLocation(level, new ItemStack(Items.GOLDEN_APPLE));
+		}
 	}
 
 	@Override

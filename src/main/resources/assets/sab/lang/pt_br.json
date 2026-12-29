@@ -134,5 +134,9 @@
   "subtitles.sab.papa_arranha": "Arranhão",
   "subtitles.sab.papa_medo": "Papa-Sonhos com medo",
   "subtitles.sab.papa_dor": "Papa-Sonhos geme",
-  "subtitles.sab.papa_morte": "Papa-Sonhos se desfaz"
+  "subtitles.sab.papa_morte": "Papa-Sonhos se desfaz",
+  "tooltip.sab.blanket_boss": "Os chefes te encontram mesmo assim",
+  "message.sab.revealed": "Você atacou e saiu do cobertor!",
+  "message.sab.hidden_end": "O cobertor saiu de cima de você",
+  "entity.sab.cobertor_em_uso": "Cobertor de Retalhos"
 }

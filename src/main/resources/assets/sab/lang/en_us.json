@@ -134,5 +134,9 @@
   "subtitles.sab.papa_arranha": "Scratch",
   "subtitles.sab.papa_medo": "Dream Eater is scared",
   "subtitles.sab.papa_dor": "Dream Eater groans",
-  "subtitles.sab.papa_morte": "Dream Eater fades"
+  "subtitles.sab.papa_morte": "Dream Eater fades",
+  "tooltip.sab.blanket_boss": "Bosses can still find you",
+  "message.sab.revealed": "You attacked and left the blanket!",
+  "message.sab.hidden_end": "The blanket is gone",
+  "entity.sab.cobertor_em_uso": "Patchwork Blanket"
 }

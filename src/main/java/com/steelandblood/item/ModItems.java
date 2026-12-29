@@ -38,7 +38,9 @@ public class ModItems {
 	public static final Item PATCHWORK_BLANKET = register("patchwork_blanket", PatchworkBlanketItem::new,
 			new Item.Properties().stacksTo(1).component(DataComponents.LORE, new ItemLore(List.of(
 					Component.translatable("tooltip.sab.blanket")
-							.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
+							.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)),
+					Component.translatable("tooltip.sab.blanket_boss")
+							.withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false))))));
 
 	private static final TagKey<Item> REPAIRS_ONIRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_onirita"));
 	private static final TagKey<Item> REPAIRS_UMBRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_umbrita"));

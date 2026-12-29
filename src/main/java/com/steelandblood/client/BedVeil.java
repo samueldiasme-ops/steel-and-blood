@@ -5,7 +5,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.entity.BlanketEntity;
 import com.steelandblood.entity.WalkingBedEntity;
+import com.steelandblood.item.PatchworkBlanketItem;
 
 /** O que o jogador vê debaixo do cobertor (só o olho do chefe) e dentro da boca dele. */
 final class BedVeil {
@@ -31,6 +33,11 @@ final class BedVeil {
 		}
 
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		BlanketEntity own = BlanketEntity.over(client.player);
+
+		if (own != null && isUnder(client.player)) {
+			peek(graphics, own, partial);
+		}
 
 		if (client.player.getVehicle() instanceof WalkingBedEntity boss) {
 			mouth(graphics, boss, partial);
@@ -60,6 +67,39 @@ final class BedVeil {
 		}
 
 		patches(graphics, width, height);
+	}
+
+	/** O próprio Cobertor de Retalhos: uma borda fina, que vai encolhendo com o tempo que falta. */
+	private static void peek(GuiGraphicsExtractor graphics, BlanketEntity blanket, float partial) {
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		float time = blanket.tickCount + partial;
+		float shown = Math.min(1, time / BlanketEntity.FALL) * (1 - blanket.liftProgress(partial));
+		int size = Math.round(Math.max(12, height / 14) * shown);
+
+		if (size < 2) {
+			return;
+		}
+
+		for (int x = 0; x * size < width; x++) {
+			patch(graphics, x * size, 0, size, x * 2);
+			patch(graphics, x * size, height - size, size, x * 5 + 1);
+		}
+
+		for (int y = 1; y * size < height - size; y++) {
+			patch(graphics, 0, y * size, size, y * 3);
+			patch(graphics, width - size, y * size, size, y * 2 + 1);
+		}
+
+		// quanto falta: a barrinha pisca nos 2 últimos segundos
+		float left = Math.clamp(1 - time / PatchworkBlanketItem.HIDE_TICKS, 0.0F, 1.0F);
+
+		if (left > 0.25F || (int) time / 4 % 2 == 0) {
+			int half = Math.round(45 * left);
+			int y = height - 84;
+			graphics.fill(width / 2 - 47, y - 2, width / 2 + 47, y + 4, 0xC0120C1E);
+			graphics.fill(width / 2 - half, y, width / 2 + half, y + 2, left > 0.25F ? 0xFFD8A93A : 0xFFE2505E);
+		}
 	}
 
 	/** Barra de retalhos em volta da tela. */
