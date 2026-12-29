@@ -1,0 +1,20 @@
+package com.steelandblood;
+
+import net.fabricmc.api.ModInitializer;
+
+import net.minecraft.resources.Identifier;
+
+import com.steelandblood.item.ModItems;
+
+public class SteelAndBlood implements ModInitializer {
+	public static final String MOD_ID = "sab";
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	@Override
+	public void onInitialize() {
+		ModItems.initialize();
+	}
+}
