@@ -38,6 +38,19 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(SKELETON_KEY));
 
+	private static final ResourceKey<EntityType<?>> ANVIL_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("bigorninha"));
+
+	public static final EntityType<BigorninhaEntity> BIGORNINHA = Registry.register(
+			BuiltInRegistries.ENTITY_TYPE, ANVIL_KEY,
+			EntityType.Builder.of(BigorninhaEntity::new, MobCategory.CREATURE)
+					.sized(1.1F, 1.35F)
+					.eyeHeight(1.1F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.noLootTable()
+					.build(ANVIL_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -74,6 +87,7 @@ public final class ModEntities {
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(FERREIRO, FerreiroEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SKELETON_GUARD, SkeletonGuardEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(BIGORNINHA, BigorninhaEntity.createAttributes());
 	}
 
 	private ModEntities() {

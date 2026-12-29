@@ -61,5 +61,10 @@
   "subtitles.sab.ferreiro_tontura": "Ferreiro atordoado",
   "subtitles.sab.ferreiro_estalactite": "Estalactite cai",
   "block.sab.paint_mark": "Pincelada do Moldureiro",
-  "entity.sab.esqueleto_guarda": "Esqueleto Guarda"
+  "entity.sab.esqueleto_guarda": "Esqueleto Guarda",
+  "entity.sab.bigorninha": "Bigorninha",
+  "message.sab.bigorninha.iron": "Ferro: %s/15",
+  "message.sab.bigorninha.tamed": "A Bigorninha agora é tua aliada!",
+  "message.sab.bigorninha.stay": "Bigorninha: parada",
+  "message.sab.bigorninha.follow": "Bigorninha: a seguir-te"
 }

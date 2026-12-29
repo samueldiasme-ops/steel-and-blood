@@ -3,13 +3,14 @@ package com.steelandblood.world;
 import java.util.Random;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -25,11 +26,11 @@ import com.steelandblood.block.ModBlocks;
  * Coordenadas "locais": x/z a partir do ponto de chegada, y a partir do chão da entrada.
  */
 public class CaveMountain {
-	private static final int CENTER_X = 68;
-	private static final int CENTER_Z = 89;
-	private static final int RADIUS = 150;
-	private static final int VOLCANO = 58;
-	private static final int CRATER = 17;
+	static final int CENTER_X = 68;
+	static final int CENTER_Z = 89;
+	static final int RADIUS = 150;
+	static final int VOLCANO = 58;
+	static final int CRATER = 17;
 	private static final int MOUTH = 60;
 	/** Até onde a encosta continua descendo quando o terreno em volta é mais baixo. */
 	private static final int EDGE = RADIUS + 40;
@@ -53,6 +54,8 @@ public class CaveMountain {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private int column;
 	private int tree;
+	private int stage;
+	private final MountainDetails details = new MountainDetails(this);
 
 	private CaveMountain(ServerLevel level, BlockPos start, Rotation rotation, Used used, ServerPlayer player) {
 		this.level = level;
@@ -91,7 +94,7 @@ public class CaveMountain {
 		});
 	}
 
-	private static double distance(int x, int z) {
+	static double distance(int x, int z) {
 		return Math.hypot(x - CENTER_X, z - CENTER_Z);
 	}
 
@@ -113,7 +116,7 @@ public class CaveMountain {
 	}
 
 	/** Altura da montanha nesse ponto, acima do chão da entrada. */
-	static int height(int x, int z) {
+	public static int height(int x, int z) {
 		double d = distance(x, z);
 		double h = slope(x, z, d);
 		if (d < CRATER) {
@@ -130,8 +133,35 @@ public class CaveMountain {
 		return z <= -2 && z >= -MOUTH && Math.abs(x) <= 3 && y >= 0 && y <= 5 && !(Math.abs(x) == 3 && y >= 4);
 	}
 
-	private void set(int x, int y, int z, BlockState state) {
+	void set(int x, int y, int z, BlockState state) {
 		level.setBlock(pos.setWithOffset(start, new BlockPos(x, y, z).rotate(rotation)), state.rotate(rotation), FLAGS);
+	}
+
+	/** A caverna ou a boca dela ocupam esse ponto. */
+	boolean blocked(int x, int y, int z) {
+		return used.at(x, y, z) || mouth(x, y, z);
+	}
+
+	private BlockState get(int x, int y, int z) {
+		return level.getBlockState(pos.setWithOffset(start, new BlockPos(x, y, z).rotate(rotation)));
+	}
+
+	boolean filled(int x, int y, int z) {
+		return !get(x, y, z).isAir();
+	}
+
+	void loot(int x, int y, int z) {
+		ForgeCave.loot(level, start.offset(new BlockPos(x, y, z).rotate(rotation)), random);
+	}
+
+	/** Placa em pé virada para o lado indicado. */
+	void sign(int x, int y, int z, Direction face, String... lines) {
+		if (blocked(x, y, z)) {
+			return;
+		}
+		int turn = face == Direction.SOUTH ? 0 : face == Direction.WEST ? 4 : face == Direction.NORTH ? 8 : 12;
+		set(x, y, z, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn));
+		ForgeCave.writeSign(level, start.offset(new BlockPos(x, y, z).rotate(rotation)), lines);
 	}
 
 	private void step() {
@@ -139,7 +169,15 @@ public class CaveMountain {
 		while (System.nanoTime() < until) {
 			if (column < surface.length) {
 				column(column++);
-			} else if (tree < (size / 6) * (size / 6)) {
+			} else if (stage == 0) {
+				int face = face();
+				details.gate(face);
+				details.trail(face);
+				details.stream();
+				details.cabin(face);
+				details.tower();
+				stage = 1;
+			} else if (tree < (size / 5) * (size / 5)) {
 				tree(tree++);
 			} else {
 				finish();
@@ -188,7 +226,13 @@ public class CaveMountain {
 						: k < 5 ? Blocks.BLACKSTONE.defaultBlockState() : k < 8 ? Blocks.BASALT.defaultBlockState()
 								: k < 9 ? Blocks.COBBLED_DEEPSLATE.defaultBlockState() : Blocks.TUFF.defaultBlockState();
 			} else if (y == top) {
-				state = Blocks.GRASS_BLOCK.defaultBlockState();
+				double patch = Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 2);
+				double rock = Math.sin(x * 0.071 + 4) * Math.sin(z * 0.093 + 1) + Math.sin((x - z) * 0.21) * 0.2;
+				state = rock > 0.72 ? (random.nextBoolean() ? Blocks.STONE : random.nextBoolean() ? Blocks.ANDESITE
+						: Blocks.MOSSY_COBBLESTONE).defaultBlockState()
+						: patch > 0.7 ? Blocks.MOSS_BLOCK.defaultBlockState()
+								: patch < -0.72 ? (random.nextBoolean() ? Blocks.PODZOL : Blocks.COARSE_DIRT).defaultBlockState()
+										: Blocks.GRASS_BLOCK.defaultBlockState();
 			} else if (y > top - 4) {
 				state = Blocks.DIRT.defaultBlockState();
 			} else {
@@ -197,68 +241,80 @@ public class CaveMountain {
 			set(x, y, z, state);
 		}
 
+		if (volcano && d > CRATER + 2 && !used.at(x, top + 1, z)) {
+			double cluster = Math.sin(x * 0.33) * Math.sin(z * 0.29);
+			if (cluster > 0.86) {
+				int tall = 1 + Math.floorMod(x * 7 + z * 13, 5);
+				for (int y = 1; y <= tall; y++) {
+					set(x, top + y, z, Blocks.BASALT.defaultBlockState());
+				}
+			} else if (random.nextInt(60) == 0) {
+				set(x, top, z, Blocks.MAGMA_BLOCK.defaultBlockState());
+			}
+		}
+
 		if (d < CRATER && !mouth(x, top + 1, z)) {
 			for (int y = top + 1; y <= lavaLevel(); y++) {
 				set(x, y, z, Blocks.LAVA.defaultBlockState());
 			}
 		}
 
-		if (!volcano && top > surface[i] + 1 && !used.at(x, top + 1, z) && !mouth(x, top + 1, z) && !mouth(x, top, z)) {
-			int k = random.nextInt(100);
-			if (k < 9) {
-				set(x, top + 1, z, (k < 6 ? Blocks.SHORT_GRASS : k < 8 ? Blocks.FERN : Blocks.POPPY).defaultBlockState());
-			}
+		if (!volcano && top > surface[i] + 1 && get(x, top, z).is(Blocks.GRASS_BLOCK) && !used.at(x, top + 1, z)
+				&& !mouth(x, top + 1, z)) {
+			details.plant(x, top, z);
 		}
 	}
 
 	private void tree(int i) {
-		int per = size / 6;
-		int x = CENTER_X - EDGE + (i % per) * 6 + random.nextInt(4);
-		int z = CENTER_Z - EDGE + (i / per) * 6 + random.nextInt(4);
+		int per = size / 5;
+		int x = CENTER_X - EDGE + (i % per) * 5 + random.nextInt(4);
+		int z = CENTER_Z - EDGE + (i / per) * 5 + random.nextInt(4);
 		double d = distance(x, z);
-		if (d > RADIUS - 8 || d < VOLCANO + 10 || random.nextInt(9) == 0 || (Math.abs(x) < 9 && z < 4)) {
+		if (d > RADIUS + 12 || (Math.abs(x) < 9 && z < 4) || details.isReserved(x, z)) {
 			return;
 		}
 		int ground = height(x, z);
-		if (ground < 6 || used.at(x, ground + 1, z)) {
+		if (ground < 1 || used.at(x, ground + 1, z)) {
 			return;
 		}
-		int kind = ground > 40 ? 2 : random.nextInt(5) == 0 ? 1 : 0;
-		Block log = kind == 2 ? Blocks.SPRUCE_LOG : kind == 1 ? Blocks.BIRCH_LOG : Blocks.OAK_LOG;
-		BlockState leaves = (kind == 2 ? Blocks.SPRUCE_LEAVES : kind == 1 ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES)
-				.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-		int trunk = kind == 2 ? 7 + random.nextInt(4) : 4 + random.nextInt(3);
+		if (d < VOLCANO + 12) {
+			if (d > VOLCANO - 10 && random.nextInt(4) == 0) {
+				details.deadTree(x, z);
+			}
+			return;
+		}
+		int roll = random.nextInt(100);
+		if (roll < 6) {
+			return; // clareira
+		}
+		if (roll < 9) {
+			details.fallenLog(x, z);
+			return;
+		}
+		if (roll < 12) {
+			details.boulder(x, z);
+			return;
+		}
+		// bosques: cada canto da montanha tem um tipo que manda
+		double wood = Math.sin(x * 0.045 + 1) + Math.cos(z * 0.052);
+		int kind = roll < 20 ? 6 : ground > 42 ? 2 : wood > 0.9 ? 4 : wood < -0.9 ? 1 : roll > 94 ? 3 : roll > 90 ? 2
+				: (z < 20 && roll > 70) ? 5 : 0;
+		details.tree(x, z, kind);
+	}
 
-		for (int y = 2; y <= trunk + 1; y++) {
-			int r = kind == 2 ? (y > trunk ? 0 : Math.max(1, (trunk - y) / 2 + ((trunk - y) % 2)))
-					: y >= trunk - 2 ? (y > trunk ? 1 : 2) : -1;
-			if (kind == 2 && y < 3) {
-				continue;
-			}
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					if (r > 0 && Math.abs(dx) + Math.abs(dz) > r + (r > 1 ? 1 : 0)) {
-						continue;
-					}
-					set(x + dx, ground + y, z + dz, leaves);
-				}
+	/** Onde a boca da caverna sai na encosta. */
+	public static int face() {
+		for (int k = 2; k < MOUTH; k++) {
+			if (height(0, -k) < 8) {
+				return k;
 			}
 		}
-		for (int y = 1; y <= trunk; y++) {
-			set(x, ground + y, z, log.defaultBlockState());
-		}
-		set(x, ground, z, Blocks.DIRT.defaultBlockState());
+		return MOUTH;
 	}
 
 	/** Boca da caverna, moldura da entrada e a fumaça do vulcão. */
 	private void finish() {
-		int face = MOUTH;
-		for (int k = 2; k < MOUTH; k++) {
-			if (height(0, -k) < 8) {
-				face = k;
-				break;
-			}
-		}
+		int face = face();
 		for (int z = -2; z >= -MOUTH; z--) {
 			for (int x = -3; x <= 3; x++) {
 				for (int y = 0; y <= 5; y++) {

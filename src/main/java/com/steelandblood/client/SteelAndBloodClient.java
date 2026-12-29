@@ -19,6 +19,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("ferreiro_caido"), ferreiro);
 		EntityRendererProvider<com.steelandblood.entity.SkeletonGuardEntity> skeleton = SkeletonRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("esqueleto_guarda"), skeleton);
+		EntityRendererProvider<com.steelandblood.entity.BigorninhaEntity> anvil = BigorninhaRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("bigorninha"), anvil);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 	}
