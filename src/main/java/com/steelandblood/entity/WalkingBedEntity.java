@@ -52,6 +52,7 @@ import net.minecraft.world.phys.Vec3;
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.item.ModItems;
 import com.steelandblood.world.BedArena;
+import com.steelandblood.world.Morning;
 
 /**
  * A Cama Andante, chefe da Noite sem Fim. Fase 1: pula em cima do jogador e se fecha para soltar
@@ -1033,30 +1034,60 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		setDeltaMovement(Vec3.ZERO);
 		int t = animTicks;
 
-		if (t == 28 || t == 50) {
-			impact(level, position(), 60, 1.8, ModEntities.BED_SLAM, t == 50 ? 2.4F : 1.4F);
+		if (t == 27 || t == 46) {
+			impact(level, position(), 60, 1.8, ModEntities.BED_SLAM, t == 46 ? 2.4F : 1.4F);
 		}
 
-		if (t == 62) {
-			sound(ModEntities.BED_DEATH, 2.4F, 1.0F);
-		}
-
-		// encolhe de volta para o tamanho de um medo de criança
-		if (t > 90 && t < 112) {
-			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 2, 1.8, 0.7, 1.8, 0.05);
-			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 6, 1.2, 0.2, 1.2, 0.03);
-		}
-
-		if (t == 112) {
-			sound(ModEntities.BED_LULLABY, 2.0F, 1.2F);
-			reward(level);
-		}
+		burn(level, t);
 
 		if (t >= BedAnim.DEATH.length) {
 			reward(level);
-			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.6, getZ(), 24, 0.8, 0.5, 0.8, 0.08);
+			level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.6, getZ(), 60, 1.2, 0.8, 1.2, 0.02);
 			BedArena.lowerCrib(level, anchor());
+			Morning.rise(level);
 			remove(RemovalReason.KILLED);
+		}
+	}
+
+	/** A porta do quarto se escancara, a luz bate, e o medo queima até virar cinza. */
+	private void burn(ServerLevel level, int t) {
+		switch (t) {
+			case 50 -> sound(ModEntities.BED_GROWL, 0.9F, 1.3F);
+			case BedAnim.DEATH_DOOR -> sound(ModEntities.BED_DOOR, 3.0F, 1.0F);
+			case 67 -> {
+				sound(ModEntities.BED_FIRE, 3.0F, 1.0F);
+				level.sendParticles(ParticleTypes.LAVA, getX(), getY() + 2, getZ(), 40, 1.4, 1.2, 1.4, 0);
+			}
+			case 68 -> sound(ModEntities.BED_SCREAM, 4.0F, 1.0F);
+			case 106 -> impact(level, ahead(1, 0), 60, 1.8, ModEntities.BED_SLAM, 1.8F);
+			case 114 -> sound(ModEntities.BED_GROAN, 2.6F, 1.0F);
+			case 126, 134 -> sound(ModEntities.BED_ASH, 1.8F, 1.1F);
+			case 146 -> impact(level, ahead(2.2, 0), 30, 0.7, ModEntities.BED_SLAM, 1.0F);
+			case 161 -> {
+				sound(ModEntities.BED_ASH, 2.4F, 0.85F);
+				Vec3 at = ahead(2.2, 0);
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.6, at.z, 40, 0.7, 0.4, 0.7, 0.03);
+			}
+			// o olho do ursinho pula da cinza e rola pelo tapete
+			case 178 -> sound(ModEntities.BED_BUTTON, 1.8F, 1.0F);
+			case 196 -> sound(ModEntities.BED_DOOR, 2.4F, 0.8F);
+			case 211 -> {
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.6, getZ(), 40, 1.0, 0.4, 1.0, 0.03);
+				reward(level);
+			}
+			default -> {
+			}
+		}
+
+		if (t > 67 && t < 136) {
+			Vec3 at = t < 100 ? position() : ahead(1, 0);
+			double height = t < 100 ? 2.6 : 1.4;
+			level.sendParticles(ParticleTypes.FLAME, at.x, at.y + height, at.z, 5, 1.5, height * 0.5, 1.5, 0.03);
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + height + 1.4, at.z, 3, 1.1, 0.5, 1.1, 0.03);
+		} else if (t >= 136 && t < 205 && t % 3 == 0) {
+			Vec3 at = ahead(0.8, 0);
+			level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.8, at.z, 3, 0.7, 0.2, 0.7, 0.01);
+			level.sendParticles(ParticleTypes.ASH, at.x, at.y + 1.5, at.z, 12, 1.6, 1.0, 1.6, 0.02);
 		}
 	}
 

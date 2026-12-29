@@ -29,10 +29,24 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("cobertor_em_uso"), blanket);
 		EntityRendererProvider<com.steelandblood.entity.PapaSonhosEntity> papa = PapaSonhosRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("papa_sonhos"), papa);
+		EntityRendererProvider<com.steelandblood.entity.OctopusEntity> octopus = OctopusRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("polvo_do_ralo"), octopus);
+		EntityRendererProvider<com.steelandblood.entity.KeeperEntity> keeper = KeeperRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("faroleiro_afogado"), keeper);
+		EntityRendererProvider<com.steelandblood.entity.UmbrellaEntity> umbrella = LakeMobRenderer.Umbrella::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("guarda_chuva_viva"), umbrella);
+		EntityRendererProvider<com.steelandblood.entity.SailorEntity> sailor = LakeMobRenderer.Sailor::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("marujo_da_garrafa"), sailor);
+		EntityRendererProvider<com.steelandblood.entity.LakeShotEntity> shot = LakeProps.Shot::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tiro_do_lago"), shot);
+		EntityRendererProvider<com.steelandblood.entity.PlankEntity> plank = LakeProps.Plank::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tabua"), plank);
 		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
 		MeiCall.initialize();
+		Sunrise.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 	}
 }

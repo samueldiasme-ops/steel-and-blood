@@ -285,5 +285,300 @@
     "sounds": [
       "sab:papa/morte"
     ]
+  },
+  "polvo_rugido": {
+    "subtitle": "subtitles.sab.polvo_rugido",
+    "sounds": [
+      "sab:polvo/rugido"
+    ]
+  },
+  "polvo_dor": {
+    "subtitle": "subtitles.sab.polvo_dor",
+    "sounds": [
+      "sab:polvo/dor1",
+      "sab:polvo/dor2"
+    ]
+  },
+  "polvo_ventosa": {
+    "subtitle": "subtitles.sab.polvo_ventosa",
+    "sounds": [
+      "sab:polvo/ventosa1",
+      "sab:polvo/ventosa2",
+      "sab:polvo/ventosa3"
+    ]
+  },
+  "polvo_corrente": {
+    "subtitle": "subtitles.sab.polvo_corrente",
+    "sounds": [
+      "sab:polvo/corrente"
+    ]
+  },
+  "polvo_impacto": {
+    "subtitle": "subtitles.sab.polvo_impacto",
+    "sounds": [
+      "sab:polvo/impacto1",
+      "sab:polvo/impacto2"
+    ]
+  },
+  "polvo_tinta": {
+    "subtitle": "subtitles.sab.polvo_tinta",
+    "sounds": [
+      "sab:polvo/tinta"
+    ]
+  },
+  "polvo_poca": {
+    "subtitle": "subtitles.sab.polvo_poca",
+    "sounds": [
+      "sab:polvo/poca"
+    ]
+  },
+  "polvo_redemoinho": {
+    "subtitle": "subtitles.sab.polvo_redemoinho",
+    "sounds": [
+      "sab:polvo/redemoinho"
+    ]
+  },
+  "polvo_onda": {
+    "subtitle": "subtitles.sab.polvo_onda",
+    "sounds": [
+      "sab:polvo/onda"
+    ]
+  },
+  "polvo_tampa": {
+    "subtitle": "subtitles.sab.polvo_tampa",
+    "sounds": [
+      "sab:polvo/tampa"
+    ]
+  },
+  "polvo_estouro": {
+    "subtitle": "subtitles.sab.polvo_estouro",
+    "sounds": [
+      "sab:polvo/estouro"
+    ]
+  },
+  "polvo_mordida": {
+    "subtitle": "subtitles.sab.polvo_mordida",
+    "sounds": [
+      "sab:polvo/mordida"
+    ]
+  },
+  "polvo_bolhas": {
+    "subtitle": "subtitles.sab.polvo_bolhas",
+    "sounds": [
+      "sab:polvo/bolhas"
+    ]
+  },
+  "polvo_grelha": {
+    "subtitle": "subtitles.sab.polvo_grelha",
+    "sounds": [
+      "sab:polvo/grelha"
+    ]
+  },
+  "polvo_pato": {
+    "subtitle": "subtitles.sab.polvo_pato",
+    "sounds": [
+      "sab:polvo/pato1",
+      "sab:polvo/pato2"
+    ]
+  },
+  "polvo_varre": {
+    "subtitle": "subtitles.sab.polvo_varre",
+    "sounds": [
+      "sab:polvo/varre"
+    ]
+  },
+  "faroleiro_luz": {
+    "subtitle": "subtitles.sab.faroleiro_luz",
+    "sounds": [
+      "sab:faroleiro/luz"
+    ]
+  },
+  "faroleiro_queima": {
+    "subtitle": "subtitles.sab.faroleiro_queima",
+    "sounds": [
+      "sab:faroleiro/queima"
+    ]
+  },
+  "faroleiro_passo": {
+    "subtitle": "subtitles.sab.faroleiro_passo",
+    "sounds": [
+      "sab:faroleiro/passo1",
+      "sab:faroleiro/passo2"
+    ]
+  },
+  "faroleiro_rugido": {
+    "subtitle": "subtitles.sab.faroleiro_rugido",
+    "sounds": [
+      "sab:faroleiro/rugido"
+    ]
+  },
+  "faroleiro_dor": {
+    "subtitle": "subtitles.sab.faroleiro_dor",
+    "sounds": [
+      "sab:faroleiro/dor1",
+      "sab:faroleiro/dor2"
+    ]
+  },
+  "faroleiro_ancora": {
+    "subtitle": "subtitles.sab.faroleiro_ancora",
+    "sounds": [
+      "sab:faroleiro/ancora"
+    ]
+  },
+  "faroleiro_pedra": {
+    "subtitle": "subtitles.sab.faroleiro_pedra",
+    "sounds": [
+      "sab:faroleiro/pedra1",
+      "sab:faroleiro/pedra2"
+    ]
+  },
+  "faroleiro_lanca": {
+    "subtitle": "subtitles.sab.faroleiro_lanca",
+    "sounds": [
+      "sab:faroleiro/lanca"
+    ]
+  },
+  "faroleiro_puxa": {
+    "subtitle": "subtitles.sab.faroleiro_puxa",
+    "sounds": [
+      "sab:faroleiro/puxa"
+    ]
+  },
+  "faroleiro_belisco": {
+    "subtitle": "subtitles.sab.faroleiro_belisco",
+    "sounds": [
+      "sab:faroleiro/belisco"
+    ]
+  },
+  "faroleiro_morte": {
+    "subtitle": "subtitles.sab.faroleiro_morte",
+    "sounds": [
+      "sab:faroleiro/morte"
+    ]
+  },
+  "faroleiro_mare": {
+    "subtitle": "subtitles.sab.faroleiro_mare",
+    "sounds": [
+      "sab:faroleiro/mare"
+    ]
+  },
+  "guarda_canto": {
+    "subtitle": "subtitles.sab.guarda_canto",
+    "sounds": [
+      "sab:guarda/canto1",
+      "sab:guarda/canto2"
+    ]
+  },
+  "guarda_aviso": {
+    "subtitle": "subtitles.sab.guarda_aviso",
+    "sounds": [
+      "sab:guarda/aviso"
+    ]
+  },
+  "guarda_raio": {
+    "subtitle": "subtitles.sab.guarda_raio",
+    "sounds": [
+      "sab:guarda/raio"
+    ]
+  },
+  "guarda_dor": {
+    "subtitle": "subtitles.sab.guarda_dor",
+    "sounds": [
+      "sab:guarda/dor"
+    ]
+  },
+  "guarda_morte": {
+    "subtitle": "subtitles.sab.guarda_morte",
+    "sounds": [
+      "sab:guarda/morte"
+    ]
+  },
+  "marujo_passo": {
+    "subtitle": "subtitles.sab.marujo_passo",
+    "sounds": [
+      "sab:marujo/passo1",
+      "sab:marujo/passo2"
+    ]
+  },
+  "marujo_belisco": {
+    "subtitle": "subtitles.sab.marujo_belisco",
+    "sounds": [
+      "sab:marujo/belisco"
+    ]
+  },
+  "marujo_rolha": {
+    "subtitle": "subtitles.sab.marujo_rolha",
+    "sounds": [
+      "sab:marujo/rolha"
+    ]
+  },
+  "marujo_fecha": {
+    "subtitle": "subtitles.sab.marujo_fecha",
+    "sounds": [
+      "sab:marujo/fecha"
+    ]
+  },
+  "marujo_tinido": {
+    "subtitle": "subtitles.sab.marujo_tinido",
+    "sounds": [
+      "sab:marujo/tinido"
+    ]
+  },
+  "marujo_dor": {
+    "subtitle": "subtitles.sab.marujo_dor",
+    "sounds": [
+      "sab:marujo/dor"
+    ]
+  },
+  "marujo_morte": {
+    "subtitle": "subtitles.sab.marujo_morte",
+    "sounds": [
+      "sab:marujo/morte"
+    ]
+  },
+  "cama_porta": {
+    "subtitle": "subtitles.sab.cama_porta",
+    "sounds": [
+      "sab:cama/porta"
+    ]
+  },
+  "cama_botao": {
+    "subtitle": "subtitles.sab.cama_botao",
+    "sounds": [
+      "sab:cama/botao"
+    ]
+  },
+  "mei_james": {
+    "sounds": [
+      {
+        "name": "sab:mei/james",
+        "stream": true
+      }
+    ]
+  },
+  "cama_grito": {
+    "subtitle": "subtitles.sab.cama_grito",
+    "sounds": [
+      "sab:cama/grito"
+    ]
+  },
+  "cama_gemido": {
+    "subtitle": "subtitles.sab.cama_gemido",
+    "sounds": [
+      "sab:cama/gemido"
+    ]
+  },
+  "cama_fogo": {
+    "subtitle": "subtitles.sab.cama_fogo",
+    "sounds": [
+      "sab:cama/fogo"
+    ]
+  },
+  "cama_cinza": {
+    "subtitle": "subtitles.sab.cama_cinza",
+    "sounds": [
+      "sab:cama/cinza1",
+      "sab:cama/cinza2"
+    ]
   }
 }

@@ -98,6 +98,76 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(PAPA_KEY));
 
+	private static final ResourceKey<EntityType<?>> OCTOPUS_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("polvo_do_ralo"));
+
+	public static final EntityType<OctopusEntity> OCTOPUS = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			OCTOPUS_KEY, EntityType.Builder.<OctopusEntity>of(OctopusEntity::new, MobCategory.MONSTER)
+					.sized(5.0F, 4.2F)
+					.eyeHeight(3.0F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(OCTOPUS_KEY));
+
+	private static final ResourceKey<EntityType<?>> KEEPER_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("faroleiro_afogado"));
+
+	public static final EntityType<KeeperEntity> KEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			KEEPER_KEY, EntityType.Builder.<KeeperEntity>of(KeeperEntity::new, MobCategory.MONSTER)
+					.sized(1.9F, 5.2F)
+					.eyeHeight(4.6F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(KEEPER_KEY));
+
+	private static final ResourceKey<EntityType<?>> UMBRELLA_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("guarda_chuva_viva"));
+
+	public static final EntityType<UmbrellaEntity> UMBRELLA = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			UMBRELLA_KEY, EntityType.Builder.<UmbrellaEntity>of(UmbrellaEntity::new, MobCategory.MONSTER)
+					.sized(1.7F, 2.6F)
+					.eyeHeight(1.6F)
+					.clientTrackingRange(10)
+					.build(UMBRELLA_KEY));
+
+	private static final ResourceKey<EntityType<?>> SAILOR_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("marujo_da_garrafa"));
+
+	public static final EntityType<SailorEntity> SAILOR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			SAILOR_KEY, EntityType.Builder.<SailorEntity>of(SailorEntity::new, MobCategory.MONSTER)
+					.sized(1.2F, 2.2F)
+					.eyeHeight(1.4F)
+					.clientTrackingRange(10)
+					.build(SAILOR_KEY));
+
+	private static final ResourceKey<EntityType<?>> LAKE_SHOT_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("tiro_do_lago"));
+
+	public static final EntityType<LakeShotEntity> LAKE_SHOT = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			LAKE_SHOT_KEY, EntityType.Builder.<LakeShotEntity>of(LakeShotEntity::new, MobCategory.MISC)
+					.sized(0.5F, 0.5F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(10)
+					.noLootTable()
+					.build(LAKE_SHOT_KEY));
+
+	private static final ResourceKey<EntityType<?>> PLANK_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("tabua"));
+
+	public static final EntityType<PlankEntity> PLANK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			PLANK_KEY, EntityType.Builder.<PlankEntity>of(PlankEntity::new, MobCategory.MISC)
+					.sized(1.9F, 0.2F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(200)
+					.noLootTable()
+					.build(PLANK_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -146,6 +216,53 @@ public final class ModEntities {
 	public static final SoundEvent PAPA_HURT = register("papa_dor");
 	public static final SoundEvent PAPA_DEATH = register("papa_morte");
 
+	public static final SoundEvent OCTO_ROAR = register("polvo_rugido");
+	public static final SoundEvent OCTO_HURT = register("polvo_dor");
+	public static final SoundEvent OCTO_SUCKER = register("polvo_ventosa");
+	public static final SoundEvent OCTO_CHAIN = register("polvo_corrente");
+	public static final SoundEvent OCTO_SLAM = register("polvo_impacto");
+	public static final SoundEvent OCTO_INK = register("polvo_tinta");
+	public static final SoundEvent OCTO_SPLAT = register("polvo_poca");
+	public static final SoundEvent OCTO_WHIRL = register("polvo_redemoinho");
+	public static final SoundEvent OCTO_WAVE = register("polvo_onda");
+	public static final SoundEvent OCTO_SHUT = register("polvo_tampa");
+	public static final SoundEvent OCTO_POP = register("polvo_estouro");
+	public static final SoundEvent OCTO_BITE = register("polvo_mordida");
+	public static final SoundEvent OCTO_BUBBLES = register("polvo_bolhas");
+	public static final SoundEvent OCTO_GRATE = register("polvo_grelha");
+	public static final SoundEvent DUCK = register("polvo_pato");
+	public static final SoundEvent OCTO_SWEEP = register("polvo_varre");
+	public static final SoundEvent KEEPER_LIGHT = register("faroleiro_luz");
+	public static final SoundEvent KEEPER_BURN = register("faroleiro_queima");
+	public static final SoundEvent KEEPER_STEP = register("faroleiro_passo");
+	public static final SoundEvent KEEPER_ROAR = register("faroleiro_rugido");
+	public static final SoundEvent KEEPER_HURT = register("faroleiro_dor");
+	public static final SoundEvent KEEPER_ANCHOR = register("faroleiro_ancora");
+	public static final SoundEvent KEEPER_ROCK = register("faroleiro_pedra");
+	public static final SoundEvent KEEPER_THROW = register("faroleiro_lanca");
+	public static final SoundEvent KEEPER_CHAIN = register("faroleiro_puxa");
+	public static final SoundEvent KEEPER_PINCH = register("faroleiro_belisco");
+	public static final SoundEvent KEEPER_DEATH = register("faroleiro_morte");
+	public static final SoundEvent KEEPER_TIDE = register("faroleiro_mare");
+	public static final SoundEvent UMBRELLA_HUM = register("guarda_canto");
+	public static final SoundEvent UMBRELLA_WARN = register("guarda_aviso");
+	public static final SoundEvent UMBRELLA_BOLT = register("guarda_raio");
+	public static final SoundEvent UMBRELLA_HURT = register("guarda_dor");
+	public static final SoundEvent UMBRELLA_DEATH = register("guarda_morte");
+	public static final SoundEvent SAILOR_STEP = register("marujo_passo");
+	public static final SoundEvent SAILOR_PINCH = register("marujo_belisco");
+	public static final SoundEvent SAILOR_CORK = register("marujo_rolha");
+	public static final SoundEvent SAILOR_CLOSE = register("marujo_fecha");
+	public static final SoundEvent SAILOR_CLINK = register("marujo_tinido");
+	public static final SoundEvent SAILOR_HURT = register("marujo_dor");
+	public static final SoundEvent SAILOR_DEATH = register("marujo_morte");
+	public static final SoundEvent BED_DOOR = register("cama_porta");
+	public static final SoundEvent BED_BUTTON = register("cama_botao");
+	public static final SoundEvent BED_SCREAM = register("cama_grito");
+	public static final SoundEvent BED_GROAN = register("cama_gemido");
+	public static final SoundEvent BED_FIRE = register("cama_fogo");
+	public static final SoundEvent BED_ASH = register("cama_cinza");
+
 	private static SoundEvent register(String name) {
 		Identifier id = SteelAndBlood.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
@@ -160,6 +277,10 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(SKELETON_GUARD, SkeletonGuardEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(WALKING_BED, WalkingBedEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PAPA_SONHOS, PapaSonhosEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(OCTOPUS, OctopusEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(KEEPER, KeeperEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(UMBRELLA, UmbrellaEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BIGORNINHA, BigorninhaEntity.createAttributes());
 	}
 

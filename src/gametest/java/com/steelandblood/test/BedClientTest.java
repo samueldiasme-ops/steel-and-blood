@@ -74,6 +74,7 @@ public class BedClientTest implements FabricClientGameTest {
 			phaseTwo();
 			fight();
 			death();
+			morning();
 			dreamEater();
 			blanket();
 		}
@@ -293,7 +294,8 @@ public class BedClientTest implements FabricClientGameTest {
 			WalkingBedEntity boss = boss(s);
 			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
 			Vec3 from = HOME.add(0, 1.7, 0);
-			return boss.hitsHead(from, from.add(0, 0, -5)) && !boss.hitsHead(from.add(0, 3.2, 0), from.add(0, 3.2, -5));
+			return boss.hitsHead(from, from.add(0, 0, -5)) && !boss.hitsHead(from.add(0, 3.2, 0), from.add(0, 3.2, -5))
+					&& !boss.hitsHead(from.add(0, -1.5, 0), from.add(0, -1.5, -5));
 		});
 		check("cabeça na altura certa", head, "raio");
 		float before = server.computeOnServer(s -> boss(s).getHealth());
@@ -425,11 +427,21 @@ public class BedClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20));
 		context.waitTicks(20);
 		check("cena da morte", context.computeOnClient(c -> BossCutscene.active()), "câmera");
-		context.waitTicks(40);
-		photo("c17-caindo");
-		context.waitTicks(66);
-		photo("c18-cama-pequena");
-		context.waitTicks(50);
+		context.waitTicks(38);
+		photo("c17-porta");
+		context.waitTicks(12);
+		photo("c17b-fogo");
+		context.waitTicks(16);
+		photo("c17c-grito");
+		context.waitTicks(28);
+		photo("c18-cai-queimando");
+		context.waitTicks(26);
+		photo("c18b-cabeca");
+		context.waitTicks(24);
+		photo("c18c-cinza");
+		context.waitTicks(26);
+		photo("c18d-fim");
+		context.waitTicks(46);
 		check("ele some", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
 		check("a grade desce", !server.computeOnServer(s -> BedArena.isCribUp(player(s).level(), RUG)), "grade");
 		int[] loot = server.computeOnServer(s -> {
@@ -454,6 +466,39 @@ public class BedClientTest implements FabricClientGameTest {
 		check("drops do chefe", loot[0] >= 18 && loot[0] <= 36 && loot[1] >= 12 && loot[1] <= 24 && loot[2] == 1 && loot[3] == 1,
 				"lã " + loot[0] + ", madeira " + loot[1] + ", botão " + loot[2] + ", cobertor " + loot[3]);
 		photo("c19-drops");
+	}
+
+	/** Depois do chefe, a Noite sem Fim vira manhã para sempre e muda de nome. */
+	private void morning() {
+		context.waitTicks(20);
+		photo("d01-amanhecendo");
+		context.waitTicks(70);
+		photo("d02-nome-novo");
+		context.waitTicks(100);
+		server.runCommand("time set midnight");
+		context.waitTicks(20);
+		float light = context.computeOnClient(c -> c.level.environmentAttributes().getValue(
+				net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position(),
+				new net.minecraft.world.attribute.SpatialAttributeInterpolator()));
+		check("é dia no bioma mesmo à meia-noite", light > 0.9F, "luz do céu " + light);
+		String here = context.computeOnClient(c -> c.level.getBiome(c.player.blockPosition()).unwrapKey().orElseThrow().identifier().toString());
+		String there = server.computeOnServer(s -> player(s).level().getBiome(player(s).blockPosition()).unwrapKey().orElseThrow().identifier().toString());
+		check("o bioma muda de nome", here.equals("sab:manha") && there.equals("sab:manha"), here + " e " + there);
+		server.runCommand("gamemode spectator @p");
+		tp(178, 104, 236, 140, 22);
+		context.waitTicks(170);
+		photo("d03-manha-de-longe");
+		tp(112.5, 82, 204, 180, 14);
+		context.waitTicks(80);
+		photo("d04-manha-no-quarto");
+		server.runCommand("sab noite");
+		context.waitTicks(200);
+		float dark = context.computeOnClient(c -> c.level.environmentAttributes().getValue(
+				net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position(),
+				new net.minecraft.world.attribute.SpatialAttributeInterpolator()));
+		check("o comando traz a noite de volta", dark < 0.4F, "luz do céu " + dark);
+		server.runCommand("time set noon");
+		server.runCommand("gamemode survival @p");
 	}
 
 	private PapaSonhosEntity papa(MinecraftServer s, double x, double z, boolean golden) {

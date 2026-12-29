@@ -29,6 +29,11 @@ public class WalkingBedRenderer extends EntityRenderer<WalkingBedEntity, Walking
 	private static final int ALL = ~0;
 	/** O manto de retalhos nas costas dele. */
 	private static final int CAPE = 1 << 1;
+	/** Porta, luz, fogo e cinza da morte: não escurecem com o corpo. */
+	private static final int SCENE = 1 << 2;
+
+	private static final float[] EMBER = { 1, 0.52F, 0.26F };
+	private static final float[] COAL = { 0.2F, 0.16F, 0.17F };
 
 	private static PartModel body;
 	private static PartModel blanket;
@@ -111,14 +116,24 @@ public class WalkingBedRenderer extends EntityRenderer<WalkingBedEntity, Walking
 		PartModel model = body;
 		float[] parts = model.pose(state.anim.ordinal(), state.time);
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
-		int groups = state.bare ? ALL & ~CAPE : ALL;
+		int groups = (state.bare ? ALL & ~CAPE : ALL) & ~SCENE;
+		boolean dying = state.anim == BedAnim.DEATH;
+		int color = dying ? burnt(state.time) : -1;
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
-				(entry, consumer) -> model.emit(parts, groups, entry, consumer, state.lightCoords, overlay, false));
+				(entry, consumer) -> model.emit(parts, groups, entry, consumer, state.lightCoords, overlay, false, color));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
-				(entry, consumer) -> model.emit(parts, groups, entry, consumer, FULL_BRIGHT, overlay, true));
+				(entry, consumer) -> model.emit(parts, groups, entry, consumer, FULL_BRIGHT, overlay, true, color));
+
+		if (dying) {
+			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
+					(entry, consumer) -> model.emit(parts, SCENE, entry, consumer, state.lightCoords, overlay, false));
+			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
+					(entry, consumer) -> model.emit(parts, SCENE, entry, consumer, FULL_BRIGHT, overlay, true));
+		}
+
 		pose.popPose();
 
 		if (state.shadow != null) {
@@ -146,6 +161,25 @@ public class WalkingBedRenderer extends EntityRenderer<WalkingBedEntity, Walking
 		}
 
 		super.submit(state, pose, collector, camera);
+	}
+
+	/** Cor do corpo na morte: vira brasa e depois carvão. */
+	private static int burnt(float t) {
+		float hot = smooth((t - BedAnim.DEATH_FIRE) / 10);
+		float coal = smooth((t - BedAnim.DEATH_FIRE - 10) / 32);
+		int color = 0xFF;
+
+		for (int i = 0; i < 3; i++) {
+			float value = (1 + (EMBER[i] - 1) * hot) * (1 - coal) + COAL[i] * coal;
+			color = color << 8 | Math.round(255 * value);
+		}
+
+		return color;
+	}
+
+	private static float smooth(float x) {
+		float u = Math.clamp(x, 0.0F, 1.0F);
+		return u * u * (3 - 2 * u);
 	}
 
 	private static void cloth(PoseStack pose, SubmitNodeCollector collector, int anim, int light) {

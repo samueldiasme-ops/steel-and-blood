@@ -142,6 +142,39 @@ final class PaintedMap {
 		return biome(x >> 2, z >> 2) == ENDLESS_NIGHT;
 	}
 
+	private long[] nightChunks;
+
+	/** Chunks com algum pedaço da Noite sem Fim: x nos 32 bits de baixo, z nos de cima. */
+	long[] endlessNightChunks() {
+		if (nightChunks == null) {
+			var list = new it.unimi.dsi.fastutil.longs.LongArrayList();
+
+			for (int cz = 0; cz < biomeSide / 4; cz++) {
+				for (int cx = 0; cx < biomeSide / 4; cx++) {
+					boolean night = false;
+
+					for (int i = 0; i < 16 && !night; i++) {
+						night = biomes[(cz * 4 + i / 4) * biomeSide + cx * 4 + i % 4] == ENDLESS_NIGHT;
+					}
+
+					if (night) {
+						list.add(firstX + cx & 0xFFFFFFFFL | (long) (firstZ + cz) << 32);
+					}
+				}
+			}
+
+			nightChunks = list.toLongArray();
+		}
+
+		return nightChunks;
+	}
+
+	private static final int LAKE = 4;
+
+	boolean isLake(int x, int z) {
+		return biome(x >> 2, z >> 2) == LAKE;
+	}
+
 	interface Painter {
 		void set(int x, int y, int z, BlockState state);
 	}

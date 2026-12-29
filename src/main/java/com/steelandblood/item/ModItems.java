@@ -42,6 +42,20 @@ public class ModItems {
 					Component.translatable("tooltip.sab.blanket_boss")
 							.withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false))))));
 
+	// Mini chefe e chefe do Lago Fundo
+	public static final Item KEEPER_LANTERN = register("keeper_lantern", Item::new,
+			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("lantern", "lantern2")));
+	public static final Item DRAIN_PLUG = register("drain_plug", Item::new, new Item.Properties().fireResistant());
+	public static final Item DRAIN_CHAIN = register("drain_chain", LakeItems.DrainChainItem::new,
+			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("chain")));
+	public static final Item STORM_UMBRELLA = register("storm_umbrella", Item::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("umbrella")));
+
+	private static ItemLore lore(String... lines) {
+		return new ItemLore(java.util.Arrays.stream(lines).map(line -> (Component) Component.translatable("tooltip.sab." + line)
+				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))).toList());
+	}
+
 	private static final TagKey<Item> REPAIRS_ONIRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_onirita"));
 	private static final TagKey<Item> REPAIRS_UMBRITA = TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_umbrita"));
 	private static final TagKey<Block> INCORRECT_FOR_ONIRITA = TagKey.create(Registries.BLOCK, SteelAndBlood.id("incorrect_for_onirita_tool"));
@@ -125,8 +139,10 @@ public class ModItems {
 				.register(tab -> {
 					tab.accept(FORGE_EYE);
 					tab.accept(TEDDY_BUTTON);
+					tab.accept(DRAIN_PLUG);
 				});
 		PatchworkBlanketItem.initialize();
+		LakeItems.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);
@@ -135,6 +151,9 @@ public class ModItems {
 			tab.accept(ONIRITA_PICKAXE);
 			tab.accept(UMBRITA_PICKAXE);
 			tab.accept(PATCHWORK_BLANKET);
+			tab.accept(KEEPER_LANTERN);
+			tab.accept(DRAIN_CHAIN);
+			tab.accept(STORM_UMBRELLA);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(tab -> {
 			tab.accept(ONIRITA_SWORD);

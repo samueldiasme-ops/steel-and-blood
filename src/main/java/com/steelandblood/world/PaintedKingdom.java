@@ -173,6 +173,8 @@ public final class PaintedKingdom {
 		}
 
 		PapaSpawner.tick(level);
+		LakeSpawner.tick(level);
+		Morning.tick(level);
 
 		if (server.getTickCount() % 4 != 0) {
 			return;
@@ -254,6 +256,14 @@ public final class PaintedKingdom {
 
 		if (inside(chunk, map.point("cama"))) {
 			BedArena.place(level, map.point("cama"));
+		}
+
+		if (inside(chunk, map.point("polvo"))) {
+			DrainArena.place(level, map.point("polvo"));
+		}
+
+		if (inside(chunk, map.point("faroleiro"))) {
+			KeeperArena.place(level, map.point("faroleiro"));
 		}
 
 		if (inside(chunk, map.point("centro"))) {
