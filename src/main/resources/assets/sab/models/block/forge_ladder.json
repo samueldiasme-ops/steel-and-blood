@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "sab:block/forge_ladder",
+    "texture": "sab:block/forge_ladder"
+  }
+}

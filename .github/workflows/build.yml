@@ -34,7 +34,9 @@ jobs:
             "summon minecraft:zombie 10 89 60 {NoAI:1b}::" \
             "summon minecraft:zombie 205 89 55 {NoAI:1b}::" \
             "execute if entity @e[type=minecraft:zombie,x=10,y=89,z=60,distance=..6]::failed" \
-            "execute if entity @e[type=minecraft:zombie,x=205,y=89,z=55,distance=..6]::passed"
+            "execute if entity @e[type=minecraft:zombie,x=205,y=89,z=55,distance=..6]::passed" \
+            "execute if entity @e[type=minecraft:item_display,tag=sab_stand]::Count: 12" \
+            "data get entity @e[type=minecraft:item_display,tag=sab_stand,limit=1] item::_sword"
           grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
           grep -q 'Done (' server.log || grep -nE -B8 -A25 "Exception|FATAL|Error:" server.log | head -n 120
           tail -n 15 server.log

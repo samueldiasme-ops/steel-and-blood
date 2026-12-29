@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,model=a": {
+      "model": "sab:block/sword_stand_a"
+    },
+    "facing=north,model=b": {
+      "model": "sab:block/sword_stand_b"
+    },
+    "facing=north,model=c": {
+      "model": "sab:block/sword_stand_c"
+    },
+    "facing=east,model=a": {
+      "model": "sab:block/sword_stand_a",
+      "y": 90
+    },
+    "facing=east,model=b": {
+      "model": "sab:block/sword_stand_b",
+      "y": 90
+    },
+    "facing=east,model=c": {
+      "model": "sab:block/sword_stand_c",
+      "y": 90
+    },
+    "facing=south,model=a": {
+      "model": "sab:block/sword_stand_a",
+      "y": 180
+    },
+    "facing=south,model=b": {
+      "model": "sab:block/sword_stand_b",
+      "y": 180
+    },
+    "facing=south,model=c": {
+      "model": "sab:block/sword_stand_c",
+      "y": 180
+    },
+    "facing=west,model=a": {
+      "model": "sab:block/sword_stand_a",
+      "y": 270
+    },
+    "facing=west,model=b": {
+      "model": "sab:block/sword_stand_b",
+      "y": 270
+    },
+    "facing=west,model=c": {
+      "model": "sab:block/sword_stand_c",
+      "y": 270
+    }
+  }
+}
