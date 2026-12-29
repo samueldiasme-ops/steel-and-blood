@@ -352,7 +352,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> boss(s).throwEmbers(player(s)));
 		waitAnim(BossAnim.EMBER, 52, 80);
 		context.takeScreenshot("15-brasas-na-mao");
-		server.runCommand("tp @p ~ ~ ~ ~ -22");
+		look(home.add(0, 0, 16), home.add(0, 5.2, 6));
 		waitAnim(BossAnim.EMBER, 70, 80);
 		context.takeScreenshot("16-brasas-voando");
 		waitAnim(BossAnim.EMBER, 86, 80);
@@ -416,9 +416,12 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		check("investida tira 5 corações", worst == 10, "tirou " + worst + ", acertou " + hits);
 		check("não atravessa a parede", farthest < 25, "longe " + farthest);
 		Vec3 at = server.computeOnServer(s -> boss(s).position());
-		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(7)), at.add(0, 2.6, 0));
-		context.waitTicks(40);
+		context.waitTicks(4);
+		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(9)), at.add(0, 2.2, 0));
+		context.waitTicks(36);
 		log("tonto em " + at + ", jogador em " + server.computeOnServer(s -> player(s).position() + " " + player(s).getYRot()));
+		look(at.add(home.subtract(at).multiply(1, 0, 1).normalize().scale(9)), at.add(0, 2.2, 0));
+		context.waitTicks(4);
 		context.takeScreenshot("19-tonto");
 		float before = bossHealth();
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));
@@ -430,7 +433,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			still++;
 		}
 
-		check("tonto por uns 6 segundos", still + 41 > 115 && still + 41 < 150, "ticks " + (still + 41));
+		check("tonto por uns 6 segundos", still + 45 > 115 && still + 45 < 150, "ticks " + (still + 45));
 	}
 
 	/** Chefe novo, sem travas: pisar na arena começa a cena. */

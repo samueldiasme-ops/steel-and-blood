@@ -100,7 +100,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		state.stalactite = -1;
 
 		if (state.anim == BossAnim.DEATH_END && t < BossAnim.DEATH_HIT) {
-			float top = ceiling(boss) - 4.4F;
+			float top = ceiling(boss) - 6.4F;
 			float fall = Math.max(0, (t - BossAnim.DEATH_FALL) / (BossAnim.DEATH_HIT - BossAnim.DEATH_FALL));
 			state.stalactite = top + (1.3F - top) * fall * fall;
 		}
@@ -169,10 +169,10 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 			double shake = t > BossAnim.DEATH_SHAKE && t < BossAnim.DEATH_FALL ? Math.sin(t * 2.75) * 0.09 : 0;
 			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(STONE), (entry, consumer) -> {
 				for (int i = 0; i < 11; i++) {
-					double width = 2 * (1.6 + i * 1.9) / 17.8;
+					double width = 2 * (1.8 + i * 2.3) / 17.8;
 					int shade = i % 3 == 0 ? 0xFFB4AAA6 : i % 3 == 1 ? 0xFF9C9390 : 0xFFC8BEBA;
-					cube(consumer, entry, neck.add(shake, state.stalactite + i * 0.42, 0), width, 0.46, i * 17, shade,
-							state.lightCoords);
+					cube(consumer, entry, neck.add(shake, state.stalactite + i * 0.6, 0), width, 0.64, i * 17, shade,
+							0xE0);
 				}
 			});
 		}
