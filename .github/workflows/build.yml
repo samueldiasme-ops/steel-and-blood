@@ -21,8 +21,10 @@ jobs:
           mkdir -p run && echo "eula=true" > run/eula.txt
           printf 'enable-rcon=true\nrcon.password=ci\nrcon.port=25575\n' > run/server.properties
           ./gradlew runServer > server.log 2>&1 &
+          SERVER=$!
           for i in $(seq 1 120); do
             grep -q 'Done (' server.log && break
+            kill -0 $SERVER 2>/dev/null || break
             sleep 3
           done
           grep -q 'Done (' server.log && python3 .github/scripts/rcon.py \
@@ -34,6 +36,7 @@ jobs:
             "execute if entity @e[type=minecraft:zombie,x=10,y=89,z=60,distance=..6]::failed" \
             "execute if entity @e[type=minecraft:zombie,x=205,y=89,z=55,distance=..6]::passed"
           grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
+          grep -q 'Done (' server.log || grep -nE -B8 -A25 "Exception|FATAL|Error:" server.log | head -n 120
           tail -n 15 server.log
           grep -q 'Done (' server.log
           # server.properties ainda nao existe na primeira execucao; isso nao e erro do mod
