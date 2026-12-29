@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -95,7 +94,7 @@ public class ShadowHandsEntity extends Entity {
 	@Override
 	protected void positionRider(Entity passenger, MoveFunction move) {
 		float time = tickCount - WARNING;
-		float up = Mth.clamp(time / 4, 0, 1) * Mth.clamp((HOLD + 4 - time) / 4, 0, 1);
+		float up = Math.clamp(time / 4, 0.0F, 1.0F) * Math.clamp((HOLD + 4 - time) / 4, 0.0F, 1.0F);
 		move.accept(passenger, getX(), getY() + 1.9 * up, getZ());
 	}
 

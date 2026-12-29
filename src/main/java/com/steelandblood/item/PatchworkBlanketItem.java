@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,7 +45,7 @@ public class PatchworkBlanketItem extends Item {
 			hider.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, HIDE_TICKS, 0, false, false, true));
 			hider.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN_TICKS);
 			hider.sendOverlayMessage(Component.translatable("message.sab.hidden"));
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.5F,
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), com.steelandblood.entity.ModEntities.BED_BLANKET, SoundSource.PLAYERS, 1.5F,
 					0.7F);
 			server.sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 1, player.getZ(), 16, 0.4, 0.6, 0.4, 0.02);
 			forget(server, hider);

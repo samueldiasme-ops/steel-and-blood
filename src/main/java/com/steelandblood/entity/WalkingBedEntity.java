@@ -843,7 +843,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		covered = player;
 		dark = DARK_TICKS;
 		entityData.set(COVERED, player.getId());
-		level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_FALL, SoundSource.HOSTILE,
+		level().playSound(null, player.getX(), player.getY(), player.getZ(), ModEntities.BED_BLANKET, SoundSource.HOSTILE,
 				2.0F, 0.6F);
 	}
 

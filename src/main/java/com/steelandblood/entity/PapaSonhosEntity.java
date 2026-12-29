@@ -319,7 +319,7 @@ public class PapaSonhosEntity extends Monster {
 			}
 		}
 
-		for (BlockPos pos : BlockPos.withinManhattan(blockPosition(), 5, 3, 5)) {
+		for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-5, -2, -5), blockPosition().offset(5, 4, 5))) {
 			if (isLight(level.getBlockState(pos))) {
 				return Vec3.atCenterOf(pos);
 			}
