@@ -3,45 +3,35 @@ on:
   push:
     branches: [probe]
 jobs:
-  client:
+  api:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: ./gradlew build
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 pulseaudio >/dev/null
-          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink >/dev/null
           set +e
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest > client.log 2>&1 &
-          P=$!
-          for i in $(seq 1 140); do kill -0 $P 2>/dev/null || break; sleep 10; done
-          if kill -0 $P 2>/dev/null; then
-            echo "TRAVOU"
-            for j in $($JAVA_HOME/bin/jps -q); do $JAVA_HOME/bin/jstack $j | grep -A25 -E '"(Render thread|Test thread|Server thread|main|Client gametest)[^"]*"' | head -90; done
-            pkill -9 -f 'KnotClient|GradleWrapperMain|devlaunchinjector'
-          else
-            wait $P; echo "saida=$?"
-          fi
-          grep SABTEST client.log
-          grep -E "backend|OpenAL|Sound engine|sound" client.log | head -15
-          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]|/FATAL" client.log | head -n 120
-          tail -n 60 client.log
-          grep -q "SABTEST FIM falhas=0" client.log
-      - if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'PY'
-          import base64, glob, io
-          from PIL import Image
-          for p in sorted(glob.glob('**/screenshots/*.png', recursive=True)):
-              im = Image.open(p).convert('RGB'); im.thumbnail((960, 960)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
-              s = base64.b64encode(b.getvalue()).decode()
-              print('IMGBEGIN', p.split('/')[-1])
-              for i in range(0, len(s), 4000): print('IMG', s[i:i+4000])
-              print('IMGEND')
-          PY
+          ./gradlew compileJava -q >/dev/null 2>&1
+          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
+          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
+          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
+          echo "=== INICIO"
+          for j in $JAR; do unzip -l $j | grep -oE "net/minecraft/world/(attribute|timeline)/[A-Za-z/$]+\.class" | sort -u; done
+          p net.minecraft.world.attribute.EnvironmentAttributeSystem . 80
+          p 'net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder' . 60
+          p net.minecraft.world.attribute.EnvironmentAttributeLayer . 30
+          p 'net.minecraft.world.attribute.EnvironmentAttributeLayer$Positional' . 30
+          p net.minecraft.world.attribute.EnvironmentAttributes . 90
+          p net.minecraft.world.attribute.EnvironmentAttributeProbe . 40
+          p net.minecraft.world.attribute.SpatialAttributeInterpolator . 30
+          p net.minecraft.world.level.MoonPhase . 30
+          p net.minecraft.client.multiplayer.ClientLevel "nvironmentAttribute|biome|Biome" 30
+          p net.minecraft.server.level.ServerLevel "nvironmentAttribute" 30
+          javap -p -c -classpath "$CP" net.minecraft.world.attribute.EnvironmentAttributeSystem | grep -A70 "addDefaultLayers(\|addBiomeLayer" | grep -E "invoke|public|private|static" | head -70
+          mkdir -p /tmp/x; cd /tmp/x
+          for f in $(find ~/.gradle ~/work -name '*.jar' | grep -i minecraft); do unzip -qo $f 'data/minecraft/timeline/*' 2>/dev/null; done
+          python3 -c "import json; print(json.dumps(json.load(open('data/minecraft/timeline/day.json'))))" | head -c 9000; echo
+          python3 -c "import json; print(json.dumps(json.load(open('data/minecraft/timeline/moon.json'))))" | head -c 2500; echo
+          echo "=== FIM"
