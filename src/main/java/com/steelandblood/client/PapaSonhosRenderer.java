@@ -64,7 +64,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		boolean blink = state.time % 22 < 2;
 		state.groups = entity.isVanished(partial) ? blink ? 0 : EYES
 				: BODY | EYES | (state.anim == PapaSonhosEntity.DARK ? MOON_OFF : MOON_ON);
-		int glow = state.golden ? 13 : 8;
+		int glow = state.golden ? 15 : 11;
 		state.lightCoords = state.lightCoords & ~0xFF | Math.max(glow, state.lightCoords >> 4 & 15) << 4;
 	}
 

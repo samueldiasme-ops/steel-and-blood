@@ -902,6 +902,13 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			swallowed.startRiding(this, true, false);
 		}
 
+		// vira para o meio do tapete enquanto mastiga: é para lá que ele cospe
+		Vec3 middle = Vec3.atBottomCenterOf(anchor());
+
+		if (position().distanceTo(middle) > 5) {
+			face(middle, 7);
+		}
+
 		if (t % 12 == 4) {
 			sound(ModEntities.BED_CHEW, 1.6F, 0.9F + random.nextFloat() * 0.2F);
 		}
@@ -923,7 +930,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		ServerPlayer player = swallowed;
 		release();
 		sound(ModEntities.BED_SPIT, 2.0F, 1.0F);
-		Vec3 mouth = ahead(3.6, 0);
+		Vec3 mouth = onRug(ahead(3.6, 0), RADIUS - 1);
 		player.teleportTo(mouth.x, mouth.y + 1.4, mouth.z);
 
 		if (!rescued) {
@@ -957,7 +964,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	@Override
 	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-		Vec3 mouth = ahead(3.6, 0);
+		Vec3 mouth = onRug(ahead(3.6, 0), RADIUS - 1);
 		return new Vec3(mouth.x, mouth.y + 0.2, mouth.z);
 	}
 

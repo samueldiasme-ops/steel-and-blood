@@ -39,6 +39,8 @@ import com.steelandblood.world.BedArena;
 public class BedClientTest implements FabricClientGameTest {
 	private static final BlockPos RUG = new BlockPos(112, 69, 174);
 	private static final Vec3 HOME = Vec3.atBottomCenterOf(RUG);
+	/** Em cima da cama gigante: plano, aberto e fora da área do chefe. */
+	private static final Vec3 BEDTOP = new Vec3(112.5, 86, 126.5);
 
 	private final List<String> failures = new ArrayList<>();
 	private ClientGameTestContext context;
@@ -241,8 +243,11 @@ public class BedClientTest implements FabricClientGameTest {
 		check("ninguém se machuca na cena", health() == 20, "vida " + health());
 		context.waitTicks(70);
 		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		Set<BedAnim> first = watch(500);
+		check("usa os dois ataques da fase 1", first.contains(BedAnim.JUMP) && first.contains(BedAnim.HIDDEN), first.toString());
 		server.runOnServer(s -> boss(s).setPassive(true));
 		settle();
+		server.runOnServer(s -> boss(s).setHealth(600));
 		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 600, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
 	}
 
@@ -322,11 +327,7 @@ public class BedClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		check("cobertor cobre", server.computeOnServer(s -> boss(s).coveredId() == player(s).getId()), "coberto");
 		photo("c13-escuro");
-		outside(true);
-		context.waitTicks(4);
-		photo("c14-coberto-de-fora");
-		outside(false);
-		context.waitTicks(50);
+		context.waitTicks(54);
 		check("cobertor sai em 3 s", server.computeOnServer(s -> boss(s).coveredId()) == 0, "livre");
 		check("cobertor não machuca", health() == 20, "vida " + health());
 		settle();
@@ -347,23 +348,31 @@ public class BedClientTest implements FabricClientGameTest {
 		settle();
 	}
 
-	/** Deixa a inteligência dele lutar sozinha nas duas fases. */
+	/** Deixa a inteligência dele lutar sozinha. */
+	private Set<BedAnim> watch(int ticks) {
+		Set<BedAnim> seen = EnumSet.noneOf(BedAnim.class);
+		double farthest = 0;
+
+		for (int i = 0; i < ticks; i++) {
+			if (i % 10 == 0) {
+				restore();
+			}
+
+			seen.add(server.computeOnServer(s -> boss(s).anim()));
+			farthest = Math.max(farthest, server.computeOnServer(s -> player(s).position().subtract(HOME).horizontalDistance()));
+			context.waitTick();
+		}
+
+		check("jogador não é jogado para fora", farthest < 22.6, "até " + farthest);
+		return seen;
+	}
+
 	private void fight() {
 		server.runOnServer(s -> {
 			boss(s).setPassive(false);
 			boss(s).setHealth(290);
 		});
-		Set<BedAnim> seen = EnumSet.noneOf(BedAnim.class);
-
-		for (int i = 0; i < 1500; i++) {
-			if (i % 20 == 0) {
-				restore();
-			}
-
-			seen.add(server.computeOnServer(s -> boss(s).anim()));
-			context.waitTick();
-		}
-
+		Set<BedAnim> seen = watch(1300);
 		check("usa os três ataques da fase 2", seen.contains(BedAnim.CLUBS) && seen.contains(BedAnim.BLANKET)
 				&& seen.contains(BedAnim.BITE_AIM), seen.toString());
 		double far = server.computeOnServer(s -> boss(s).position().subtract(HOME).horizontalDistance());
@@ -415,7 +424,7 @@ public class BedClientTest implements FabricClientGameTest {
 	private PapaSonhosEntity papa(MinecraftServer s, double x, double z, boolean golden) {
 		ServerLevel level = player(s).level();
 		PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
-		papa.snapTo(x, 69, z, 0, 0);
+		papa.snapTo(x, 86, z, 0, 0);
 		papa.setGolden(golden);
 		papa.setPersistenceRequired();
 		level.addFreshEntity(papa);
@@ -429,18 +438,18 @@ public class BedClientTest implements FabricClientGameTest {
 	private void dreamEater() {
 		clearPapas();
 		server.runCommand("gamemode creative @p");
-		tp(HOME.x, HOME.y, HOME.z + 8, 180, -4);
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 8, 180, -4);
 		server.runOnServer(s -> {
-			papa(s, HOME.x - 1.8, HOME.z + 1, false).setNoAi(true);
-			papa(s, HOME.x + 1.8, HOME.z + 1, true).setNoAi(true);
+			papa(s, BEDTOP.x - 1.8, BEDTOP.z + 1, false).setNoAi(true);
+			papa(s, BEDTOP.x + 1.8, BEDTOP.z + 1, true).setNoAi(true);
 		});
 		context.waitTicks(30);
 		photo("p01-normal-e-dourado");
 		clearPapas();
 		server.runCommand("gamemode survival @p");
 		restore();
-		tp(HOME.x, HOME.y, HOME.z + 8, 180, 0);
-		server.runOnServer(s -> papa(s, HOME.x, HOME.z, false));
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 8, 180, 0);
+		server.runOnServer(s -> papa(s, BEDTOP.x, BEDTOP.z, false));
 		boolean dark = false;
 		boolean slash = false;
 

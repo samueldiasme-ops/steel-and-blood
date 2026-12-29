@@ -103,6 +103,12 @@ public class ShadowHandsEntity extends Entity {
 		return position().add(0, 0.1, 0);
 	}
 
+	/** Não fica no mundo salvo (com noSave no tipo, o jogo não deixa o jogador ficar preso nela). */
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		return false;

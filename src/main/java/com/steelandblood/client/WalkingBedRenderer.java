@@ -72,7 +72,7 @@ public class WalkingBedRenderer extends EntityRenderer<WalkingBedEntity, Walking
 		state.yaw = boss.getViewYRot(partial);
 		state.hurt = boss.hurtTime > 0 && boss.anim() != BedAnim.DEATH;
 		// é sempre noite ali: um pouco de luz própria para ele não virar um borrão
-		int glow = boss.anim().isCutscene(t) ? 12 : 8;
+		int glow = boss.anim().isCutscene(t) ? 13 : 11;
 		state.lightCoords = state.lightCoords & ~0xFF | Math.max(glow, state.lightCoords >> 4 & 15) << 4;
 		Vec3 position = boss.getPosition(partial);
 		state.shadow = null;

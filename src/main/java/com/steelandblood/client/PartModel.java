@@ -191,6 +191,13 @@ final class PartModel {
 		x += nx * out;
 		y += ny * out;
 		z += nz * out;
+		// o que brilha não tem lado escuro
+		if (out > 0) {
+			nx = 0;
+			ny = 1;
+			nz = 0;
+		}
+
 		float u0 = piece.uv[f * 4], v0 = piece.uv[f * 4 + 1], u1 = piece.uv[f * 4 + 2], v1 = piece.uv[f * 4 + 3];
 		vertex(consumer, pose, x, y, z, u0, v0, nx, ny, nz, light, overlay);
 		vertex(consumer, pose, x + vx, y + vy, z + vz, u0, v1, nx, ny, nz, light, overlay);

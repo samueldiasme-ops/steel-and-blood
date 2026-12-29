@@ -21,6 +21,7 @@ import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.FilmedBoss;
+import com.steelandblood.entity.ShadowHandsEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
 /** Apresentação e morte dos chefes: câmera com roteiro, barras pretas e o nome do chefe. */
@@ -93,7 +94,7 @@ public final class BossCutscene {
 
 				@Override
 				public void extractRenderState(GuiGraphicsExtractor graphics) {
-					if (!active()) {
+					if (!active() && !(held() && (id == VanillaHudElements.MOUNT_HEALTH || id == VanillaHudElements.OVERLAY_MESSAGE))) {
 						element.extractRenderState(graphics);
 					}
 				}
@@ -105,6 +106,12 @@ public final class BossCutscene {
 
 	public static boolean active() {
 		return showing != null;
+	}
+
+	/** Preso nas mãos ou na boca da Cama Andante: não é montaria, então nada de vida nem de aviso para descer. */
+	private static boolean held() {
+		Entity player = Minecraft.getInstance().player;
+		return player != null && (player.getVehicle() instanceof WalkingBedEntity || player.getVehicle() instanceof ShadowHandsEntity);
 	}
 
 	private static void tick(Minecraft client) {

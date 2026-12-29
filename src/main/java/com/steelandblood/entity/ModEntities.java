@@ -73,7 +73,6 @@ public final class ModEntities {
 					.fireImmune()
 					.clientTrackingRange(8)
 					.updateInterval(2)
-					.noSave()
 					.noLootTable()
 					.build(HANDS_KEY));
 
