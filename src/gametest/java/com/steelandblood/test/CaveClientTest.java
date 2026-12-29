@@ -6,7 +6,10 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -15,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.SkeletonGuardEntity;
 import com.steelandblood.world.CaveMountain;
 
@@ -131,6 +135,128 @@ public class CaveClientTest implements FabricClientGameTest {
 			return n;
 		});
 		log("garimpeiros carregados " + traders);
+		treasures();
+		anvil();
+	}
+
+	/** Baús com mantimentos, placas escritas e Bigorninhas soltas na caverna. */
+	private void treasures() {
+		tp(at(-176, 46, -228), 0, 0);
+		context.waitTicks(60);
+		String found = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+			int chests = 0;
+			int signs = 0;
+			net.minecraft.core.BlockPos middle = net.minecraft.core.BlockPos.containing(at(-176, 40, -228));
+			for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(middle.offset(-30, -12, -30), middle.offset(30, 14, 30))) {
+				if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c && !c.isEmpty()) {
+					chests++;
+				}
+				if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+					String text = sign.saveWithoutMetadata(level.registryAccess()).toString();
+					log("placa: " + text);
+					signs += text.contains("Ferreiro") || text.contains("martelo") ? 1 : 0;
+				}
+			}
+			int golems = level.getEntitiesOfClass(BigorninhaEntity.class, new AABB(arrive, arrive).inflate(400)).size();
+			return chests + " " + signs + " " + golems;
+		});
+		String[] n = found.split(" ");
+		check("baús com itens na entrada", Integer.parseInt(n[0]) > 0, "baús " + n[0]);
+		check("placas com texto", Integer.parseInt(n[1]) > 0, "placas " + n[1]);
+		check("bigorninhas na caverna", Integer.parseInt(n[2]) > 0, "achadas " + n[2]);
+	}
+
+	private BigorninhaEntity nearest(MinecraftServer s, Vec3 where) {
+		return player(s).level().getEntitiesOfClass(BigorninhaEntity.class, new AABB(where, where).inflate(12)).get(0);
+	}
+
+	private void iron(MinecraftServer s, Vec3 where, int count) {
+		ServerPlayer p = player(s);
+		BigorninhaEntity golem = nearest(s, where);
+		ItemEntity item = new ItemEntity(p.level(), golem.getX() + 1.2, golem.getY() + 0.3, golem.getZ(),
+				new ItemStack(Items.IRON_INGOT, count), 0, 0, 0);
+		item.setThrower(p);
+		item.setPickUpDelay(200);
+		p.level().addFreshEntity(item);
+	}
+
+	private void anvil() {
+		Vec3 field = new Vec3(700.5, -60, 700.5);
+		server.runCommand("time set noon");
+		server.runCommand("gamerule spawn_mobs false");
+		tp(field, 0, 10);
+		context.waitTicks(80);
+		server.runCommand("kill @e[type=!minecraft:player,distance=..60]");
+		server.runCommand("execute as @p at @s run sab bigorninha");
+		context.waitTicks(10);
+		server.runCommand("gamemode survival @p");
+		float before = server.computeOnServer(s -> player(s).getHealth());
+		float taken = 0;
+		for (int i = 0; i < 260 && taken < 1; i++) {
+			context.waitTicks(1);
+			float now = server.computeOnServer(s -> player(s).getHealth());
+			if (now < before) {
+				taken = before - now;
+			}
+			before = now;
+		}
+		check("bigorninha selvagem tira 2 corações e meio", Math.abs(taken - 5) < 0.5F, "dano " + taken);
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+
+		server.runOnServer(s -> iron(s, field, 10));
+		context.waitTicks(40);
+		int partial = server.computeOnServer(s -> nearest(s, field).fed());
+		check("conta o ferro parcial", partial == 10 && !server.computeOnServer(s -> nearest(s, field).isTame()), "ferro " + partial);
+		context.takeScreenshot("bigorninha_selvagem");
+		server.runOnServer(s -> iron(s, field, 8));
+		context.waitTicks(50);
+		boolean tamed = server.computeOnServer(s -> nearest(s, field).isOwnedBy(player(s)));
+		check("15 barras domesticam", tamed, "dona " + tamed);
+		float life = server.computeOnServer(s -> nearest(s, field).getHealth());
+		check("aliada com 8 corações", life == 16, "vida " + life);
+		int left = server.computeOnServer(s -> player(s).level()
+				.getEntitiesOfClass(ItemEntity.class, new AABB(field, field).inflate(16)).stream()
+				.mapToInt(e -> e.getItem().is(Items.IRON_INGOT) ? e.getItem().getCount() : 0).sum()
+				+ player(s).getInventory().countItem(Items.IRON_INGOT));
+		check("sobram as barras a mais", left == 3, "sobraram " + left);
+
+		// luta junto: um porco de 10 de vida perde 5 na primeira pancada
+		server.runCommand("summon minecraft:pig 703.5 -60 704.5 {NoAI:1b,Tags:[\"alvo\"]}");
+		context.waitTicks(10);
+		server.runOnServer(s -> player(s).setLastHurtMob(pig(s, field)));
+		float hit = 0;
+		for (int i = 0; i < 200 && hit < 1; i++) {
+			context.waitTicks(1);
+			hit = 10 - server.computeOnServer(s -> pig(s, field).getHealth());
+			if (i == 1 || i == 30) {
+				context.takeScreenshot("bigorninha_ataque_" + i);
+			}
+		}
+		check("aliada ataca o alvo do dono", Math.abs(hit - 5) < 0.5F, "dano " + hit);
+		server.runCommand("kill @e[tag=alvo]");
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			BigorninhaEntity g = nearest(s, field);
+			ServerPlayer p = player(s);
+			g.snapTo(p.getX() + 0.8, p.getY(), p.getZ() + 3, 180, 0);
+			g.setHealth(11);
+		});
+		tp(field, -12, 22);
+		context.waitTicks(30);
+		context.takeScreenshot("bigorninha_aliada_hud");
+		server.runOnServer(s -> nearest(s, field).mobInteract(player(s), net.minecraft.world.InteractionHand.MAIN_HAND));
+		context.waitTicks(20);
+		boolean sitting = server.computeOnServer(s -> nearest(s, field).anim() == BigorninhaEntity.SIT);
+		check("senta com o botão direito", sitting, "sentada " + sitting);
+		context.takeScreenshot("bigorninha_sentada");
+		server.runCommand("effect clear @p");
+		server.runCommand("gamemode spectator @p");
+	}
+
+	private net.minecraft.world.entity.animal.pig.Pig pig(MinecraftServer s, Vec3 where) {
+		return player(s).level().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class,
+				new AABB(where, where).inflate(16)).get(0);
 	}
 
 	private void tp(Vec3 p, float yaw, float pitch) {
@@ -147,6 +273,13 @@ public class CaveClientTest implements FabricClientGameTest {
 		log("foto " + name);
 	}
 
+	/** Foto ao ar livre, em coordenadas da montanha (relativas à chegada). */
+	private void outside(String name, int ex, int ez, int tx, int tz, int above, int up) {
+		int eh = Math.max(CaveMountain.height(ex, ez), CaveMountain.height(tx, tz));
+		int th = CaveMountain.height(tx, tz);
+		look(arrive.add(ex, eh + above, ez), arrive.add(tx, th + up, tz), name, 150);
+	}
+
 	private void photos() {
 		server.runCommand("gamemode spectator @p");
 		context.runOnClient(client -> {
@@ -155,6 +288,13 @@ public class CaveClientTest implements FabricClientGameTest {
 		look(at(-120, 330, -149), at(-120, 40, -150), "de_cima", 500);
 		look(at(-196, 62, -318), at(-188, 50, -250), "entrada_fora", 200);
 		look(at(-150, 190, -215), at(-118, 100, -150), "vulcao", 150);
+		int face = CaveMountain.face();
+		outside("cabana", -4, -face - 24, 15, -face - 9, 9, 3);
+		outside("trilha", -34, -face - 30, 5, -face, 30, 6);
+		outside("lagoa", -40, 66, -54, 99, 18, 0);
+		look(arrive.add(-3, 8, -face - 20), arrive.add(0, 4, -face), "boca_verde", 150);
+		look(arrive.add(1, 4, -face - 11), arrive.add(0, 4, -face), "boca_perto", 80);
+		outside("torre", -24, 14, -2, 33, 16, 6);
 		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 		look(at(-188, 48, -240), at(-186, 45, -222), "entrada_dentro", 120);
 		look(at(-146, 37, -196), at(-116, 31, -184), "tres_bocas", 120);
@@ -163,6 +303,13 @@ public class CaveClientTest implements FabricClientGameTest {
 		look(at(-150, 24, -99), at(-162, 16, -96), "lago", 120);
 		look(at(8, 24, -153), at(15, 17, -161), "brasas", 120);
 		look(at(-1, 19, -96), at(0, 15, -70), "portao", 120);
+		look(at(-32, 36, -231), at(-32, 27, -210), "ninho", 120);
+		look(at(-84, 39, -218), at(-72, 32, -200), "mina", 120);
+		look(at(-62, 27, -72), at(-62, 18, -54), "forja_esquecida", 120);
+		look(at(-44, 27, -126), at(-30, 20, -110), "gaiolas", 120);
+		look(at(-75, 32, -107), at(-81, 26, -120), "mao", 160);
+		look(at(-81, 33, -106), at(-81, 27, -120), "mao_frente", 120);
+		look(at(-94, 33, -116), at(-81, 27, -121), "mao_lado", 120);
 		Vec3 guard = guards().stream().findFirst().map(g -> g.position()).orElse(null);
 		if (guard != null) {
 			float yaw = server.computeOnServer(s -> {

@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -33,11 +34,13 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.block.SwordStandBlockEntity;
+import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.entity.SkeletonGuardEntity;
 
@@ -52,9 +55,21 @@ public class ForgeCave {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
 						.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-						.then(Commands.literal("caverna").executes(context -> build(context.getSource())))));
+						.then(Commands.literal("caverna").executes(context -> build(context.getSource())))
+						.then(Commands.literal("bigorninha").executes(context -> summonAnvil(context.getSource())))));
 		CaveData.initialize();
 		CaveMountain.initialize();
+	}
+
+	/** Uma Bigorninha selvagem a alguns passos, para testar fora da caverna. */
+	private static int summonAnvil(CommandSourceStack source) {
+		ServerLevel level = source.getLevel();
+		Vec3 look = Vec3.directionFromRotation(0, source.getRotation().y);
+		Vec3 spot = source.getPosition().add(look.x * 6, 0, look.z * 6);
+		BigorninhaEntity anvil = ModEntities.BIGORNINHA.create(level, EntitySpawnReason.COMMAND);
+		anvil.snapTo(spot.x, spot.y, spot.z, source.getRotation().y + 180, 0);
+		level.addFreshEntity(anvil);
+		return 1;
 	}
 
 	private static BlockPos point(String[] p, int ax, int ay, int az, BlockPos start, Rotation rotation) {
@@ -104,6 +119,11 @@ public class ForgeCave {
 				marks.add(in.readLine().split(" "));
 			}
 
+			List<String> signs = new ArrayList<>();
+			for (int i = Integer.parseInt(in.readLine()); i > 0; i--) {
+				signs.add(in.readLine());
+			}
+
 			BlockState[] palette = new BlockState[Integer.parseInt(in.readLine())];
 			for (int i = 0; i < palette.length; i++) {
 				palette[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, in.readLine(), false)
@@ -149,6 +169,19 @@ public class ForgeCave {
 				}
 			}
 
+			// placas com os recados do caminho
+			for (String entry : signs) {
+				String[] part = entry.split("\\|", -1);
+				writeSign(level, point(part[0].split(" "), ax, ay, az, start, rotation), part[1], part[2], part[3], part[4]);
+			}
+			// baús e barris com mantimentos
+			for (int i = 0; i < cells.length; i++) {
+				if (cells[i] >= 0 && (palette[cells[i]].is(Blocks.CHEST) || palette[cells[i]].is(Blocks.BARREL))) {
+					BlockPos offset = new BlockPos(i % sx - ax, i / sx / sz - ay, i / sx % sz - az).rotate(rotation);
+					loot(level, start.offset(offset), new java.util.Random(i));
+				}
+			}
+
 			int ores = scatterOres(level, cells, palette, sx, sy, sz, ax, ay, az, cx, cz, start, rotation);
 
 			// suportes: os da arena só liberam quando o Ferreiro morrer
@@ -173,8 +206,19 @@ public class ForgeCave {
 			for (SkeletonGuardEntity old : level.getEntitiesOfClass(SkeletonGuardEntity.class, box(cave))) {
 				old.discard();
 			}
+			for (BigorninhaEntity old : level.getEntitiesOfClass(BigorninhaEntity.class, box(cave))) {
+				if (!old.isTame()) {
+					old.discard();
+				}
+			}
 			for (String[] g : guards) {
 				BlockPos at = point(g, ax, ay, az, start, rotation);
+				if (g.length > 3) {
+					BigorninhaEntity pet = ModEntities.BIGORNINHA.create(level, EntitySpawnReason.COMMAND);
+					pet.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+					level.addFreshEntity(pet);
+					continue;
+				}
 				SkeletonGuardEntity guard = ModEntities.SKELETON_GUARD.create(level, EntitySpawnReason.COMMAND);
 				guard.setHome(at);
 				guard.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
@@ -204,6 +248,33 @@ public class ForgeCave {
 		} catch (IOException | CommandSyntaxException e) {
 			source.sendFailure(Component.literal("Não deu para criar a caverna: " + e.getMessage()));
 			return 0;
+		}
+	}
+
+	static void writeSign(ServerLevel level, BlockPos at, String... lines) {
+		var server = level.getServer();
+		var source = server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
+		StringBuilder text = new StringBuilder();
+		for (int i = 0; i < 4; i++) {
+			text.append(i > 0 ? "," : "").append('"').append(i < lines.length ? lines[i] : "").append('"');
+		}
+		server.getCommands().performPrefixedCommand(source, "data merge block " + at.getX() + " " + at.getY() + " "
+				+ at.getZ() + " {front_text:{messages:[" + text + "]},is_waxed:1b}");
+	}
+
+	/** Mantimentos de mineração: tochas, comida, carvão, ferro e, com sorte, ouro ou diamante. */
+	static void loot(ServerLevel level, BlockPos at, java.util.Random random) {
+		if (!(level.getBlockEntity(at) instanceof Container container)) {
+			return;
+		}
+		ItemStack[] options = { new ItemStack(Items.TORCH, 6 + random.nextInt(12)),
+				new ItemStack(Items.BREAD, 2 + random.nextInt(4)), new ItemStack(Items.COAL, 4 + random.nextInt(8)),
+				new ItemStack(Items.IRON_INGOT, 2 + random.nextInt(5)), new ItemStack(Items.ARROW, 6 + random.nextInt(10)),
+				new ItemStack(Items.GOLD_INGOT, 1 + random.nextInt(3)), new ItemStack(Items.COOKED_BEEF, 2 + random.nextInt(3)),
+				new ItemStack(Items.DIAMOND, 1 + random.nextInt(2)) };
+		for (int i = 0; i < 4 + random.nextInt(3); i++) {
+			int pick = random.nextInt(options.length - (random.nextInt(3) == 0 ? 0 : 1));
+			container.setItem(random.nextInt(container.getContainerSize()), options[pick].copy());
 		}
 	}
 

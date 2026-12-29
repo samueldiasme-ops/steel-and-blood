@@ -61,5 +61,10 @@
   "subtitles.sab.ferreiro_tontura": "Blacksmith dazed",
   "subtitles.sab.ferreiro_estalactite": "Stalactite falls",
   "block.sab.paint_mark": "Framer's Brushstroke",
-  "entity.sab.esqueleto_guarda": "Skeleton Guard"
+  "entity.sab.esqueleto_guarda": "Skeleton Guard",
+  "entity.sab.bigorninha": "Little Anvil",
+  "message.sab.bigorninha.iron": "Iron: %s/15",
+  "message.sab.bigorninha.tamed": "The Little Anvil is now your ally!",
+  "message.sab.bigorninha.stay": "Little Anvil: staying",
+  "message.sab.bigorninha.follow": "Little Anvil: following you"
 }

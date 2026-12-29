@@ -7,9 +7,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.FerreiroEntity;
 
-/** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores da luta. */
+/** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores e das Bigorninhas aliadas. */
 final class BossHud {
 	private static final String[] HEART = { "0110110", "1111111", "1111111", "0111110", "0011100", "0001000" };
 
@@ -31,6 +32,7 @@ final class BossHud {
 		}
 
 		if (boss == null) {
+			pets(graphics, client, 40);
 			return;
 		}
 
@@ -45,11 +47,11 @@ final class BossHud {
 		// o risco da segunda fase
 		graphics.fill(left + width / 2 - 1, top - 4, left + width / 2 + 1, top + 10, 0xFFFFE9B0);
 
-		party(graphics, client, boss);
+		pets(graphics, client, party(graphics, client, boss));
 	}
 
 	/** Só os outros: a própria vida o jogador já vê. */
-	private static void party(GuiGraphicsExtractor graphics, Minecraft client, FerreiroEntity boss) {
+	private static int party(GuiGraphicsExtractor graphics, Minecraft client, FerreiroEntity boss) {
 		Vec3 center = boss.position();
 		int y = 40;
 
@@ -63,6 +65,27 @@ final class BossHud {
 			int health = (int) Math.ceil(player.getHealth());
 
 			for (int i = 0; i < 10; i++) {
+				heart(graphics, 8 + i * 8, y + 11, health - i * 2);
+			}
+
+			y += 24;
+		}
+
+		return y;
+	}
+
+	/** As Bigorninhas aliadas do jogador, logo abaixo da vida do amigo. */
+	private static void pets(GuiGraphicsExtractor graphics, Minecraft client, int y) {
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (!(entity instanceof BigorninhaEntity pet) || !pet.isAlive() || !pet.isOwnedBy(client.player)
+					|| pet.distanceTo(client.player) > 48) {
+				continue;
+			}
+
+			graphics.text(client.font, pet.getDisplayName(), 8, y, 0xFF8FE9FF, true);
+			int health = (int) Math.ceil(pet.getHealth());
+
+			for (int i = 0; i < 8; i++) {
 				heart(graphics, 8 + i * 8, y + 11, health - i * 2);
 			}
 
