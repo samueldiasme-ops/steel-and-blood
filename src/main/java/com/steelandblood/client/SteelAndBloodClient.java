@@ -25,6 +25,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("cama_andante"), bed);
 		EntityRendererProvider<com.steelandblood.entity.ShadowHandsEntity> hands = ShadowHandsRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("maos_da_sombra"), hands);
+		EntityRendererProvider<com.steelandblood.entity.BlanketEntity> blanket = BlanketRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("cobertor_em_uso"), blanket);
 		EntityRendererProvider<com.steelandblood.entity.PapaSonhosEntity> papa = PapaSonhosRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("papa_sonhos"), papa);
 		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);

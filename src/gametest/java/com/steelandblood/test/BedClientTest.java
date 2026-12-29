@@ -66,6 +66,7 @@ public class BedClientTest implements FabricClientGameTest {
 			tp(112.5, 74, 197, 180, 18);
 			context.waitTicks(200);
 			drops();
+			goldenApples();
 			sleeping();
 			noSpawns();
 			intro();
@@ -218,6 +219,25 @@ public class BedClientTest implements FabricClientGameTest {
 		});
 		check("Papa-Sonhos solta de 1 a 3 lágrimas", tears[0] == 1 && tears[1] == 3, tears[0] + " a " + tears[1]);
 		check("dourado em cerca de 2%", tears[2] > 65 && tears[2] < 140, tears[2] + " em 5000");
+	}
+
+	/** Mata dourados de verdade e conta as maçãs. */
+	private void goldenApples() {
+		int apples = server.computeOnServer(s -> {
+			ServerLevel level = player(s).level();
+
+			for (int i = 0; i < 400; i++) {
+				PapaSonhosEntity papa = papa(s, BEDTOP.x, BEDTOP.z, true);
+				papa.hurtServer(level, papa.damageSources().genericKill(), 1000);
+				papa.discard();
+			}
+
+			var items = level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(BEDTOP)).inflate(12));
+			int count = items.stream().filter(i -> i.getItem().is(Items.GOLDEN_APPLE)).mapToInt(i -> i.getItem().getCount()).sum();
+			items.forEach(net.minecraft.world.entity.Entity::discard);
+			return count;
+		});
+		check("maçã dourada em cerca de 20%", apples > 50 && apples < 115, apples + " em 400");
 	}
 
 	private void sleeping() {
@@ -545,9 +565,19 @@ public class BedClientTest implements FabricClientGameTest {
 			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.PATCHWORK_BLANKET));
 		});
 		context.waitTicks(5);
-		photo("p06-item");
+		server.runOnServer(s -> {
+			player(s).setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+			player(s).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+		});
 		server.runOnServer(s -> player(s).getMainHandItem().use(player(s).level(), player(s), InteractionHand.MAIN_HAND));
-		context.waitTicks(40);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(4);
+		photo("b1-caindo");
+		context.waitTicks(16);
+		photo("b2-coberto");
+		outside(false);
+		context.waitTicks(20);
+		photo("b3-de-dentro");
 		String state = server.computeOnServer(s -> {
 			var list = player(s).level().getEntities(ModEntities.SKELETON_GUARD, z -> true);
 			return "escondido " + PatchworkBlanketItem.isHiding(player(s)) + ", alvo "
@@ -555,7 +585,24 @@ public class BedClientTest implements FabricClientGameTest {
 					+ player(s).getCooldowns().isOnCooldown(player(s).getMainHandItem());
 		});
 		check("cobertor esconde", state.equals("escondido true, alvo null, espera true"), state);
-		context.waitTicks(130);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(116);
+		photo("b4-fim");
+		context.waitTicks(20);
 		check("o esconderijo acaba em 8 s", !server.computeOnServer(s -> PatchworkBlanketItem.isHiding(player(s))), "fim");
+		check("o cobertor some depois", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.BLANKET, b -> true).isEmpty()), "entidade");
+		check("volta a ser visível", !server.computeOnServer(s -> player(s).isInvisible()), "invisível");
+		// flechada também revela
+		String hit = server.computeOnServer(s -> {
+			ServerPlayer player = player(s);
+			player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+			player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+			boolean before = PatchworkBlanketItem.isHiding(player);
+			var guard = player.level().getEntities(ModEntities.SKELETON_GUARD, z -> true).get(0);
+			var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(player.level(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+			guard.hurtServer(player.level(), player.damageSources().arrow(arrow, player), 4);
+			return before + " " + PatchworkBlanketItem.isHiding(player);
+		});
+		check("machucar de longe também revela", hit.equals("true false"), hit);
 	}
 }
