@@ -16,14 +16,10 @@ jobs:
           JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
           echo "JAR=$JAR"
-          for n in ShelfBlockEntity ShelfRenderer LadderBlock BlockEntity BlockEntityType BlockEntityRenderer BlockEntityRenderState ItemModelResolver ItemStackRenderState BlockEntityRenderers; do
-            for c in $(unzip -Z1 "$JAR" | grep -E "/$n\.class$" | sed 's/\.class$//' | tr / .); do
-              echo "=== $c"; javap -classpath "$CP" -p "$c" | grep -vE "lambda|static \{" | head -60
-            done
-          done
-          echo "=== SHELF SUBMIT"; javap -classpath "$CP" -c -p net.minecraft.client.renderer.blockentity.ShelfRenderer | grep -E "invoke|getfield|public void (submit|extractRenderState)" | cut -c1-260 | head -60
-          for n in FabricBlockEntityTypeBuilder PlayerBlockBreakEvents BlockEntityRendererRegistry; do
-            for j in $(find ~/.gradle -name 'fabric-*.jar' ! -name '*sources*'); do
-              for c in $(unzip -Z1 "$j" 2>/dev/null | grep -E "/$n\.class$" | sed 's/\.class$//' | tr / . | head -1); do echo "=== $c"; javap -classpath "$CP" "$c"; done
-            done
-          done 2>/dev/null | head -60
+          echo "=== REG"; javap -classpath "$CP" -p net.minecraft.core.registries.BuiltInRegistries | grep -i render
+          echo "=== BER registration"; javap -classpath "$CP" -c -p net.minecraft.client.renderer.blockentity.BlockEntityRenderers | grep -A14 "static <T.*void register" | grep -E "invoke|getstatic"
+          echo "=== FABRIC"; for j in $(find ~/.gradle -name 'fabric-*.jar' ! -name '*sources*' | grep -E "render|registry|object-builder"); do unzip -Z1 "$j" | grep -E "api/.*(Renderer|RenderRegistry)[A-Za-z]*\.class$" | grep -iE "blockentity|block_entity|BlockEntity|DynamicRegistr|BuiltIn" ; unzip -Z1 "$j" | grep -E "classtweaker|accesswidener" | while read f; do unzip -p "$j" "$f" | grep -i "BlockEntityRenderers" | head -5; done; done | sort -u
+          echo "=== BLOCKBEHAVIOUR"; javap -classpath "$CP" -p net.minecraft.world.level.block.state.BlockBehaviour | grep -E " (useItemOn|useWithoutItem|getShape|rotate|mirror)\("
+          echo "=== SHELFSUBMITITEM"; javap -classpath "$CP" -c -p net.minecraft.client.renderer.blockentity.ShelfRenderer | grep -A70 "private static void submitItem" | grep -E "invoke|getstatic|iconst|ldc|getfield" | cut -c1-200
+          echo "=== ENTITYBLOCK"; javap -classpath "$CP" net.minecraft.world.level.block.EntityBlock
+          echo "=== MISC"; javap -classpath "$CP" net.minecraft.world.Containers | grep dropItemStack; javap -classpath "$CP" net.minecraft.world.level.storage.ValueOutput | grep -E "store|putBoolean"; javap -classpath "$CP" net.minecraft.world.level.storage.ValueInput | grep -E " read\("; javap -classpath "$CP" net.minecraft.tags.ItemTags | grep " SWORDS"; javap -classpath "$CP" net.minecraft.world.entity.player.Player | grep -E "sendOverlayMessage|displayClientMessage|sendSystemMessage|isCreative|isSecondaryUseActive"; javap -classpath "$CP" net.minecraft.client.renderer.texture.OverlayTexture | grep NO_OVERLAY
