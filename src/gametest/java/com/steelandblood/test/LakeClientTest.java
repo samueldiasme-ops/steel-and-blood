@@ -625,7 +625,7 @@ public class LakeClientTest implements FabricClientGameTest {
 	private void recall() {
 		outside(false);
 		server.runOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(DRAIN).inflate(30)).forEach(ItemEntity::discard));
-		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.JAMES, 0, 2.6, 180, "z2-james");
+		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.JAMES, 0, 1.6, 180, "z2-james");
 		check("James está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, b -> true).size()) == 1, "chefe");
 		server.runOnServer(s -> keeper(s).discard());
 		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.POLVO, 0, 2.6, 180, "z3-polvo");

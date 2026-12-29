@@ -327,6 +327,7 @@ public class BedClientTest implements FabricClientGameTest {
 	/** O desenho na porta chama o chefe de volta, com cena e tudo. */
 	private void recall() {
 		server.runCommand("sab manha");
+		context.waitTicks(200);
 		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.CAMA, 2.6, 0, 90, "z1-cama");
 		check("ele está de volta", server.computeOnServer(s -> !player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");
 		context.waitTicks(170);
