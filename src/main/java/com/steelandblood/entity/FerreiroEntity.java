@@ -88,6 +88,7 @@ public class FerreiroEntity extends PathfinderMob {
 	private Vec3 pullFrom;
 	/** Só para os testes: não escolhe ataques sozinho. */
 	private boolean passive;
+	private int lastGroan = -100;
 
 	// cliente
 	private int clientAnimStart;
@@ -227,6 +228,42 @@ public class FerreiroEntity extends PathfinderMob {
 	}
 
 	@Override
+	protected SoundEvent getHurtSound(DamageSource source) {
+		// um gemido a cada 2 s no máximo, para não cansar
+		if (tickCount - lastGroan < 40) {
+			return null;
+		}
+
+		lastGroan = tickCount;
+		return ModEntities.HURT;
+	}
+
+	@Override
+	protected SoundEvent getDeathSound() {
+		return ModEntities.DEATH;
+	}
+
+	@Override
+	protected SoundEvent getAmbientSound() {
+		return anim() == BossAnim.IDLE ? ModEntities.BREATHE : null;
+	}
+
+	@Override
+	public int getAmbientSoundInterval() {
+		return 160;
+	}
+
+	@Override
+	protected float getSoundVolume() {
+		return 1.5F;
+	}
+
+	@Override
+	protected void playStepSound(BlockPos pos, BlockState state) {
+		// os passos dele seguem a animação, não os blocos
+	}
+
+	@Override
 	public boolean isPushable() {
 		return false;
 	}
@@ -313,6 +350,14 @@ public class FerreiroEntity extends PathfinderMob {
 		animTicks++;
 		List<ServerPlayer> players = fighters(level);
 		scale(players.size());
+
+		if (anim() == BossAnim.WALK && animTicks % 12 == 0) {
+			sound(ModEntities.STEP, 1.0F, 0.95F + random.nextFloat() * 0.1F);
+
+			if (isChained() && animTicks % 24 == 0) {
+				sound(ModEntities.CHAIN_DRAG, 1.0F, 1.0F);
+			}
+		}
 
 		if (players.isEmpty()) {
 			getNavigation().stop();
@@ -422,8 +467,12 @@ public class FerreiroEntity extends PathfinderMob {
 
 		play(attack);
 
-		if (attack == BossAnim.SPIN) {
-			level().playSound(null, getX(), getY(), getZ(), ModEntities.SPIN_SOUND, SoundSource.HOSTILE, 3.0F, 1.0F);
+		switch (attack) {
+			case KICK -> sound(ModEntities.KICK_SWING, 1.5F, 1.0F);
+			case HAMMER, SLAM -> sound(ModEntities.HAMMER_SWING, 1.6F, 1.0F);
+			case SPIN -> sound(ModEntities.SPIN_SOUND, 3.0F, 1.0F);
+			default -> {
+			}
 		}
 	}
 
@@ -464,10 +513,10 @@ public class FerreiroEntity extends PathfinderMob {
 		level().playSound(null, getX(), getY(), getZ(), event, SoundSource.HOSTILE, volume, pitch);
 	}
 
-	private void impact(ServerLevel level, Vec3 point, int size) {
+	private void impact(ServerLevel level, Vec3 point, int size, SoundEvent noise) {
 		level.sendParticles(ParticleTypes.EXPLOSION, point.x, point.y + 0.3, point.z, size, size * 0.3, 0.1, size * 0.3, 0);
 		level.sendParticles(ParticleTypes.FLAME, point.x, point.y + 0.2, point.z, size * 25, size * 0.5, 0.2, size * 0.5, 0.08);
-		level.playSound(null, point.x, point.y, point.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 2.0F, 0.7F);
+		level.playSound(null, point.x, point.y, point.z, noise, SoundSource.HOSTILE, 2.5F, 1.0F);
 	}
 
 	private void attackTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
@@ -482,11 +531,10 @@ public class FerreiroEntity extends PathfinderMob {
 				}
 
 				if (t == 20) {
-					sound(SoundEvents.IRON_GOLEM_ATTACK, 1.5F, 0.7F);
-
 					for (ServerPlayer player : players) {
 						if (inFront(player, 5.0) && strike(level, player, KICK_DAMAGE)) {
 							launch(player, 0.75, 0.35);
+							sound(ModEntities.KICK_HIT, 1.8F, 1.0F);
 						}
 					}
 				}
@@ -498,7 +546,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 				if (t == 23) {
 					Vec3 point = ahead(3.6, 0.8);
-					impact(level, point, 2);
+					impact(level, point, 2, ModEntities.HAMMER_HIT);
 
 					for (ServerPlayer player : players) {
 						if ((player.position().distanceTo(point) <= 2.8 || inFront(player, 3.5))
@@ -515,7 +563,7 @@ public class FerreiroEntity extends PathfinderMob {
 
 				if (t == 22) {
 					Vec3 point = ahead(3.8, 0.6);
-					impact(level, point, 5);
+					impact(level, point, 5, ModEntities.SLAM_HIT);
 
 					for (ServerPlayer player : players) {
 						if (player.position().distanceTo(point) <= 5.0 && strike(level, player, SLAM_DAMAGE)) {
@@ -528,8 +576,8 @@ public class FerreiroEntity extends PathfinderMob {
 				if (t >= 30 && t <= 66) {
 					level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.4, getZ(), 14, 2.4, 0.3, 2.4, 0.02);
 
-					if (t % 9 == 0) {
-						sound(SoundEvents.MACE_SMASH_GROUND, 1.0F, 0.5F);
+					if (t == 32) {
+						sound(ModEntities.SPIN_WIND, 2.0F, 1.0F);
 					}
 				}
 
@@ -544,13 +592,17 @@ public class FerreiroEntity extends PathfinderMob {
 			}
 			case PULL -> pullTick(level, t);
 			case ROAR -> {
-				if (t == 10) {
-					sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
+				if (t == 6) {
+					sound(ModEntities.ROAR, 3.0F, 1.0F);
+				}
+
+				// o rangido começa antes: o estalo cai no instante em que a corrente some
+				if (t == 14) {
+					sound(ModEntities.CHAIN_BREAK, 2.5F, 1.0F);
 				}
 
 				if (t == 25) {
 					entityData.set(CHAINED, false);
-					sound(SoundEvents.ANVIL_LAND, 2.0F, 0.6F);
 					level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.5, getZ(), 80, 1.5, 0.8, 1.5, 0.5);
 				}
 			}
@@ -575,9 +627,12 @@ public class FerreiroEntity extends PathfinderMob {
 
 		face(pulled.position());
 
-		if (t == 26) {
-			sound(SoundEvents.ANVIL_LAND, 1.2F, 1.4F);
-			pullFrom = pulled.position();
+		if (t == 16) {
+			sound(ModEntities.CHAIN_THROW, 2.0F, 1.0F);
+		}
+
+		if (t == 34) {
+			sound(ModEntities.CHAIN_PULL, 2.5F, 1.0F);
 		}
 
 		if (t >= 36 && t <= 48) {
@@ -612,7 +667,6 @@ public class FerreiroEntity extends PathfinderMob {
 			entityData.set(PULLED, 0);
 			entityData.set(CHAINED, false);
 			play(BossAnim.DEATH);
-			sound(SoundEvents.RAVAGER_ROAR, 2.0F, 0.4F);
 			reward(level);
 		}
 	}

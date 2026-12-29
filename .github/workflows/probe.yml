@@ -15,10 +15,19 @@ jobs:
       - run: ./gradlew build
       - run: |
           set +e
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest > client.log 2>&1; echo "saida=$?"
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest > client.log 2>&1 &
+          P=$!
+          for i in $(seq 1 84); do kill -0 $P 2>/dev/null || break; sleep 10; done
+          if kill -0 $P 2>/dev/null; then
+            echo "TRAVOU"
+            for j in $($JAVA_HOME/bin/jps -q); do $JAVA_HOME/bin/jstack $j | grep -A25 -E '"(Render thread|Test thread|Server thread|main|Client gametest)[^"]*"' | head -90; done
+            pkill -9 -f 'KnotClient|GradleWrapperMain|devlaunchinjector'
+          else
+            wait $P; echo "saida=$?"
+          fi
           grep SABTEST client.log
-          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]" client.log | head -n 150
-          tail -n 20 client.log
+          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]|/FATAL" client.log | head -n 120
+          tail -n 60 client.log
           grep -q "SABTEST FIM falhas=0" client.log
       - if: always()
         run: |

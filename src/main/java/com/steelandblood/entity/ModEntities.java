@@ -3,6 +3,7 @@ package com.steelandblood.entity;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
@@ -27,8 +28,31 @@ public final class ModEntities {
 					.build(FERREIRO_KEY));
 
 	/** O som que o Samuel gravou, no giro do martelo. */
-	public static final SoundEvent SPIN_SOUND = Registry.register(BuiltInRegistries.SOUND_EVENT,
-			SteelAndBlood.id("ferreiro_giro"), SoundEvent.createVariableRangeEvent(SteelAndBlood.id("ferreiro_giro")));
+	public static final SoundEvent SPIN_SOUND = sound("giro");
+	public static final SoundEvent STEP = sound("passo");
+	public static final SoundEvent KICK_SWING = sound("chute_ar");
+	public static final SoundEvent KICK_HIT = sound("chute_impacto");
+	public static final SoundEvent HAMMER_SWING = sound("martelo_ar");
+	public static final SoundEvent HAMMER_HIT = sound("martelo_impacto");
+	public static final SoundEvent SLAM_HIT = sound("chao_impacto");
+	public static final SoundEvent SPIN_WIND = sound("giro_vento");
+	public static final SoundEvent CHAIN_DRAG = sound("corrente_arrasta");
+	public static final SoundEvent CHAIN_THROW = sound("corrente_lanca");
+	public static final SoundEvent CHAIN_PULL = sound("corrente_puxa");
+	public static final SoundEvent CHAIN_BREAK = sound("corrente_quebra");
+	public static final SoundEvent ROAR = sound("rugido");
+	public static final SoundEvent HURT = sound("dor");
+	public static final SoundEvent BREATHE = sound("respira");
+	public static final SoundEvent DEATH = sound("morte");
+	// prontos para as próximas partes (investida e morte final)
+	public static final SoundEvent WALL = sound("parede");
+	public static final SoundEvent DAZED = sound("tontura");
+	public static final SoundEvent STALACTITE = sound("estalactite");
+
+	private static SoundEvent sound(String name) {
+		Identifier id = SteelAndBlood.id("ferreiro_" + name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(FERREIRO, FerreiroEntity.createAttributes());

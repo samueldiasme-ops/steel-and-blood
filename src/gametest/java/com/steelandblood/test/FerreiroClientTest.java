@@ -33,9 +33,11 @@ public class FerreiroClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
+		log("inicio");
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			server = world.getServer();
+			log("mundo criado");
 			context.waitTicks(40);
 			server.runCommand("execute as @p at @s run sab forja");
 			context.waitTicks(60);
@@ -47,9 +49,13 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			});
 			context.waitTicks(20);
 
+			log("forja e chefe prontos");
 			hitbox();
+			log("hitbox ok");
 			attacks();
+			log("ataques ok");
 			phaseTwoAndDeath();
+			log("morte ok");
 			photos();
 		}
 
