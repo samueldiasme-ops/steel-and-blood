@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sab:block/paint_mark"
+    },
+    "facing=east": {
+      "model": "sab:block/paint_mark",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sab:block/paint_mark",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sab:block/paint_mark",
+      "y": 270
+    }
+  }
+}

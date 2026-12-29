@@ -59,5 +59,7 @@
   "subtitles.sab.ferreiro_morte": "Blacksmith falls",
   "subtitles.sab.ferreiro_parede": "Wall crash",
   "subtitles.sab.ferreiro_tontura": "Blacksmith dazed",
-  "subtitles.sab.ferreiro_estalactite": "Stalactite falls"
+  "subtitles.sab.ferreiro_estalactite": "Stalactite falls",
+  "block.sab.paint_mark": "Framer's Brushstroke",
+  "entity.sab.esqueleto_guarda": "Skeleton Guard"
 }

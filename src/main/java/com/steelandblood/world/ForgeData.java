@@ -30,7 +30,19 @@ public class ForgeData extends SavedData {
 		this.center = center;
 	}
 
+	/** Depois que o Ferreiro cai, a caverna fica em silêncio até ser gerada de novo. */
+	private static final java.util.Set<ServerLevel> QUIET = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+	public static void silence(ServerLevel level) {
+		QUIET.add(level);
+	}
+
+	static boolean isQuiet(ServerLevel level) {
+		return QUIET.contains(level);
+	}
+
 	static void set(ServerLevel level, BlockPos pos) {
+		QUIET.remove(level);
 		ForgeData data = level.getDataStorage().computeIfAbsent(TYPE);
 		data.center = Optional.of(pos);
 		data.setDirty();

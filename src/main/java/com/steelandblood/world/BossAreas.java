@@ -46,7 +46,7 @@ import com.steelandblood.SteelAndBlood;
  * Só passam os tipos listados na tag sab:boss_area_allowed (os próprios chefes).
  */
 public class BossAreas extends SavedData {
-	private static final TagKey<EntityType<?>> ALLOWED =
+	static final TagKey<EntityType<?>> ALLOWED =
 			TagKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("boss_area_allowed"));
 
 	private static final Codec<BossAreas> CODEC =
@@ -84,6 +84,10 @@ public class BossAreas extends SavedData {
 				mob.discard();
 			}
 		}
+	}
+
+	static void discardLater(Mob mob) {
+		PENDING.add(mob);
 	}
 
 	private static boolean isBlocked(Mob mob) {

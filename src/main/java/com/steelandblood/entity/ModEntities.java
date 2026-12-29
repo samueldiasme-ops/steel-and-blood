@@ -27,6 +27,17 @@ public final class ModEntities {
 					.noLootTable()
 					.build(FERREIRO_KEY));
 
+	private static final ResourceKey<EntityType<?>> SKELETON_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("esqueleto_guarda"));
+
+	public static final EntityType<SkeletonGuardEntity> SKELETON_GUARD = Registry.register(
+			BuiltInRegistries.ENTITY_TYPE, SKELETON_KEY,
+			EntityType.Builder.of(SkeletonGuardEntity::new, MobCategory.MONSTER)
+					.sized(1.3F, 4.8F)
+					.eyeHeight(4.3F)
+					.clientTrackingRange(10)
+					.build(SKELETON_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -62,6 +73,7 @@ public final class ModEntities {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(FERREIRO, FerreiroEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(SKELETON_GUARD, SkeletonGuardEntity.createAttributes());
 	}
 
 	private ModEntities() {
