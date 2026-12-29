@@ -26,5 +26,8 @@
   "item.sab.reaper_leggings": "Reaper Leggings",
   "item.sab.reaper_boots": "Reaper Boots",
   "tooltip.sab.set_sword": "Full set: +%s%% sword damage",
-  "tooltip.sab.set_bow": "Full set: +%s%% bow damage"
+  "tooltip.sab.set_bow": "Full set: +%s%% bow damage",
+  "block.sab.forge_bricks": "Forge Bricks",
+  "block.sab.forge_pillar": "Forge Pillar",
+  "block.sab.forge_ember": "Forge Ember"
 }

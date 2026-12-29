@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sab:block/forge_pillar"
+    },
+    "axis=z": {
+      "model": "sab:block/forge_pillar_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sab:block/forge_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

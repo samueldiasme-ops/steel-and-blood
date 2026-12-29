@@ -26,5 +26,8 @@
   "item.sab.reaper_leggings": "Calças do Ceifador",
   "item.sab.reaper_boots": "Botas do Ceifador",
   "tooltip.sab.set_sword": "Conjunto completo: +%s%% de dano com espada",
-  "tooltip.sab.set_bow": "Conjunto completo: +%s%% de dano com arco"
+  "tooltip.sab.set_bow": "Conjunto completo: +%s%% de dano com arco",
+  "block.sab.forge_bricks": "Tijolo da Forja",
+  "block.sab.forge_pillar": "Pilar da Forja",
+  "block.sab.forge_ember": "Brasa da Forja"
 }

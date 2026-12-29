@@ -19,11 +19,13 @@ jobs:
       - name: test server load
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'enable-rcon=true\nrcon.password=ci\nrcon.port=25575\n' > run/server.properties
           ./gradlew runServer > server.log 2>&1 &
           for i in $(seq 1 120); do
             grep -q 'Done (' server.log && break
             sleep 3
           done
+          grep -q 'Done (' server.log && python3 .github/scripts/rcon.py "sab forja" "criada"
           grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
           tail -n 15 server.log
           grep -q 'Done (' server.log

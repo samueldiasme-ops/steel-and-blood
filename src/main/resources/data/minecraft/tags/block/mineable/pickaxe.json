@@ -1,6 +1,9 @@
 {
   "values": [
     "sab:onirita_ore",
-    "sab:umbrita_ore"
+    "sab:umbrita_ore",
+    "sab:forge_bricks",
+    "sab:forge_pillar",
+    "sab:forge_ember"
   ]
 }

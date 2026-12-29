@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sab:block/forge_pillar_top",
+    "side": "sab:block/forge_pillar"
+  }
+}
