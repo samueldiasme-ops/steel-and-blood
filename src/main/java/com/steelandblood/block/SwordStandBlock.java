@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -128,7 +129,7 @@ public class SwordStandBlock extends Block implements EntityBlock {
 				stand.setSword(ItemStack.EMPTY);
 
 				if (!player.addItem(sword)) {
-					player.drop(sword, false);
+					Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), sword);
 				}
 			}
 		}
