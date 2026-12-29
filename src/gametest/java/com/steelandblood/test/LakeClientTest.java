@@ -238,6 +238,7 @@ public class LakeClientTest implements FabricClientGameTest {
 	}
 
 	private void keeper() {
+		server.runCommand("gamemode spectator @p");
 		tp(SAND.x, SAND.y + 9, SAND.z + 17, 180, 34);
 		context.waitTicks(120);
 		photo("f01-espaco");
