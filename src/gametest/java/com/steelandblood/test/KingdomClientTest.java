@@ -129,14 +129,7 @@ public class KingdomClientTest implements FabricClientGameTest {
 
 	private void photos() {
 		look("q05-casa-dourada", 428, 176, 432, 400, 170, 392);
-		look("q06-porta-da-casa", 400, 169, 404, 400, 171, 392);
-		look("q08-noite-cama", 122, 84, 176, 112, 80, 118);
+		look("q09-debaixo-da-cama", 113, 70, 150, 112, 74, 100);
 		look("q10-ursinho", 78, 74, 198, 74, 80, 172);
-		look("q13-lago", 700, 84, 186, 668, 84, 132);
-		look("q15-gigante", 408, 126, 134, 400, 140, 100);
-		look("q17-tulipas", 694, 84, 384, 694, 68, 340);
-		look("q23-labirinto", 300, 92, 742, 300, 70, 716);
-		look("q24-moinho", 356, 84, 726, 332, 86, 700);
-		look("q25-boneco", 40, 78, 400, 12, 74, 410);
 	}
 }
