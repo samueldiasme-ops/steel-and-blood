@@ -96,7 +96,7 @@ final class BedVeil {
 
 		if (left > 0.25F || (int) time / 4 % 2 == 0) {
 			int half = Math.round(45 * left);
-			int y = height - 62;
+			int y = height - 84;
 			graphics.fill(width / 2 - 47, y - 2, width / 2 + 47, y + 4, 0xC0120C1E);
 			graphics.fill(width / 2 - half, y, width / 2 + half, y + 2, left > 0.25F ? 0xFFD8A93A : 0xFFE2505E);
 		}
