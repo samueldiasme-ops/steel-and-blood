@@ -484,6 +484,24 @@ public class BedClientTest implements FabricClientGameTest {
 		String here = context.computeOnClient(c -> c.level.getBiome(c.player.blockPosition()).unwrapKey().orElseThrow().identifier().toString());
 		String there = server.computeOnServer(s -> player(s).level().getBiome(player(s).blockPosition()).unwrapKey().orElseThrow().identifier().toString());
 		check("o bioma muda de nome", here.equals("sab:manha") && there.equals("sab:manha"), here + " e " + there);
+		clearPapas();
+		server.runCommand("gamemode survival @p");
+		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 6.5, 180, 4);
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			player(s).setHealth(20);
+			player(s).getFoodData().setFoodLevel(10);
+			papa(s, BEDTOP.x - 1.5, BEDTOP.z, false).setTarget(player(s));
+			papa(s, BEDTOP.x + 1.5, BEDTOP.z, true).setTarget(player(s));
+		});
+		context.waitTicks(260);
+		photo("d05-papas-amigos");
+		check("de manhã o Papa-Sonhos não ataca", health() == 20, "vida " + health());
+		server.runOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true)
+				.forEach(p -> p.hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 2)));
+		context.waitTicks(120);
+		check("nem quando apanha", health() == 20, "vida " + health());
+		clearPapas();
 		server.runCommand("gamemode spectator @p");
 		tp(178, 104, 236, 140, 22);
 		context.waitTicks(170);

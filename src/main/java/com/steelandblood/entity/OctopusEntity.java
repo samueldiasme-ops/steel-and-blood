@@ -799,15 +799,15 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		}
 	}
 
-	/** Um de cada item para cada jogador que lutou. */
+	/** Um de cada item para cada jogador que lutou, longe do buraco do ralo para nada se perder lá dentro. */
 	private void reward(ServerLevel level) {
 		if (dropped) {
 			return;
 		}
 
 		dropped = true;
-		scatter(level, new ItemStack(ModItems.DRAIN_PLUG), participants, 2.6);
-		scatter(level, new ItemStack(ModItems.DRAIN_CHAIN), participants, 2.6);
+		scatter(level, new ItemStack(ModItems.DRAIN_PLUG), participants, 2.6, 0.26);
+		scatter(level, new ItemStack(ModItems.DRAIN_CHAIN), participants, 2.6, 0.26);
 
 		for (int i = 0; i < 60; i++) {
 			double angle = random.nextDouble() * Math.PI * 2;

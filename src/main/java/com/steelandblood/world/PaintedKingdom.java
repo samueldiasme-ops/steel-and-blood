@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import com.steelandblood.SteelAndBlood;
@@ -99,6 +100,12 @@ public final class PaintedKingdom {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(PaintedKingdom::tick);
+		// quem morre no reino volta na vila, e não fora do quadro
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+			if (!alive && old.level().dimension() == LEVEL && player.level().dimension() != LEVEL) {
+				arrive(player, player.level().getServer().getLevel(LEVEL));
+			}
+		});
 	}
 
 	/** Entra no quadro, na vila; na primeira vez, prepara a caverna do Ferreiro. */
@@ -115,6 +122,10 @@ public final class PaintedKingdom {
 		doors.from.put(player.getUUID(), GlobalPos.of(player.level().dimension(), player.blockPosition()));
 		doors.setDirty();
 		prepare(kingdom);
+		arrive(player, kingdom);
+	}
+
+	private static void arrive(ServerPlayer player, ServerLevel kingdom) {
 		BlockPos arrival = PaintedMap.get().point("chegada");
 		player.teleportTo(kingdom, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5, Set.of(), 180, 0, true);
 		kingdom.playSound(null, arrival, SoundEvents.PAINTING_PLACE, SoundSource.PLAYERS, 1.5F, 0.6F);
