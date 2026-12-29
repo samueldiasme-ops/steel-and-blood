@@ -14,8 +14,10 @@ jobs:
           distribution: 'microsoft'
       - run: ./gradlew build
       - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 pulseaudio >/dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink >/dev/null
           set +e
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest > client.log 2>&1 &
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest > client.log 2>&1 &
           P=$!
           for i in $(seq 1 84); do kill -0 $P 2>/dev/null || break; sleep 10; done
           if kill -0 $P 2>/dev/null; then
@@ -26,6 +28,7 @@ jobs:
             wait $P; echo "saida=$?"
           fi
           grep SABTEST client.log
+          grep -E "backend|OpenAL|Sound engine|sound" client.log | head -15
           grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]|/FATAL" client.log | head -n 120
           tail -n 60 client.log
           grep -q "SABTEST FIM falhas=0" client.log
