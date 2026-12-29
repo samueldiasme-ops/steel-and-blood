@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -119,7 +118,6 @@ public class BedClientTest implements FabricClientGameTest {
 			player.removeAllEffects();
 			player.setHealth(player.getMaxHealth());
 			player.getFoodData().setFoodLevel(10);
-			player.invulnerableTime = 0;
 		});
 	}
 
@@ -136,7 +134,12 @@ public class BedClientTest implements FabricClientGameTest {
 			boss.setYHeadRot(0);
 		});
 		tp(HOME.x, HOME.y, HOME.z - 6 + distance, 180, 0);
-		context.waitTicks(3);
+		context.waitTicks(12);
+		server.runOnServer(s -> {
+			WalkingBedEntity boss = boss(s);
+			boss.getNavigation().stop();
+			boss.snapTo(HOME.x, HOME.y, HOME.z - 6, 0, 0);
+		});
 		restore();
 	}
 
@@ -507,7 +510,7 @@ public class BedClientTest implements FabricClientGameTest {
 		tp(HOME.x, HOME.y, HOME.z, 180, 0);
 		server.runOnServer(s -> {
 			ServerLevel level = player(s).level();
-			Mob zombie = EntityType.HUSK.create(level, EntitySpawnReason.COMMAND);
+			Mob zombie = ModEntities.SKELETON_GUARD.create(level, EntitySpawnReason.COMMAND);
 			zombie.snapTo(HOME.x, HOME.y, HOME.z - 9, 0, 0);
 			zombie.setCustomName(net.minecraft.network.chat.Component.literal("teste"));
 			zombie.setPersistenceRequired();
@@ -520,7 +523,7 @@ public class BedClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).getMainHandItem().use(player(s).level(), player(s), InteractionHand.MAIN_HAND));
 		context.waitTicks(40);
 		String state = server.computeOnServer(s -> {
-			var list = player(s).level().getEntities(EntityType.HUSK, z -> true);
+			var list = player(s).level().getEntities(ModEntities.SKELETON_GUARD, z -> true);
 			return "escondido " + PatchworkBlanketItem.isHiding(player(s)) + ", alvo "
 					+ (list.isEmpty() ? "sem zumbi" : list.get(0).getTarget()) + ", espera "
 					+ player(s).getCooldowns().isOnCooldown(player(s).getMainHandItem());
