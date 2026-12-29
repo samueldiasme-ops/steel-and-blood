@@ -12,7 +12,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -58,7 +57,7 @@ public class ModBlocks {
 
 	private static Block leaves(String name) {
 		return register(name, Block::new,
-				BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.GRASS).noOcclusion().noLootTable());
+				BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).noLootTable());
 	}
 
 	private static Block register(String name) {

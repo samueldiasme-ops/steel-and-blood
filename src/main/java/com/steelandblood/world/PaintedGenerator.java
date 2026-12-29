@@ -1,6 +1,5 @@
 package com.steelandblood.world;
 
-import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
@@ -14,8 +13,6 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -57,9 +54,7 @@ public class PaintedGenerator extends ChunkGenerator {
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-		BlockState[] column = new BlockState[PaintedMap.HEIGHT];
-		Arrays.fill(column, Blocks.AIR.defaultBlockState());
-		return new NoiseColumn(0, column);
+		return new NoiseColumn(0, PaintedMap.HEIGHT);
 	}
 
 	@Override
