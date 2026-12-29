@@ -34,6 +34,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
@@ -41,7 +42,7 @@ import com.steelandblood.SteelAndBlood;
 
 /**
  * Áreas de boss: nenhum mob aparece dentro delas e, fora do modo criativo, não dá para
- * colocar blocos nem itens lá dentro. Toda arena nova deve chamar {@link #add}.
+ * colocar nem quebrar blocos e itens lá dentro. Toda arena nova deve chamar {@link #add}.
  * Só passam os tipos listados na tag sab:boss_area_allowed (os próprios chefes).
  */
 public class BossAreas extends SavedData {
@@ -126,6 +127,10 @@ public class BossAreas extends SavedData {
 
 			return InteractionResult.PASS;
 		});
+
+		// Também não se quebra nada dentro da área
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
+				!(level instanceof ServerLevel server && !player.isCreative() && contains(server, pos)));
 
 		// Baldes são usados "no ar", mirando um líquido ou bloco
 		UseItemCallback.EVENT.register((player, level, hand) -> {

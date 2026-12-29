@@ -1,0 +1,128 @@
+{
+  "ferreiro_giro": {
+    "subtitle": "subtitles.sab.ferreiro_giro",
+    "sounds": [
+      "sab:ferreiro_giro"
+    ]
+  },
+  "ferreiro_passo": {
+    "subtitle": "subtitles.sab.ferreiro_passo",
+    "sounds": [
+      "sab:ferreiro/passo1",
+      "sab:ferreiro/passo2",
+      "sab:ferreiro/passo3"
+    ]
+  },
+  "ferreiro_chute_ar": {
+    "subtitle": "subtitles.sab.ferreiro_chute_ar",
+    "sounds": [
+      "sab:ferreiro/chute_ar"
+    ]
+  },
+  "ferreiro_chute_impacto": {
+    "subtitle": "subtitles.sab.ferreiro_chute_impacto",
+    "sounds": [
+      "sab:ferreiro/chute_impacto"
+    ]
+  },
+  "ferreiro_martelo_ar": {
+    "subtitle": "subtitles.sab.ferreiro_martelo_ar",
+    "sounds": [
+      "sab:ferreiro/martelo_ar"
+    ]
+  },
+  "ferreiro_martelo_impacto": {
+    "subtitle": "subtitles.sab.ferreiro_martelo_impacto",
+    "sounds": [
+      "sab:ferreiro/martelo_impacto"
+    ]
+  },
+  "ferreiro_chao_impacto": {
+    "subtitle": "subtitles.sab.ferreiro_chao_impacto",
+    "sounds": [
+      "sab:ferreiro/chao_impacto"
+    ]
+  },
+  "ferreiro_giro_vento": {
+    "subtitle": "subtitles.sab.ferreiro_giro_vento",
+    "sounds": [
+      "sab:ferreiro/giro_vento"
+    ]
+  },
+  "ferreiro_corrente_arrasta": {
+    "subtitle": "subtitles.sab.ferreiro_corrente_arrasta",
+    "sounds": [
+      "sab:ferreiro/corrente_arrasta1",
+      "sab:ferreiro/corrente_arrasta2"
+    ]
+  },
+  "ferreiro_corrente_lanca": {
+    "subtitle": "subtitles.sab.ferreiro_corrente_lanca",
+    "sounds": [
+      "sab:ferreiro/corrente_lanca"
+    ]
+  },
+  "ferreiro_corrente_puxa": {
+    "subtitle": "subtitles.sab.ferreiro_corrente_puxa",
+    "sounds": [
+      "sab:ferreiro/corrente_puxa"
+    ]
+  },
+  "ferreiro_corrente_quebra": {
+    "subtitle": "subtitles.sab.ferreiro_corrente_quebra",
+    "sounds": [
+      "sab:ferreiro/corrente_quebra"
+    ]
+  },
+  "ferreiro_rugido": {
+    "subtitle": "subtitles.sab.ferreiro_rugido",
+    "sounds": [
+      "sab:ferreiro/rugido"
+    ]
+  },
+  "ferreiro_dor": {
+    "subtitle": "subtitles.sab.ferreiro_dor",
+    "sounds": [
+      "sab:ferreiro/dor1",
+      "sab:ferreiro/dor2"
+    ]
+  },
+  "ferreiro_respira": {
+    "subtitle": "subtitles.sab.ferreiro_respira",
+    "sounds": [
+      "sab:ferreiro/respira"
+    ]
+  },
+  "ferreiro_morte": {
+    "subtitle": "subtitles.sab.ferreiro_morte",
+    "sounds": [
+      "sab:ferreiro/morte"
+    ]
+  },
+  "ferreiro_parede": {
+    "subtitle": "subtitles.sab.ferreiro_parede",
+    "sounds": [
+      "sab:ferreiro/parede"
+    ]
+  },
+  "ferreiro_tontura": {
+    "subtitle": "subtitles.sab.ferreiro_tontura",
+    "sounds": [
+      "sab:ferreiro/tontura"
+    ]
+  },
+  "ferreiro_estalactite": {
+    "subtitle": "subtitles.sab.ferreiro_estalactite",
+    "sounds": [
+      "sab:ferreiro/estalactite"
+    ]
+  },
+  "music.ferreiro": {
+    "sounds": [
+      {
+        "name": "sab:music/ferreiro_luta",
+        "stream": true
+      }
+    ]
+  }
+}

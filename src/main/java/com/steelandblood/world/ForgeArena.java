@@ -22,6 +22,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,6 +38,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 import com.steelandblood.block.SwordStandBlock;
 import com.steelandblood.block.SwordStandBlockEntity;
+import com.steelandblood.entity.FerreiroEntity;
+import com.steelandblood.entity.ModEntities;
 
 /** Comando /sab forja: constrói a caverna e a arena do Ferreiro Caído na frente de quem usa. */
 public class ForgeArena {
@@ -46,7 +52,36 @@ public class ForgeArena {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
 						.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-						.then(Commands.literal("forja").executes(context -> build(context.getSource())))));
+						.then(Commands.literal("forja").executes(context -> build(context.getSource())))
+						.then(Commands.literal("ferreiro").executes(context -> summon(context.getSource())))));
+	}
+
+	/** Traz o Ferreiro: na arena, se você estiver perto dela; senão, na sua frente. */
+	private static int summon(CommandSourceStack source) {
+		ServerLevel level = source.getLevel();
+		BlockPos feet = BlockPos.containing(source.getPosition());
+		BlockPos anchor = ForgeData.center(level)
+				.filter(center -> center.closerThan(feet, 90))
+				.orElseGet(() -> feet.relative(Direction.fromYRot(source.getRotation().y), 10));
+
+		for (FerreiroEntity old : level.getEntitiesOfClass(FerreiroEntity.class,
+				new AABB(anchor).inflate(48))) {
+			old.discard();
+		}
+
+		FerreiroEntity boss = ModEntities.FERREIRO.create(level, EntitySpawnReason.COMMAND);
+		Vec3 home = Vec3.atBottomCenterOf(anchor);
+		// ao lado do poste da corrente, virado para quem chamou
+		Vec3 spot = home.add(source.getPosition().subtract(home).multiply(1, 0, 1).normalize().scale(4));
+		float yaw = (float) (Mth.atan2(source.getPosition().z - spot.z, source.getPosition().x - spot.x)
+				* Mth.RAD_TO_DEG) - 90;
+		boss.setAnchor(anchor);
+		boss.snapTo(spot.x, spot.y, spot.z, yaw, 0);
+		boss.setYBodyRot(yaw);
+		boss.setYHeadRot(yaw);
+		level.addFreshEntity(boss);
+		source.sendSuccess(() -> Component.literal("O Ferreiro Caído despertou"), true);
+		return 1;
 	}
 
 	private static int build(CommandSourceStack source) {
@@ -126,6 +161,8 @@ public class ForgeArena {
 			BlockPos last = start.offset(
 					new BlockPos(sizeX - 1 - startX, sizeY - 1 - startY, sizeZ - 1 - startZ).rotate(rotation));
 			BossAreas.add(level, BoundingBox.fromCorners(first, last));
+			// Centro da arena (no chão), em relação ao ponto onde o jogador chega
+			ForgeData.set(level, start.offset(new BlockPos(0, -13, 52).rotate(rotation)));
 
 			if (source.getEntity() instanceof ServerPlayer player) {
 				BlockPos arrival = start.relative(facing, 1);

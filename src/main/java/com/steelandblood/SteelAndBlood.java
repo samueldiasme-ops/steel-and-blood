@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
 import com.steelandblood.block.ModBlocks;
+import com.steelandblood.entity.ModEntities;
 import com.steelandblood.item.ModItems;
 
 public class SteelAndBlood implements ModInitializer {
@@ -20,6 +21,7 @@ public class SteelAndBlood implements ModInitializer {
 	public void onInitialize() {
 		ModItems.initialize();
 		ModBlocks.initialize();
+		ModEntities.initialize();
 		SetBonus.initialize();
 		ForgeArena.initialize();
 		BossAreas.initialize();
