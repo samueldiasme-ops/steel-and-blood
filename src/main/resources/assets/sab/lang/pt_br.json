@@ -59,5 +59,7 @@
   "subtitles.sab.ferreiro_morte": "Ferreiro tombando",
   "subtitles.sab.ferreiro_parede": "Batida na parede",
   "subtitles.sab.ferreiro_tontura": "Ferreiro atordoado",
-  "subtitles.sab.ferreiro_estalactite": "Estalactite caindo"
+  "subtitles.sab.ferreiro_estalactite": "Estalactite caindo",
+  "block.sab.paint_mark": "Pincelada do Moldureiro",
+  "entity.sab.esqueleto_guarda": "Esqueleto Guarda"
 }

@@ -36,6 +36,9 @@ public class ModBlocks {
 	public static final Block FORGE_LADDER = register("forge_ladder", ForgeLadderBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_CHAIN).noCollision().noOcclusion()
 					.lightLevel(state -> 7));
+	public static final Block PAINT_MARK = register("paint_mark", PaintMarkBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER).noCollision().noOcclusion()
+					.lightLevel(state -> 9));
 	public static final Block SWORD_STAND = register("sword_stand", SwordStandBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
 
@@ -77,6 +80,7 @@ public class ModBlocks {
 			tab.accept(FORGE_BRICKS.asItem());
 			tab.accept(FORGE_PILLAR.asItem());
 			tab.accept(FORGE_EMBER.asItem());
+			tab.accept(PAINT_MARK.asItem());
 		});
 	}
 }

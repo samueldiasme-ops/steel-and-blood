@@ -688,6 +688,10 @@ public class FerreiroEntity extends PathfinderMob {
 
 	@Override
 	public void die(DamageSource source) {
+		if (level() instanceof ServerLevel server) {
+			com.steelandblood.world.ForgeData.silence(server);
+		}
+
 		super.die(source);
 
 		if (level() instanceof ServerLevel level) {

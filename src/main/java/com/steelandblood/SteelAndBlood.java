@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 
 import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
+import com.steelandblood.world.ForgeCave;
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.item.ModItems;
@@ -24,6 +25,7 @@ public class SteelAndBlood implements ModInitializer {
 		ModEntities.initialize();
 		SetBonus.initialize();
 		ForgeArena.initialize();
+		ForgeCave.initialize();
 		BossAreas.initialize();
 	}
 }
