@@ -341,7 +341,7 @@ public class BedClientTest implements FabricClientGameTest {
 			player(s).setHealth(20);
 			boss(s).setHealth(1);
 		});
-		context.waitTicks(20);
+		context.waitTicks(120);
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 40));
 		context.waitTicks(250);
 		check("morre outra vez", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.WALKING_BED, b -> true).isEmpty()), "chefe");

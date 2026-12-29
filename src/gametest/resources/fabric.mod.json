@@ -5,6 +5,6 @@
 	"name": "Steel and Blood testes",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["com.steelandblood.test.BedClientTest", "com.steelandblood.test.LakeClientTest"]
+		"fabric-client-gametest": ["com.steelandblood.test.LakeClientTest", "com.steelandblood.test.BedClientTest"]
 	}
 }
