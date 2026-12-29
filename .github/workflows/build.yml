@@ -25,8 +25,10 @@ jobs:
             sleep 3
           done
           grep -nE "ERROR|Parsing error|Couldn't|sab" server.log || true
+          tail -n 15 server.log
           grep -q 'Done (' server.log
-          ! grep -qE "Parsing error|Couldn't (load|parse)|/ERROR\]" server.log
+          # server.properties ainda nao existe na primeira execucao; isso nao e erro do mod
+          ! grep -v 'server.properties' server.log | grep -qE "Parsing error|Couldn't (load|parse)|/ERROR\]"
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
