@@ -9,6 +9,7 @@ import java.util.BitSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -29,8 +30,8 @@ import com.steelandblood.block.ModBlocks;
 import com.steelandblood.entity.ModEntities;
 
 /**
- * O ralo cresceu e o James mudou de lugar depois que já havia mundos criados. Nesses mundos, só as colunas
- * que mudaram no mapa são refeitas, na primeira vez em que alguém chega perto.
+ * O ralo cresceu, o James mudou de lugar e a caverna do Ferreiro foi arrumada depois que já havia mundos criados.
+ * Nesses mundos, só os blocos que mudaram no mapa são refeitos, na primeira vez em que alguém chega perto.
  */
 public final class MapPatch extends SavedData {
 	private static final Codec<MapPatch> CODEC = Codec.LONG.listOf().xmap(MapPatch::new, patch -> new ArrayList<>(patch.done));
@@ -40,8 +41,8 @@ public final class MapPatch extends SavedData {
 	private static final BlockPos[] OLD_DRAWINGS = { new BlockPos(689, 65, 209), new BlockPos(690, 66, 249) };
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-	/** Colunas que mudaram em cada chunk: z * 16 + x. */
-	private static Map<ChunkPos, BitSet> columns;
+	/** Blocos que mudaram em cada chunk: y * 256 + z * 16 + x. */
+	private static Map<ChunkPos, BitSet> cells;
 
 	private final LongOpenHashSet done;
 
@@ -49,20 +50,22 @@ public final class MapPatch extends SavedData {
 		this.done = new LongOpenHashSet(done);
 	}
 
-	private static Map<ChunkPos, BitSet> columns() {
-		if (columns == null) {
+	private static Map<ChunkPos, BitSet> cells() {
+		if (cells == null) {
 			Map<ChunkPos, BitSet> map = new LinkedHashMap<>();
 
-			try (InputStream raw = MapPatch.class.getResourceAsStream("/sab_mapa/remendo.bin");
-					DataInputStream in = new DataInputStream(raw)) {
+			try (InputStream raw = MapPatch.class.getResourceAsStream("/sab_mapa/remendo.bin.gz");
+					DataInputStream in = new DataInputStream(new GZIPInputStream(raw))) {
 				for (int n = in.readInt(); n > 0; n--) {
 					ChunkPos chunk = new ChunkPos(in.readShort(), in.readShort());
-					byte[] bits = new byte[32];
+					byte[] bits = new byte[PaintedMap.HEIGHT * 32];
 					in.readFully(bits);
-					BitSet set = new BitSet(256);
+					BitSet set = new BitSet(PaintedMap.HEIGHT * 256);
 
-					for (int i = 0; i < 256; i++) {
-						set.set(i, (bits[i >> 3] >> 7 - (i & 7) & 1) != 0);
+					for (int i = 0; i < PaintedMap.HEIGHT * 256; i++) {
+						if ((bits[i >> 3] >> 7 - (i & 7) & 1) != 0) {
+							set.set(i);
+						}
 					}
 
 					map.put(chunk, set);
@@ -71,10 +74,10 @@ public final class MapPatch extends SavedData {
 				throw new UncheckedIOException(e);
 			}
 
-			columns = map;
+			cells = map;
 		}
 
-		return columns;
+		return cells;
 	}
 
 	private static long key(ChunkPos chunk) {
@@ -84,7 +87,7 @@ public final class MapPatch extends SavedData {
 	static void initialize() {
 		// chunk que nasce agora já vem certo do mapa
 		ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
-			if (level.dimension() == PaintedKingdom.LEVEL && columns().containsKey(chunk.getPos())) {
+			if (level.dimension() == PaintedKingdom.LEVEL && cells().containsKey(chunk.getPos())) {
 				mark(level, chunk.getPos());
 			}
 		});
@@ -97,8 +100,11 @@ public final class MapPatch extends SavedData {
 		patch.setDirty();
 	}
 
-	public static boolean isDone(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(TYPE).done.size() >= columns().size();
+	/** Quantos chunks carregados ainda precisam ser refeitos. */
+	public static int pending(ServerLevel level) {
+		MapPatch patch = level.getDataStorage().computeIfAbsent(TYPE);
+		return (int) cells().keySet().stream().filter(chunk -> !patch.done.contains(key(chunk))
+				&& level.isPositionEntityTicking(chunk.getMiddleBlockPosition(64))).count();
 	}
 
 	private static void mark(ServerLevel level, ChunkPos chunk) {
@@ -118,11 +124,11 @@ public final class MapPatch extends SavedData {
 					.forEach(Entity::discard);
 		}
 
-		if (patch.done.size() >= columns().size() || level.getGameTime() % 2 != 0) {
+		if (patch.done.size() >= cells().size() || level.getGameTime() % 2 != 0) {
 			return;
 		}
 
-		for (ChunkPos chunk : columns().keySet()) {
+		for (ChunkPos chunk : cells().keySet()) {
 			if (!patch.done.contains(key(chunk)) && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null
 					&& patch.isTurn(level, chunk)) {
 				repaint(level, chunk);
@@ -148,7 +154,7 @@ public final class MapPatch extends SavedData {
 			for (int dz = -1; dz <= 1; dz++) {
 				ChunkPos near = new ChunkPos(chunk.x() + dx, chunk.z() + dz);
 
-				if ((dx != 0 || dz != 0) && columns().containsKey(near) && !done.contains(key(near))) {
+				if ((dx != 0 || dz != 0) && cells().containsKey(near) && !done.contains(key(near))) {
 					return false;
 				}
 			}
@@ -158,21 +164,18 @@ public final class MapPatch extends SavedData {
 	}
 
 	private static void repaint(ServerLevel level, ChunkPos chunk) {
-		BitSet set = columns().get(chunk);
+		BitSet set = cells().get(chunk);
 		BlockState[] fresh = new BlockState[PaintedMap.HEIGHT * 256];
 		PaintedMap map = PaintedMap.get();
 		map.paint(chunk.x(), chunk.z(), level.getSeed(), (x, y, z, state) -> fresh[y << 8 | z << 4 | x] = state);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-		for (int column = set.nextSetBit(0); column >= 0; column = set.nextSetBit(column + 1)) {
-			for (int y = 0; y < PaintedMap.HEIGHT; y++) {
-				BlockState state = fresh[y << 8 | column];
-				state = state == null ? Blocks.AIR.defaultBlockState() : state;
-				pos.set(chunk.getMinBlockX() + (column & 15), y, chunk.getMinBlockZ() + (column >> 4));
+		for (int cell = set.nextSetBit(0); cell >= 0; cell = set.nextSetBit(cell + 1)) {
+			BlockState state = fresh[cell] == null ? Blocks.AIR.defaultBlockState() : fresh[cell];
+			pos.set(chunk.getMinBlockX() + (cell & 15), cell >> 8, chunk.getMinBlockZ() + (cell >> 4 & 15));
 
-				if (level.getBlockState(pos) != state) {
-					level.setBlock(pos, state, FLAGS);
-				}
+			if (level.getBlockState(pos) != state) {
+				level.setBlock(pos, state, FLAGS);
 			}
 		}
 
@@ -187,7 +190,7 @@ public final class MapPatch extends SavedData {
 		}
 
 		for (PaintedMap.Note note : map.notes("placa")) {
-			if (holds(chunk, note.pos()) && set.get((note.pos().getZ() & 15) << 4 | note.pos().getX() & 15)) {
+			if (holds(chunk, note.pos()) && set.get(note.pos().getY() << 8 | (note.pos().getZ() & 15) << 4 | note.pos().getX() & 15)) {
 				ForgeCave.writeSign(level, note.pos(), note.rest().split("\\|", -1));
 			}
 		}

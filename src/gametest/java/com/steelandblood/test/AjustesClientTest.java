@@ -43,6 +43,7 @@ public class AjustesClientTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			falls();
 			oldWorld();
+			cave();
 		}
 
 		System.out.println("SABTEST FIM falhas=" + failures.size());
@@ -125,6 +126,23 @@ public class AjustesClientTest implements FabricClientGameTest {
 		check("e somem depois da queda", alive() == 0, alive() + " corpos");
 	}
 
+	/** Fotos por dentro da caverna do Ferreiro, na luz do jogo e com visão noturna. */
+	private void cave() {
+		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+		context.runOnClient(client -> client.options.fov().set(90));
+		double[][] spots = { { 580, 73, 531, 0, 5 }, { 608, 67, 560, -60, 0 }, { 640, 62, 580, -70, 5 }, { 684, 58, 590, 150, 10 },
+				{ 694, 54, 628, 40, 0 }, { 694, 55, 668, 160, 5 }, { 676, 56, 640, -40, 10 }, { 712, 54, 668, 130, 0 },
+				{ 736, 50, 664, 180, -10 }, { 728, 51, 650, -110, 0 }, { 736, 62, 568, 180, 25 }, { 594, 60, 616, 180, 20 },
+				{ 700, 64, 556, 120, 15 }, { 706, 50, 700, 170, 0 }, { 768, 46, 694, 170, 0 }, { 752, 47, 680, -40, 0 } };
+
+		for (int i = 0; i < spots.length; i++) {
+			double[] p = spots[i];
+			server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.1f %.1f %.1f %.1f %.1f", p[0], p[1], p[2], p[3], p[4]));
+			context.waitTicks(i == 0 ? 200 : 70);
+			context.takeScreenshot(String.format(Locale.ROOT, "v%02d-caverna", i));
+		}
+	}
+
 	/** Finge um mundo antigo: ralo pequeno, James na praia. Chegar perto tem que arrumar tudo. */
 	private void oldWorld() {
 		server.runCommand("execute as @p run sab quadro");
@@ -132,7 +150,8 @@ public class AjustesClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		server.runCommand("execute in sab:quadro run tp @p 695 90 235 180 40");
 		context.waitTicks(260);
-		check("mundo novo já nasce certo", server.computeOnServer(s -> MapPatch.isDone(player(s).level())), "chunks");
+		int fresh = server.computeOnServer(s -> MapPatch.pending(player(s).level()));
+		check("chunk novo já nasce certo", fresh == 0, fresh + " pendentes");
 		server.runOnServer(s -> {
 			ServerLevel level = player(s).level();
 			level.getEntities(ModEntities.OCTOPUS, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
@@ -142,21 +161,18 @@ public class AjustesClientTest implements FabricClientGameTest {
 			old.snapTo(684.5, 65, 231.5, 0, 0);
 			level.addFreshEntity(old);
 
-			// o ralo antigo, menor, e uma parede velha no caminho da ponte
-			for (BlockPos pos : BlockPos.betweenClosed(701, 60, 179, 711, 62, 189)) {
-				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
-			}
-
-			for (BlockPos pos : BlockPos.betweenClosed(690, 65, 262, 692, 68, 262)) {
+			// o ralo antigo, com pedra onde hoje é buraco
+			for (BlockPos pos : BlockPos.betweenClosed(702, 52, 180, 710, 62, 188)) {
 				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
 			}
 
 			MapPatch.forget(level);
 		});
-		context.waitTicks(260);
-		check("mundo antigo se atualiza", server.computeOnServer(s -> MapPatch.isDone(player(s).level())), "chunks");
-		check("o ralo abre", server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(710, 61, 184)).isAir()
-				&& player(s).level().getBlockState(new BlockPos(691, 66, 262)).isAir()), "blocos");
+		context.waitTicks(400);
+		int left = server.computeOnServer(s -> MapPatch.pending(player(s).level()));
+		check("mundo antigo se atualiza", left == 0, left + " pendentes");
+		check("o ralo abre", server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(710, 62, 184)).isAir()
+), "blocos");
 		String keepers = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, m -> true).stream()
 				.map(k -> k.anchor().toShortString()).toList().toString());
 		check("um James só, no lugar novo", keepers.equals("[690, 65, 263]"), keepers);

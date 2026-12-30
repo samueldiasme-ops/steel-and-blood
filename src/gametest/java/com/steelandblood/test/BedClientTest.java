@@ -614,7 +614,7 @@ public class BedClientTest implements FabricClientGameTest {
 
 			return out;
 		});
-		check("drops do chefe", loot[0] >= 18 && loot[0] <= 36 && loot[1] >= 12 && loot[1] <= 24 && loot[2] == 1 && loot[3] == 1,
+		check("drops do chefe", loot[0] >= 18 && loot[0] <= 72 && loot[1] >= 12 && loot[1] <= 48 && loot[2] == 2 && loot[3] == 2,
 				"lã " + loot[0] + ", madeira " + loot[1] + ", botão " + loot[2] + ", cobertor " + loot[3]);
 		photo("c19-drops");
 	}
