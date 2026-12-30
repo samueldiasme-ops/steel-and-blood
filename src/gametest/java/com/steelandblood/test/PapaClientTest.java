@@ -301,13 +301,43 @@ public class PapaClientTest implements FabricClientGameTest {
 			context.takeScreenshot("f2-cacando");
 		}
 
-		if (attack(PapaSonhosEntity.DEVOUR)) {
-			context.waitTicks(20);
-			context.takeScreenshot("f3-boca");
-			context.waitTicks(6);
-			context.takeScreenshot("f4-boca");
+		// no meio das árvores ele também precisa chegar até o jogador
+		int reached = 0;
+		boolean photographed = false;
+
+		for (int round = 0; round < 6; round++) {
+			int k = round;
+			server.runOnServer(s -> {
+				ServerLevel level = player(s).level();
+				level.getEntities(ModEntities.PAPA_SONHOS, p -> true).forEach(net.minecraft.world.entity.Entity::discard);
+				PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
+				int x = 140 + (k % 3 - 1) * 7;
+				int z = k < 3 ? 180 : 199;
+				papa.snapTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0, 0);
+				level.addFreshEntity(papa);
+			});
+			heal();
+			tp(0.5, 0.5, 180, 0);
+			int now = -1;
+
+			for (int i = 0; i < 700 && now != PapaSonhosEntity.SLASH && now != PapaSonhosEntity.DEVOUR; i++) {
+				context.waitTick();
+				now = anim();
+			}
+
+			System.out.println("SABTEST OK    rodada " + round + " no bosque: gesto " + now + ", a " + distance() + " blocos");
+			reached += now == PapaSonhosEntity.SLASH || now == PapaSonhosEntity.DEVOUR ? 1 : 0;
+
+			if (now == PapaSonhosEntity.DEVOUR && !photographed) {
+				photographed = true;
+				context.waitTicks(20);
+				context.takeScreenshot("f3-boca");
+				context.waitTicks(6);
+				context.takeScreenshot("f4-boca");
+			}
 		}
 
+		check("chega até o jogador no bosque", reached >= 4, reached + " de 6");
 		check("caça também na Noite sem Fim", server.computeOnServer(s -> player(s).level().dimension()
 				== com.steelandblood.world.PaintedKingdom.LEVEL), "");
 	}

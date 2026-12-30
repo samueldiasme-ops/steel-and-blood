@@ -82,7 +82,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		boolean moon = switch (state.anim) {
 			case PapaSonhosEntity.FLOAT, PapaSonhosEntity.GLIDE, PapaSonhosEntity.COVER -> true;
 			// solta no chão, a lua ainda pisca antes de apagar de vez
-			case PapaSonhosEntity.DEATH -> state.time < 2 || state.time > 83 && state.time < 92 && (int) (state.time * 0.8F) % 3 != 0;
+			case PapaSonhosEntity.DEATH -> state.time < 2 || state.time > 70 && state.time < 93 && (int) (state.time * 0.8F) % 3 != 0;
 			default -> false;
 		};
 		state.groups = death <= 0 && entity.isVanished(partial) ? blink ? 0 : EYES : BODY | EYES | (moon ? MOON_ON : MOON_OFF);

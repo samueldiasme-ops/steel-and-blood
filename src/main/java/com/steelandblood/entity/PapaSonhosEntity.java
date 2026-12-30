@@ -612,7 +612,7 @@ public class PapaSonhosEntity extends Monster {
 		// quem é agarrado é obrigado a olhar para dentro da boca
 		if (holdLook > 0 && --holdLook >= 0 && getFirstPassenger() instanceof net.minecraft.server.level.ServerPlayer held) {
 			held.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-					position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.9)).add(0, 4.5, 0));
+					position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.9)).add(0, 4.0, 0));
 		}
 
 		if (ticks > GRAB_TICK && ticks < BITE_TICK && ticks % 5 == 0 && isVehicle()) {
