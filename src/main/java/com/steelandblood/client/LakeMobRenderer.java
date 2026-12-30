@@ -233,10 +233,39 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 			super(context, "marujo", SailorEntity.FILES, 0.82F, 0.55F);
 		}
 
-		/** Caranguejo anda de lado. */
+		@Override
+		protected AABB getBoundingBoxForCulling(SailorEntity mob, float partial) {
+			return super.getBoundingBoxForCulling(mob, partial).inflate(mob.deathTime > 0 ? 6 : 2);
+		}
+
+		@Override
+		public void extractRenderState(SailorEntity mob, State state, float partial) {
+			super.extractRenderState(mob, state, partial);
+			float death = state.fall;
+			state.time += death;
+			// ele tem a própria morte: não tomba como os outros
+			state.fall = 0;
+			state.before = mob.previousAnim();
+			state.beforeTime = mob.previousTime();
+			state.blend = 1 - Math.min(1, state.time / 3);
+
+			if (death > 0) {
+				state.before = state.anim;
+				state.beforeTime = state.time - death;
+				state.anim = SailorEntity.DEATH;
+				state.time = death;
+				state.blend = 1 - Math.min(1, death / 3);
+			}
+		}
+
+		/** Caranguejo anda de lado, e vira o corpo aos poucos quando para. */
 		@Override
 		float lean(State state) {
-			return state.anim == SailorEntity.WALK ? 90 : 0;
+			return side(state.anim) * (1 - state.blend) + side(state.before) * state.blend;
+		}
+
+		private static float side(int anim) {
+			return anim == SailorEntity.WALK ? 90 : 0;
 		}
 	}
 }

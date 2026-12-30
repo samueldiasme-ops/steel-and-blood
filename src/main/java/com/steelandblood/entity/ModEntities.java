@@ -283,6 +283,15 @@ public final class ModEntities {
 	public static final SoundEvent UMBRELLA_HURT = register("guarda_dor");
 	public static final SoundEvent UMBRELLA_DEATH = register("guarda_morte");
 	public static final SoundEvent SAILOR_STEP = register("marujo_passo");
+	public static final SoundEvent SAILOR_IDLE = register("marujo_canto");
+	public static final SoundEvent SAILOR_SALUTE = register("marujo_saudacao");
+	public static final SoundEvent SAILOR_AIM = register("marujo_arma");
+	public static final SoundEvent SAILOR_SHAKE = register("marujo_sacode");
+	public static final SoundEvent SAILOR_PLUG = register("marujo_tampa");
+	public static final SoundEvent SAILOR_OPEN = register("marujo_abre");
+	public static final SoundEvent SAILOR_ROLL = register("marujo_rola");
+	public static final SoundEvent SAILOR_SLAM = register("marujo_atropela");
+	public static final SoundEvent SAILOR_DIZZY = register("marujo_tonto");
 	public static final SoundEvent SAILOR_PINCH = register("marujo_belisco");
 	public static final SoundEvent SAILOR_CORK = register("marujo_rolha");
 	public static final SoundEvent SAILOR_CLOSE = register("marujo_fecha");

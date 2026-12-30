@@ -15,7 +15,8 @@
       "com.steelandblood.test.MoldureiroClientTest",
       "com.steelandblood.test.GuardaClientTest",
       "com.steelandblood.test.PapaClientTest",
-      "com.steelandblood.test.ChuvaClientTest"
+      "com.steelandblood.test.ChuvaClientTest",
+      "com.steelandblood.test.MarujoClientTest"
     ]
   }
 }
