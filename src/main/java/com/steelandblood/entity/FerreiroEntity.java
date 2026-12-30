@@ -422,7 +422,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 	private int interval() {
 		// com a duração do golpe, dá uma pancada a cada 2 segundos
-		return participants >= 3 ? 5 : participants == 2 ? 7 : 9;
+		return participants >= 3 ? 4 : participants == 2 ? 6 : 7;
 	}
 
 	/** Mais gente entrando aumenta a vida; alguém sair ou morrer não diminui. */

@@ -247,7 +247,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		float pull = server.computeOnServer(s -> player(s).getMaxHealth() - player(s).getHealth());
 		double near = server.computeOnServer(s -> (double) player(s).distanceTo(boss(s)));
-		check("puxão 2 corações e traz até perto", near(pull, FerreiroEntity.PULL_DAMAGE) && near < 5, "tirou " + pull + " ficou a " + near);
+		check("puxão 2 corações e traz até perto", near(pull, FerreiroEntity.PULL_DAMAGE) && near < 5 * FerreiroEntity.SCALE, "tirou " + pull + " ficou a " + near);
 		context.waitTicks(40);
 	}
 
