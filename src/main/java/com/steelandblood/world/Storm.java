@@ -105,7 +105,7 @@ public final class Storm extends SavedData {
 			}
 		}
 
-		return Math.clamp((inside / (float) total - 0.15F) / 0.45F, 0F, 1F);
+		return Math.clamp((inside / (float) total - 0.05F) / 0.35F, 0F, 1F);
 	}
 
 	/** Este lugar é do lago? A chuva dele não molha os vizinhos. */

@@ -67,10 +67,10 @@ public class LakeClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
 			scenery();
-			storm();
 			jamesCall();
 			keeper();
 			lantern();
+			storm();
 			octopus();
 			octopusDeath();
 			calm();
@@ -683,7 +683,7 @@ public class LakeClientTest implements FabricClientGameTest {
 	private void storm() {
 		server.runCommand("gamemode creative @p");
 		server.runCommand("weather clear");
-		tp(724, 80, 262, 180, 5);
+		tp(724, 78, 226, 120, 8);
 		context.waitTicks(120);
 		check("no Lago Fundo é sempre tempestade", rain() > 0.95F && context.computeOnClient(c -> c.level.isThundering()), "chuva " + rain());
 		photo("w1-tempestade");
@@ -716,7 +716,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(190);
 		check("e o céu abre", rain() < 0.05F, "chuva " + rain());
 		server.runCommand("gamemode creative @p");
-		tp(724, 80, 262, 180, 5);
+		tp(724, 78, 226, 120, 8);
 		context.waitTicks(40);
 		photo("w3-calmaria");
 		server.runCommand("weather thunder");
