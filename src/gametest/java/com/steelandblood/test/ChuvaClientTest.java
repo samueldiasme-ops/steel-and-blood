@@ -80,7 +80,8 @@ public class ChuvaClientTest implements FabricClientGameTest {
 	}
 
 	private static UmbrellaEntity umbrella(MinecraftServer s) {
-		return player(s).level().getEntities(ModEntities.UMBRELLA, g -> true).stream().findFirst().orElse(null);
+		return player(s).level().getEntities(ModEntities.UMBRELLA, g -> true).stream()
+				.min(java.util.Comparator.comparingDouble(g -> g.distanceTo(player(s)))).orElse(null);
 	}
 
 	private void tp(double x, double z, float yaw, float pitch) {

@@ -80,7 +80,8 @@ public class MarujoClientTest implements FabricClientGameTest {
 	}
 
 	private static SailorEntity sailor(MinecraftServer s) {
-		return player(s).level().getEntities(ModEntities.SAILOR, g -> true).stream().findFirst().orElse(null);
+		return player(s).level().getEntities(ModEntities.SAILOR, g -> true).stream()
+				.min(java.util.Comparator.comparingDouble(g -> g.distanceTo(player(s)))).orElse(null);
 	}
 
 	private void tp(double x, double z, float yaw, float pitch) {
