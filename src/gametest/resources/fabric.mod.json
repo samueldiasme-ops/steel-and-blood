@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.steelandblood.test.MarujoClientTest",
-      "com.steelandblood.test.ChuvaClientTest"
+      "com.steelandblood.test.AjustesClientTest",
+      "com.steelandblood.test.GuardaClientTest"
     ]
   }
 }
