@@ -13,7 +13,8 @@
       "com.steelandblood.test.CaveClientTest",
       "com.steelandblood.test.LakeClientTest",
       "com.steelandblood.test.MoldureiroClientTest",
-      "com.steelandblood.test.GuardaClientTest"
+      "com.steelandblood.test.GuardaClientTest",
+      "com.steelandblood.test.PapaClientTest"
     ]
   }
 }

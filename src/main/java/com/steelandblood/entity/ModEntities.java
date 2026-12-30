@@ -93,8 +93,8 @@ public final class ModEntities {
 
 	public static final EntityType<PapaSonhosEntity> PAPA_SONHOS = Registry.register(BuiltInRegistries.ENTITY_TYPE,
 			PAPA_KEY, EntityType.Builder.of(PapaSonhosEntity::new, MobCategory.MONSTER)
-					.sized(1.1F, 3.3F)
-					.eyeHeight(2.8F)
+					.sized(1.2F, 3.4F)
+					.eyeHeight(3.0F)
 					.clientTrackingRange(10)
 					.build(PAPA_KEY));
 
@@ -222,6 +222,12 @@ public final class ModEntities {
 	public static final SoundEvent PAPA_DARK = register("papa_apaga");
 	public static final SoundEvent PAPA_APPEAR = register("papa_surge");
 	public static final SoundEvent PAPA_SCRATCH = register("papa_arranha");
+	public static final SoundEvent PAPA_CRAWL = register("papa_rasteja");
+	public static final SoundEvent PAPA_FREEZE = register("papa_congela");
+	public static final SoundEvent PAPA_BREATH = register("papa_respira");
+	public static final SoundEvent PAPA_OPEN = register("papa_abre");
+	public static final SoundEvent PAPA_GRAB = register("papa_agarra");
+	public static final SoundEvent PAPA_BITE = register("papa_morde");
 	public static final SoundEvent PAPA_SCARED = register("papa_medo");
 	public static final SoundEvent PAPA_HURT = register("papa_dor");
 	public static final SoundEvent PAPA_DEATH = register("papa_morte");
