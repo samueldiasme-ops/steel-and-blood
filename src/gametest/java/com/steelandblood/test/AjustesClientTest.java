@@ -68,8 +68,9 @@ public class AjustesClientTest implements FabricClientGameTest {
 		return server.computeOnServer(s -> {
 			int n = 0;
 
-			for (EntityType<? extends Mob> type : TYPES) {
-				n += player(s).level().getEntities(type, mob -> true).size();
+			// corpos no chão também contam
+			for (var entity : player(s).level().getAllEntities()) {
+				n += TYPES.contains(entity.getType()) ? 1 : 0;
 			}
 
 			return n;
