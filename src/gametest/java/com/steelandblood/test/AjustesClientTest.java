@@ -122,7 +122,8 @@ public class AjustesClientTest implements FabricClientGameTest {
 			context.takeScreenshot("q" + mark + "-queda");
 		}
 
-		context.waitTicks(20);
+		// o Esqueleto Guarda desmonta osso por osso e leva mais tempo
+		context.waitTicks(50);
 		check("e somem depois da queda", alive() == 0, alive() + " corpos");
 	}
 

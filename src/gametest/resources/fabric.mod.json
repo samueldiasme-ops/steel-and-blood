@@ -12,7 +12,8 @@
       "com.steelandblood.test.AjustesClientTest",
       "com.steelandblood.test.CaveClientTest",
       "com.steelandblood.test.LakeClientTest",
-      "com.steelandblood.test.MoldureiroClientTest"
+      "com.steelandblood.test.MoldureiroClientTest",
+      "com.steelandblood.test.GuardaClientTest"
     ]
   }
 }

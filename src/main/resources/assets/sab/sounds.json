@@ -580,5 +580,76 @@
       "sab:cama/cinza1",
       "sab:cama/cinza2"
     ]
+  },
+  "esqueleto_passo": {
+    "subtitle": "subtitles.sab.esqueleto_passo",
+    "sounds": [
+      "sab:esqueleto/passo1",
+      "sab:esqueleto/passo2",
+      "sab:esqueleto/passo3"
+    ]
+  },
+  "esqueleto_canto": {
+    "subtitle": "subtitles.sab.esqueleto_canto",
+    "sounds": [
+      "sab:esqueleto/canto1",
+      "sab:esqueleto/canto2"
+    ]
+  },
+  "esqueleto_alerta": {
+    "subtitle": "subtitles.sab.esqueleto_alerta",
+    "sounds": [
+      "sab:esqueleto/alerta"
+    ]
+  },
+  "esqueleto_espada_ar": {
+    "subtitle": "subtitles.sab.esqueleto_espada_ar",
+    "sounds": [
+      "sab:esqueleto/espada_ar"
+    ]
+  },
+  "esqueleto_espada_chao": {
+    "subtitle": "subtitles.sab.esqueleto_espada_chao",
+    "sounds": [
+      "sab:esqueleto/espada_chao"
+    ]
+  },
+  "esqueleto_escudo_ar": {
+    "subtitle": "subtitles.sab.esqueleto_escudo_ar",
+    "sounds": [
+      "sab:esqueleto/escudo_ar"
+    ]
+  },
+  "esqueleto_escudada": {
+    "subtitle": "subtitles.sab.esqueleto_escudada",
+    "sounds": [
+      "sab:esqueleto/escudada"
+    ]
+  },
+  "esqueleto_bloqueio": {
+    "subtitle": "subtitles.sab.esqueleto_bloqueio",
+    "sounds": [
+      "sab:esqueleto/bloqueio1",
+      "sab:esqueleto/bloqueio2"
+    ]
+  },
+  "esqueleto_guarda_abre": {
+    "subtitle": "subtitles.sab.esqueleto_guarda_abre",
+    "sounds": [
+      "sab:esqueleto/guarda_abre"
+    ]
+  },
+  "esqueleto_dor": {
+    "subtitle": "subtitles.sab.esqueleto_dor",
+    "sounds": [
+      "sab:esqueleto/dor1",
+      "sab:esqueleto/dor2"
+    ]
+  },
+  "esqueleto_morte": {
+    "subtitle": "subtitles.sab.esqueleto_morte",
+    "sounds": [
+      "sab:esqueleto/morte"
+    ]
   }
 }

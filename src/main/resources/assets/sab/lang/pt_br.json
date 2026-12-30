@@ -263,5 +263,16 @@
   "message.sab.framer.tip.3": "Para voltar, procure a moldura grande, na vila de lá.",
   "message.sab.framer.tip.4": "Medir duas vezes, pintar uma só.",
   "message.sab.framer.no_village": "Nenhuma vila por perto",
-  "message.sab.framer.looking": "Vila encontrada. Procurando a casa do Moldureiro..."
+  "message.sab.framer.looking": "Vila encontrada. Procurando a casa do Moldureiro...",
+  "subtitles.sab.esqueleto_passo": "Passos de osso",
+  "subtitles.sab.esqueleto_canto": "Esqueleto Guarda chocalha",
+  "subtitles.sab.esqueleto_alerta": "Esqueleto Guarda bate no escudo",
+  "subtitles.sab.esqueleto_espada_ar": "Espada de osso",
+  "subtitles.sab.esqueleto_espada_chao": "Espada bate no chão",
+  "subtitles.sab.esqueleto_escudo_ar": "Esqueleto Guarda avança",
+  "subtitles.sab.esqueleto_escudada": "Escudada",
+  "subtitles.sab.esqueleto_bloqueio": "Golpe no escudo",
+  "subtitles.sab.esqueleto_guarda_abre": "Guarda aberta",
+  "subtitles.sab.esqueleto_dor": "Esqueleto Guarda se machuca",
+  "subtitles.sab.esqueleto_morte": "Esqueleto Guarda desmonta"
 }
