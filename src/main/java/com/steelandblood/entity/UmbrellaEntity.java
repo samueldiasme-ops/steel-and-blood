@@ -5,8 +5,6 @@ import java.util.List;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -63,7 +61,7 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 	@Override
 	protected void tickDeath() {
 		setNoGravity(false); // sem vida, ela despenca
-		Tumble.tick(this, Blocks.PINK_WOOL.defaultBlockState(), SoundEvents.WOOL_FALL, 0.9F);
+		Tumble.tick(this, Tumble.dust("pink_wool"), ModEntities.BED_BLANKET, 0.9F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

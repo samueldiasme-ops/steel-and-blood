@@ -2,6 +2,8 @@ package com.steelandblood.entity;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +21,11 @@ public final class Tumble {
 	public static final int HIT = 13;
 
 	private Tumble() {
+	}
+
+	/** Bloco que dá a cor da poeira. */
+	static BlockState dust(String block) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(block)).defaultBlockState();
 	}
 
 	/** Troca do tickDeath comum; vale no servidor e no cliente. */
