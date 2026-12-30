@@ -628,7 +628,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.JAMES, 0, 1.6, 180, "z2-james");
 		check("James está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, b -> true).size()) == 1, "chefe");
 		server.runOnServer(s -> keeper(s).discard());
-		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.POLVO, 0, 2.6, 180, "z3-polvo");
+		touchDrawing(com.steelandblood.block.BossDrawingBlock.Boss.POLVO, -2.6, 0, -90, "z3-polvo");
 		check("o Polvo está de volta", server.computeOnServer(s -> player(s).level().getEntities(ModEntities.OCTOPUS, b -> true).size()) == 1, "chefe");
 		hold(ModItems.KEEPER_LANTERN, true);
 		tp(HOME.x, HOME.y + 0.1, HOME.z + 15, 180, 0);
