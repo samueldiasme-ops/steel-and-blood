@@ -122,8 +122,8 @@ public class AjustesClientTest implements FabricClientGameTest {
 			context.takeScreenshot("q" + mark + "-queda");
 		}
 
-		// o Esqueleto Guarda desmonta osso por osso e leva mais tempo
-		context.waitTicks(50);
+		// o Esqueleto Guarda e o Papa-Sonhos têm mortes próprias, mais longas
+		context.waitTicks(82);
 		check("e somem depois da queda", alive() == 0, alive() + " corpos");
 	}
 

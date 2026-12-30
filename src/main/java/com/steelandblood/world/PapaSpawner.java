@@ -13,8 +13,8 @@ import com.steelandblood.entity.PapaSonhosEntity;
 
 /** Mantém alguns Papa-Sonhos rondando quem anda pela Noite sem Fim. */
 final class PapaSpawner {
-	private static final int EVERY = 160;
-	private static final int LIMIT = 5;
+	private static final int EVERY = 240;
+	private static final int LIMIT = 3;
 
 	private PapaSpawner() {
 	}

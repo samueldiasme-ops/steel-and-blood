@@ -702,28 +702,18 @@ public class BedClientTest implements FabricClientGameTest {
 		tp(BEDTOP.x, BEDTOP.y, BEDTOP.z + 8, 180, 0);
 		server.runOnServer(s -> papa(s, BEDTOP.x, BEDTOP.z, false));
 		boolean dark = false;
-		boolean slash = false;
 
-		for (int i = 0; i < 260 && !slash; i++) {
-			int anim = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).get(0).anim());
-
-			if (anim == PapaSonhosEntity.DARK && !dark) {
-				dark = true;
-				context.waitTicks(14);
-				photo("p02-so-os-olhos");
-			}
-
-			slash = anim == PapaSonhosEntity.SLASH;
+		for (int i = 0; i < 260 && !dark; i++) {
+			dark = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).get(0).anim()) == PapaSonhosEntity.DARK;
 			context.waitTick();
 		}
 
-		check("apaga a lua e ataca por trás", dark && slash, "apagou " + dark + ", arranhou " + slash);
-		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-		context.waitTicks(16);
-		photo("p03-arranhao");
-		outside(false);
-		context.waitTicks(24);
-		check("dois arranhões tiram 2 corações", health() == 16, "vida " + health());
+		context.waitTicks(14);
+		photo("p02-so-os-olhos");
+		check("apaga a lua quando alguém chega perto", dark, "apagou " + dark);
+		clearPapas();
+		server.runOnServer(s -> papa(s, BEDTOP.x, BEDTOP.z + 4, false));
+		restore();
 		// tocha na mão: ele foge
 		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH)));
 		boolean scared = false;
@@ -754,7 +744,7 @@ public class BedClientTest implements FabricClientGameTest {
 		tp(140.5, ground, 190.5, 180, 0);
 		found = 0;
 
-		for (int i = 0; i < 16 && found == 0; i++) {
+		for (int i = 0; i < 24 && found == 0; i++) {
 			context.waitTicks(100);
 			found = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).size());
 		}

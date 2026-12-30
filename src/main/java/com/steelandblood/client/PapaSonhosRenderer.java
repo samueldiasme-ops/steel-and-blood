@@ -22,7 +22,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 	private static final Identifier GOLD = SteelAndBlood.id("textures/entity/papa_sonhos_dourado.png");
 	private static final Identifier GOLD_GLOW = SteelAndBlood.id("textures/entity/papa_sonhos_dourado_glow.png");
 	/** Grupos de peças do modelo: corpo, olhos, lua acesa e lua apagada. */
-	private static final int BODY = 1;
+	private static final int BODY = 1 << 1;
 	private static final int EYES = 1 << 2;
 	private static final int MOON_ON = 1 << 3;
 	private static final int MOON_OFF = 1 << 4;
@@ -34,7 +34,10 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		float time;
 		float yaw;
 		boolean hurt;
-		float fall;
+		/** Pose anterior e quanto ela ainda pesa, para emendar as animações. */
+		int before;
+		float beforeTime;
+		float blend;
 		boolean golden;
 		int groups;
 	}
@@ -59,16 +62,31 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		super.extractRenderState(entity, state, partial);
 		state.anim = entity.anim();
 		state.time = entity.animTime(partial);
-		state.fall = Fall.time(entity, partial);
-		state.time -= state.fall;
+		state.before = entity.previousAnim();
+		state.beforeTime = entity.previousTime();
+		state.blend = 1 - Math.min(1, state.time / 4);
+		float death = Fall.time(entity, partial);
+
+		if (death > 0) {
+			state.before = state.anim;
+			state.beforeTime = state.time - death;
+			state.anim = PapaSonhosEntity.DEATH;
+			state.time = death;
+			state.blend = 1 - Math.min(1, death / 3);
+		}
+
 		state.yaw = entity.getViewYRot(partial);
 		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0 && entity.deathTime < 8;
 		state.golden = entity.isGolden();
 		boolean blink = state.time % 22 < 2;
-		state.groups = state.fall > 0 ? BODY | EYES | (state.fall < 10 && state.fall % 4 < 2 ? MOON_ON : MOON_OFF)
-				: entity.isVanished(partial) ? blink ? 0 : EYES
-				: BODY | EYES | (state.anim == PapaSonhosEntity.DARK ? MOON_OFF : MOON_ON);
-		int glow = state.golden ? 15 : 11;
+		boolean moon = switch (state.anim) {
+			case PapaSonhosEntity.FLOAT, PapaSonhosEntity.GLIDE, PapaSonhosEntity.COVER -> true;
+			// solta no chão, a lua ainda pisca antes de apagar de vez
+			case PapaSonhosEntity.DEATH -> state.time < 2 || state.time > 83 && state.time < 92 && (int) (state.time * 0.8F) % 3 != 0;
+			default -> false;
+		};
+		state.groups = death <= 0 && entity.isVanished(partial) ? blink ? 0 : EYES : BODY | EYES | (moon ? MOON_ON : MOON_OFF);
+		int glow = state.golden ? 15 : 9;
 		state.lightCoords = state.lightCoords & ~0xFF | Math.max(glow, state.lightCoords >> 4 & 15) << 4;
 	}
 
@@ -80,11 +98,19 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 
 		PartModel m = model;
 		float[] parts = m.pose(state.anim, state.time);
+
+		if (state.blend > 0) {
+			float[] before = m.pose(state.before, state.beforeTime);
+
+			for (int i = 0; i < parts.length; i++) {
+				parts[i] += (before[i] - parts[i]) * state.blend;
+			}
+		}
+
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
-		Fall.apply(pose, state.fall, 0.5F);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(state.golden ? GOLD : TEXTURE),
 				(entry, consumer) -> m.emit(parts, state.groups, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(state.golden ? GOLD_GLOW : GLOW),
