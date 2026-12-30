@@ -107,6 +107,9 @@ public class PapaSonhosEntity extends Monster {
 	private int brave;
 	private int stalkTicks;
 	private int stared;
+	/** Tempo rastejando sem ser visto e o mais perto que chegou: se travar no caminho, reaparece adiante. */
+	private int unseen;
+	private double closest;
 	private boolean watched;
 	private float holdDamage;
 	private int holdLook;
@@ -424,7 +427,9 @@ public class PapaSonhosEntity extends Monster {
 			return;
 		}
 
-		behind(level, target);
+		behind(level, target, 10);
+		unseen = 0;
+		closest = distanceTo(target);
 		face(target.position());
 		stalkTicks = 0;
 		stared = 0;
@@ -435,8 +440,12 @@ public class PapaSonhosEntity extends Monster {
 	}
 
 	/** Reaparece longe, nas costas do jogador; se não couber ali, tenta dos lados e mais perto. */
-	private void behind(ServerLevel level, LivingEntity target) {
+	private void behind(ServerLevel level, LivingEntity target, double farthest) {
 		for (double distance : new double[] { 10, 8, 6, 4, 2.5 }) {
+			if (distance > farthest) {
+				continue;
+			}
+
 			for (int turn : new int[] { 0, 30, -30, 60, -60, 95, -95 }) {
 				Vec3 back = Vec3.directionFromRotation(0, target.getYRot() + 180 + turn).scale(distance);
 
@@ -530,6 +539,19 @@ public class PapaSonhosEntity extends Monster {
 
 		if (tickCount % 5 == 0 || getNavigation().isDone()) {
 			getNavigation().moveTo(target, 2.0);
+		}
+
+		if (distance < closest - 0.8) {
+			closest = distance;
+			unseen = 0;
+		} else if (++unseen > 24) {
+			// árvore ou pedra no caminho: some na sombra e surge mais perto
+			unseen = 0;
+			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.6, getZ(), 14, 0.4, 0.9, 0.4, 0.02);
+			behind(level, target, Math.max(2.5, distance - 1.5));
+			face(target.position());
+			closest = distanceTo(target);
+			sound(ModEntities.PAPA_BREATH, 0.9F, 1.0F);
 		}
 
 		if (ticks % 6 == 1) {
@@ -689,10 +711,11 @@ public class PapaSonhosEntity extends Monster {
 				|| stack.is(Items.LANTERN) || stack.is(Items.SOUL_LANTERN);
 	}
 
+	/** Tochas e fogueiras. As lanternas penduradas pelo bosque são do lugar dele, e não o assustam. */
 	private static boolean isLight(BlockState state) {
 		return state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) || state.is(Blocks.SOUL_TORCH)
 				|| state.is(Blocks.SOUL_WALL_TORCH) || state.is(Blocks.COPPER_TORCH) || state.is(Blocks.COPPER_WALL_TORCH)
-				|| state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN) || state.is(Blocks.CAMPFIRE);
+				|| state.is(Blocks.CAMPFIRE);
 	}
 
 	/** Tocha acesa por perto, no chão ou na mão de alguém. */

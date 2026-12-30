@@ -319,13 +319,18 @@ public class PapaClientTest implements FabricClientGameTest {
 			heal();
 			tp(0.5, 0.5, 180, 0);
 			int now = -1;
+			StringBuilder path = new StringBuilder();
 
 			for (int i = 0; i < 700 && now != PapaSonhosEntity.SLASH && now != PapaSonhosEntity.DEVOUR; i++) {
 				context.waitTick();
 				now = anim();
+
+				if (i % 40 == 0) {
+					path.append(now).append('@').append(Math.round(distance())).append(' ');
+				}
 			}
 
-			System.out.println("SABTEST OK    rodada " + round + " no bosque: gesto " + now + ", a " + distance() + " blocos");
+			System.out.println("SABTEST OK    rodada " + round + " no bosque: " + path + "gesto " + now + ", a " + distance() + " blocos");
 			reached += now == PapaSonhosEntity.SLASH || now == PapaSonhosEntity.DEVOUR ? 1 : 0;
 
 			if (now == PapaSonhosEntity.DEVOUR && !photographed) {
