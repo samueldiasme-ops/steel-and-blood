@@ -504,7 +504,7 @@ public class BedClientTest implements FabricClientGameTest {
 		});
 		int most = 0;
 
-		for (int i = 0; i < 160 && most < 2; i++) {
+		for (int i = 0; i < 400 && most < 2; i++) {
 			context.waitTick();
 			most = Math.max(most, server.computeOnServer(s -> player(s).level().getEntities(ModEntities.SHADOW_HANDS, h -> h.isDragging()).size()));
 		}

@@ -742,8 +742,8 @@ public final class PainterVillage {
 	/** Caminho de terra da porta até a rua da vila, acompanhando o terreno. */
 	private static void path(ServerLevel level, BlockPos from, int[] street, Direction facing, boolean sandy) {
 		java.util.Random random = new java.util.Random(from.asLong());
-		double x = from.getX() + 0.5;
-		double z = from.getZ() + 0.5;
+		double x = from.getX() + 0.5 - facing.getStepX() * 2;
+		double z = from.getZ() + 0.5 - facing.getStepZ() * 2;
 		// sai reto da porta e vira aos poucos para a rua
 		double dirX = facing.getStepX();
 		double dirZ = facing.getStepZ();
@@ -757,7 +757,7 @@ public final class PainterVillage {
 				break;
 			}
 
-			double turn = step < 3 ? 0 : 0.3;
+			double turn = step < 5 ? 0 : 0.3;
 			dirX += (dx / far - dirX) * turn;
 			dirZ += (dz / far - dirZ) * turn;
 			double size = Math.max(0.2, Math.sqrt(dirX * dirX + dirZ * dirZ));
