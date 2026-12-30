@@ -6,7 +6,7 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.steelandblood.test.MarujoClientTest"
+      "com.steelandblood.test.LakeClientTest"
     ]
   }
 }

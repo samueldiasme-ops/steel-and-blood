@@ -319,20 +319,20 @@ public class MarujoClientTest implements FabricClientGameTest {
 		System.out.println("SABTEST OK    praia " + base);
 		tp(0.5, 0.5, 180, -4);
 		context.waitTicks(40);
-		spawn(-9);
+		spawn(-4);
 		server.runOnServer(s -> {
 			ServerLevel level = player(s).level();
 
 			for (int i = -1; i <= 1; i += 2) {
 				SailorEntity mob = ModEntities.SAILOR.create(level, EntitySpawnReason.COMMAND);
-				mob.snapTo(base.getX() + i * 4, base.getY(), base.getZ() - 7, 0, 0);
+				mob.snapTo(base.getX() + 0.5 + i * 2.8, base.getY(), base.getZ() - 3, 0, 0);
 				level.addFreshEntity(mob);
 			}
 		});
 		context.waitTicks(15);
 		context.takeScreenshot("l1-tres-na-praia");
 		server.runCommand("kill @e[type=sab:marujo_da_garrafa]");
-		spawn(-9);
+		spawn(-6);
 		server.runCommand("gamemode survival @p");
 		int corks = 0;
 		int rolls = 0;
