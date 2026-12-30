@@ -39,6 +39,12 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		float yaw;
 		boolean hurt;
 		float fall;
+		/** Pose anterior e quanto ela ainda pesa. */
+		int before;
+		float beforeTime;
+		float blend;
+		int groups;
+		boolean burnt;
 		/** Lugar do raio, relativo ao mob; nulo quando não há. */
 		Vec3 mark;
 	}
@@ -69,11 +75,22 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		state.fall = Fall.time(mob, partial);
 		state.time -= state.fall;
 		state.mark = null;
+		state.blend = 0;
+		state.groups = ~0;
+		state.burnt = false;
 	}
 
 	/** Giro extra do corpo nesta animação. */
 	float lean(State state) {
 		return 0;
+	}
+
+	Identifier texture(State state) {
+		return texture;
+	}
+
+	Identifier glow(State state) {
+		return glow;
 	}
 
 	@Override
@@ -84,22 +101,32 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 
 		PartModel m = model;
 		float[] parts = m.pose(state.anim, state.time);
+
+		if (state.blend > 0) {
+			float[] before = m.pose(state.before, state.beforeTime);
+
+			for (int i = 0; i < parts.length; i++) {
+				parts[i] += (before[i] - parts[i]) * state.blend;
+			}
+		}
+
+		int groups = state.groups;
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw + lean(state));
 		Fall.apply(pose, state.fall, thickness);
 		pose.scale(size, size, size);
-		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture),
-				(entry, consumer) -> m.emit(parts, ~0, entry, consumer, state.lightCoords, overlay, false));
-		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(glow),
-				(entry, consumer) -> m.emit(parts, ~0, entry, consumer, 0xF000F0, overlay, true));
+		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture(state)),
+				(entry, consumer) -> m.emit(parts, groups, entry, consumer, state.lightCoords, overlay, false));
+		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(glow(state)),
+				(entry, consumer) -> m.emit(parts, groups, entry, consumer, 0xF000F0, overlay, true));
 		pose.popPose();
 		super.submit(state, pose, collector, camera);
 	}
 
 	static class Umbrella extends LakeMobRenderer<UmbrellaEntity> {
 		Umbrella(EntityRendererProvider.Context context) {
-			super(context, "guarda_chuva", UmbrellaEntity.FILES, 0.8F, 0.9F);
+			super(context, "guarda_chuva", UmbrellaEntity.FILES, 0.78F, 0.9F);
 		}
 
 		@Override
@@ -107,13 +134,51 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 			return super.getBoundingBoxForCulling(mob, partial).inflate(16);
 		}
 
+		private static final Identifier BURNT = SteelAndBlood.id("textures/entity/guarda_chuva_queimado.png");
+		private static final Identifier BURNT_GLOW = SteelAndBlood.id("textures/entity/guarda_chuva_queimado_glow.png");
+		/** Grupos de peças: 1 pano e varetas, 2 rosto aceso, 3 rosto apagado, 4 faíscas. */
+		private static final int LIT = 1 << 1 | 1 << 2 | 1 << 4;
+		private static final int DARK = 1 << 1 | 1 << 3 | 1 << 4;
+
 		@Override
 		public void extractRenderState(UmbrellaEntity mob, State state, float partial) {
 			super.extractRenderState(mob, state, partial);
+			float death = state.fall;
+			state.time += death;
+			// ela tem a própria morte: não tomba como os outros
+			state.fall = 0;
+			state.groups = LIT;
+			state.before = mob.previousAnim();
+			state.beforeTime = mob.previousTime();
+			state.blend = 1 - Math.min(1, state.time / 3);
 
-			if (state.anim == UmbrellaEntity.ZAP && mob.isAlive() && state.time < UmbrellaEntity.WARNING + 4) {
+			if (death > 0) {
+				state.before = state.anim;
+				state.beforeTime = state.time - death;
+				state.anim = UmbrellaEntity.DEATH;
+				state.time = death;
+				state.blend = 1 - Math.min(1, death / 3);
+				state.burnt = death > UmbrellaEntity.STRUCK + 1;
+				// o rosto ainda acende duas vezes, bem fraco
+				boolean flicker = death > 52.4F && death < 53.6F || death > 54.8F && death < 56;
+				state.groups = !state.burnt || flicker ? LIT : DARK;
+
+				if (death >= UmbrellaEntity.STRUCK && death < UmbrellaEntity.STRUCK + 4) {
+					state.mark = new Vec3(0, 1.2, 0);
+				}
+			} else if (state.anim == UmbrellaEntity.ZAP && state.time < UmbrellaEntity.WARNING + 4) {
 				state.mark = mob.mark().subtract(mob.getPosition(partial));
 			}
+		}
+
+		@Override
+		Identifier texture(State state) {
+			return state.burnt ? BURNT : super.texture(state);
+		}
+
+		@Override
+		Identifier glow(State state) {
+			return state.burnt ? BURNT_GLOW : super.glow(state);
 		}
 
 		@Override
@@ -124,7 +189,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 				return;
 			}
 
-			if (state.time < UmbrellaEntity.WARNING) {
+			if (state.anim == UmbrellaEntity.ZAP && state.time < UmbrellaEntity.WARNING) {
 				Rings.dots(pose, collector, state.mark, (float) UmbrellaEntity.BOLT_RADIUS, state.time * 2, 0xFFFFE45A);
 			} else {
 				bolt(pose, collector, state.mark, (int) state.time);

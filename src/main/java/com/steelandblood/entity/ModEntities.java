@@ -272,6 +272,12 @@ public final class ModEntities {
 	public static final SoundEvent GUARD_HURT = register("esqueleto_dor");
 	public static final SoundEvent GUARD_DEATH = register("esqueleto_morte");
 	public static final SoundEvent UMBRELLA_HUM = register("guarda_canto");
+	public static final SoundEvent UMBRELLA_TWIRL = register("guarda_gira");
+	public static final SoundEvent UMBRELLA_FOLD = register("guarda_fecha");
+	public static final SoundEvent UMBRELLA_DIVE = register("guarda_mergulho");
+	public static final SoundEvent UMBRELLA_STICK = register("guarda_crava");
+	public static final SoundEvent UMBRELLA_TUG = register("guarda_presa");
+	public static final SoundEvent UMBRELLA_POP = register("guarda_abre");
 	public static final SoundEvent UMBRELLA_WARN = register("guarda_aviso");
 	public static final SoundEvent UMBRELLA_BOLT = register("guarda_raio");
 	public static final SoundEvent UMBRELLA_HURT = register("guarda_dor");

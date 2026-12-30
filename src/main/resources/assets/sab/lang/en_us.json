@@ -197,7 +197,7 @@
   "subtitles.sab.guarda_aviso": "Lightning is coming",
   "subtitles.sab.guarda_raio": "Lightning",
   "subtitles.sab.guarda_dor": "Living Umbrella hurts",
-  "subtitles.sab.guarda_morte": "Living Umbrella folds",
+  "subtitles.sab.guarda_morte": "Living Umbrella dies",
   "subtitles.sab.marujo_passo": "Tiny crab steps",
   "subtitles.sab.marujo_belisco": "Crab pinch",
   "subtitles.sab.marujo_rolha": "Cork pops",
@@ -281,5 +281,15 @@
   "subtitles.sab.papa_abre": "Mask opens",
   "subtitles.sab.papa_agarra": "Dream Eater grabs",
   "subtitles.sab.papa_morde": "Bite",
-  "message.sab.papa_grab": "Hit it to break free!"
+  "message.sab.papa_grab": "Hit it to break free!",
+  "subtitles.sab.guarda_gira": "Living Umbrella twirls",
+  "subtitles.sab.guarda_fecha": "An umbrella snaps shut",
+  "subtitles.sab.guarda_mergulho": "Living Umbrella dives",
+  "subtitles.sab.guarda_crava": "A tip sticks in the ground",
+  "subtitles.sab.guarda_presa": "Living Umbrella tugs",
+  "subtitles.sab.guarda_abre": "An umbrella pops open",
+  "death.attack.sab.estocada_viva": "%1$s was skewered by the Living Umbrella",
+  "death.attack.sab.estocada_viva.player": "%1$s was skewered by the Living Umbrella",
+  "biome.sab.lago.calmo": "The storm has passed",
+  "biome.sab.lago.tempestade": "The storm is back"
 }

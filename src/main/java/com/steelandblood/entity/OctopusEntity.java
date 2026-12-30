@@ -45,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.item.ModItems;
 import com.steelandblood.world.DrainArena;
+import com.steelandblood.world.Storm;
 
 /**
  * O Polvo do Ralo, chefe do Lago Fundo. Fica preso no ralo no meio de uma arena de água cuja corrente
@@ -883,6 +884,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 			DrainArena.refill(level, anchor(), 99, 9);
 			DrainArena.plug(level, anchor());
 			DrainArena.openGate(level, anchor());
+			Storm.clear(level);
 			remove(RemovalReason.KILLED);
 		}
 	}

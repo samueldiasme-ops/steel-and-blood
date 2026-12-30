@@ -419,37 +419,6 @@
       "sab:faroleiro/mare"
     ]
   },
-  "guarda_canto": {
-    "subtitle": "subtitles.sab.guarda_canto",
-    "sounds": [
-      "sab:guarda/canto1",
-      "sab:guarda/canto2"
-    ]
-  },
-  "guarda_aviso": {
-    "subtitle": "subtitles.sab.guarda_aviso",
-    "sounds": [
-      "sab:guarda/aviso"
-    ]
-  },
-  "guarda_raio": {
-    "subtitle": "subtitles.sab.guarda_raio",
-    "sounds": [
-      "sab:guarda/raio"
-    ]
-  },
-  "guarda_dor": {
-    "subtitle": "subtitles.sab.guarda_dor",
-    "sounds": [
-      "sab:guarda/dor"
-    ]
-  },
-  "guarda_morte": {
-    "subtitle": "subtitles.sab.guarda_morte",
-    "sounds": [
-      "sab:guarda/morte"
-    ]
-  },
   "marujo_passo": {
     "subtitle": "subtitles.sab.marujo_passo",
     "sounds": [
@@ -691,6 +660,75 @@
     "subtitle": "subtitles.sab.papa_morte",
     "sounds": [
       "sab:papa/morte"
+    ]
+  },
+  "guarda_canto": {
+    "subtitle": "subtitles.sab.guarda_canto",
+    "sounds": [
+      "sab:guarda/canto1",
+      "sab:guarda/canto2"
+    ]
+  },
+  "guarda_gira": {
+    "subtitle": "subtitles.sab.guarda_gira",
+    "sounds": [
+      "sab:guarda/gira"
+    ]
+  },
+  "guarda_aviso": {
+    "subtitle": "subtitles.sab.guarda_aviso",
+    "sounds": [
+      "sab:guarda/aviso"
+    ]
+  },
+  "guarda_raio": {
+    "subtitle": "subtitles.sab.guarda_raio",
+    "sounds": [
+      "sab:guarda/raio"
+    ]
+  },
+  "guarda_fecha": {
+    "subtitle": "subtitles.sab.guarda_fecha",
+    "sounds": [
+      "sab:guarda/fecha"
+    ]
+  },
+  "guarda_mergulho": {
+    "subtitle": "subtitles.sab.guarda_mergulho",
+    "sounds": [
+      "sab:guarda/mergulho"
+    ]
+  },
+  "guarda_crava": {
+    "subtitle": "subtitles.sab.guarda_crava",
+    "sounds": [
+      "sab:guarda/crava"
+    ]
+  },
+  "guarda_presa": {
+    "subtitle": "subtitles.sab.guarda_presa",
+    "sounds": [
+      "sab:guarda/presa1",
+      "sab:guarda/presa2"
+    ]
+  },
+  "guarda_abre": {
+    "subtitle": "subtitles.sab.guarda_abre",
+    "sounds": [
+      "sab:guarda/abre"
+    ]
+  },
+  "guarda_dor": {
+    "subtitle": "subtitles.sab.guarda_dor",
+    "sounds": [
+      "sab:guarda/dor1",
+      "sab:guarda/dor2"
+    ]
+  },
+  "guarda_morte": {
+    "subtitle": "subtitles.sab.guarda_morte",
+    "sounds": [
+      "sab:guarda/morte"
     ]
   }
 }
