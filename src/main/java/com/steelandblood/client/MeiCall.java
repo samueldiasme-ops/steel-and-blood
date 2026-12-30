@@ -147,7 +147,8 @@ public final class MeiCall {
 
 		if (voice == null && closing == 0 && ticks < lines.length && ticks > 1 && shown[ticks] > 0 && shown[ticks - 1] == 0) {
 			client.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-					lines[ticks] % 3 == 1 ? net.minecraft.sounds.SoundEvents.VILLAGER_YES : net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, 0.72F + lines[ticks] % 4 * 0.05F, 0.5F));
+					net.minecraft.core.Holder.direct(lines[ticks] % 3 == 1 ? net.minecraft.sounds.SoundEvents.VILLAGER_YES
+							: net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT), 0.72F + lines[ticks] % 4 * 0.05F, 0.5F));
 		}
 
 		// a apresentação do chefe e a morte do jogador encerram a conversa
