@@ -113,10 +113,14 @@ public class AjustesClientTest implements FabricClientGameTest {
 		for (int mark : marks) {
 			context.waitTicks(mark - now);
 			now = mark;
+
+			if (mark == 12) {
+				check("eles tombam em vez de sumir", alive() == 5, alive() + " corpos no chão");
+			}
+
 			context.takeScreenshot("q" + mark + "-queda");
 		}
 
-		check("eles tombam em vez de sumir", alive() == 5, alive() + " corpos no chão");
 		context.waitTicks(20);
 		check("e somem depois da queda", alive() == 0, alive() + " corpos");
 	}
