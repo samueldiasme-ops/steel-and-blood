@@ -149,6 +149,8 @@ public final class PainterVillage {
 			}
 
 			for (StructureStart start : chunk.getAllStarts().values()) {
+				System.out.println("SABTEST OK    inicio " + start.getChunkPos() + " " + start.getPieces().size() + " " + isVillage(level, start) + " " + start.getStructure());
+
 				if (!start.getPieces().isEmpty() && isVillage(level, start)) {
 					WAITING.putIfAbsent(start.getChunkPos().pack(), new Waiting(start));
 				}
@@ -290,6 +292,8 @@ public final class PainterVillage {
 				loaded += level.hasChunk(x, z) ? 1 : 0;
 			}
 		}
+
+		System.out.println("SABTEST OK    volta " + level.getServer().getTickCount() + " " + box + " " + loaded + "/" + total + " " + waiting.tries);
 
 		if (loaded < total * 0.45) {
 			return false;
