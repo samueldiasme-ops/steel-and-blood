@@ -289,5 +289,7 @@
   "subtitles.sab.guarda_presa": "Guarda-Chuva-Viva puxa",
   "subtitles.sab.guarda_abre": "Guarda-chuva abre de estalo",
   "death.attack.sab.estocada_viva": "%1$s foi espetado pela Guarda-Chuva-Viva",
-  "death.attack.sab.estocada_viva.player": "%1$s foi espetado pela Guarda-Chuva-Viva"
+  "death.attack.sab.estocada_viva.player": "%1$s foi espetado pela Guarda-Chuva-Viva",
+  "biome.sab.lago.calmo": "A tempestade passou",
+  "biome.sab.lago.tempestade": "A tempestade voltou"
 }

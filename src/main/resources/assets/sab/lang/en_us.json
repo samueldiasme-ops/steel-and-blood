@@ -289,5 +289,7 @@
   "subtitles.sab.guarda_presa": "Living Umbrella tugs",
   "subtitles.sab.guarda_abre": "An umbrella pops open",
   "death.attack.sab.estocada_viva": "%1$s was skewered by the Living Umbrella",
-  "death.attack.sab.estocada_viva.player": "%1$s was skewered by the Living Umbrella"
+  "death.attack.sab.estocada_viva.player": "%1$s was skewered by the Living Umbrella",
+  "biome.sab.lago.calmo": "The storm has passed",
+  "biome.sab.lago.tempestade": "The storm is back"
 }

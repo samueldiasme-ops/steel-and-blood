@@ -67,11 +67,13 @@ public class LakeClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
 			scenery();
+			storm();
 			jamesCall();
 			keeper();
 			lantern();
 			octopus();
 			octopusDeath();
+			calm();
 			recall();
 			mobs();
 			items();
@@ -655,6 +657,75 @@ public class LakeClientTest implements FabricClientGameTest {
 		photo(name + "-2-vazio");
 	}
 
+	private float rain() {
+		return context.computeOnClient(c -> c.level.getRainLevel(1));
+	}
+
+	/** Colunas de chuva em volta do jogador: dentro e fora do lago. */
+	private int[] columns() {
+		return context.computeOnClient(c -> {
+			int[] wet = new int[2];
+
+			for (int dx = -60; dx <= 60; dx += 4) {
+				for (int dz = -60; dz <= 60; dz += 4) {
+					BlockPos at = c.player.blockPosition().offset(dx, 0, dz);
+
+					if (c.level.getPrecipitationAt(at) != net.minecraft.world.level.biome.Biome.Precipitation.NONE) {
+						wet[com.steelandblood.world.Storm.isOver(at.getX(), at.getZ()) ? 0 : 1]++;
+					}
+				}
+			}
+
+			return wet;
+		});
+	}
+
+	private void storm() {
+		server.runCommand("gamemode creative @p");
+		server.runCommand("weather clear");
+		tp(724, 80, 262, 180, 5);
+		context.waitTicks(120);
+		check("no Lago Fundo é sempre tempestade", rain() > 0.95F && context.computeOnClient(c -> c.level.isThundering()), "chuva " + rain());
+		photo("w1-tempestade");
+		int[] wet = columns();
+		check("a chuva cai só no lago", wet[0] > 100 && wet[1] == 0, wet[0] + " colunas no lago, " + wet[1] + " fora");
+		boolean flash = false;
+
+		for (int i = 0; i < 1600 && !flash; i++) {
+			context.waitTick();
+			flash = context.computeOnClient(c -> {
+				for (var entity : c.level.entitiesForRendering()) {
+					if (entity instanceof net.minecraft.world.entity.LightningBolt) {
+						return true;
+					}
+				}
+
+				return false;
+			});
+		}
+
+		photo("w2-raio-ao-longe");
+		check("cai raio ao longe", flash, "");
+		tp(400, 110, 400, 180, 10);
+		context.waitTicks(100);
+		check("fora do lago não chove", rain() < 0.05F, "chuva " + rain());
+	}
+
+	private void calm() {
+		check("o Polvo morreu: a tempestade acaba", com.steelandblood.world.Storm.isCalm(), "");
+		context.waitTicks(190);
+		check("e o céu abre", rain() < 0.05F, "chuva " + rain());
+		server.runCommand("gamemode creative @p");
+		tp(724, 80, 262, 180, 5);
+		context.waitTicks(40);
+		photo("w3-calmaria");
+		server.runCommand("weather thunder");
+		context.waitTicks(150);
+		check("não chove mais no lago, nem quando chove no mundo", rain() < 0.05F && columns()[0] == 0, "chuva " + rain());
+		server.runCommand("weather clear");
+		context.waitTicks(140);
+	}
+
 	private void recall() {
 		outside(false);
 		server.runOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(DRAIN).inflate(30)).forEach(ItemEntity::discard));
@@ -666,6 +737,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		hold(ModItems.KEEPER_LANTERN, true);
 		tp(HOME.x, HOME.y + 0.1, HOME.z + 15, 180, 0);
 		context.waitTicks(14);
+		check("com o Polvo de volta, a tempestade volta", !com.steelandblood.world.Storm.isCalm(), "");
 		check("chamado de volta, tem a cena", context.computeOnClient(c -> BossCutscene.active()), "câmera");
 		photo("z3-polvo-3-cena");
 		context.waitTicks(240);

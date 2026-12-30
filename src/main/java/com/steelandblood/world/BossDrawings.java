@@ -149,6 +149,7 @@ public final class BossDrawings {
 			case POLVO -> {
 				DrainArena.unplug(level, arena);
 				DrainArena.place(level, arena);
+				Storm.gather(level);
 			}
 			case JAMES -> KeeperArena.place(level, arena);
 		}

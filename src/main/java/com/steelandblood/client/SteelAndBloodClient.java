@@ -48,6 +48,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		BossCutscene.initialize();
 		MeiCall.initialize();
 		Sunrise.initialize();
+		StormSky.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 	}

@@ -158,6 +158,8 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 				}
 			}
 
+			// na beirada da área olhada, o apoio pode estar do lado de fora
+			solid.removeIf(at -> Math.abs(at.getX() - door.getX()) > r - 3 || Math.abs(at.getZ() - door.getZ()) > r - 3);
 			return new ArrayList<>(solid);
 		});
 		String what = loose.isEmpty() ? "" : server.computeOnServer(s -> loose.stream().limit(6)

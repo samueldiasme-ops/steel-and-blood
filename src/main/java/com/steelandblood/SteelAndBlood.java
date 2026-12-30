@@ -12,6 +12,7 @@ import com.steelandblood.world.ForgeArena;
 import com.steelandblood.world.ForgeCave;
 import com.steelandblood.world.MeiCalls;
 import com.steelandblood.world.Morning;
+import com.steelandblood.world.Storm;
 import com.steelandblood.world.PaintedKingdom;
 import com.steelandblood.block.ModBlocks;
 import com.steelandblood.entity.FerreiroEntity;
@@ -41,6 +42,7 @@ public class SteelAndBlood implements ModInitializer {
 		com.steelandblood.world.DreamPaintings.initialize();
 		com.steelandblood.world.PainterVillage.initialize();
 		Morning.initialize();
+		Storm.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
