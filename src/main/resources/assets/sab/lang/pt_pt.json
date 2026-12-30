@@ -197,7 +197,7 @@
   "subtitles.sab.guarda_aviso": "Um raio vem aí",
   "subtitles.sab.guarda_raio": "Raio",
   "subtitles.sab.guarda_dor": "Guarda-Chuva-Viva geme",
-  "subtitles.sab.guarda_morte": "Guarda-Chuva-Viva se fecha",
+  "subtitles.sab.guarda_morte": "Guarda-Chuva-Viva morre",
   "subtitles.sab.marujo_passo": "Patinhas na areia",
   "subtitles.sab.marujo_belisco": "Beliscão de caranguejo",
   "subtitles.sab.marujo_rolha": "Rolha estourando",
@@ -281,5 +281,13 @@
   "subtitles.sab.papa_abre": "Máscara se abre",
   "subtitles.sab.papa_agarra": "Papa-Sonhos agarra",
   "subtitles.sab.papa_morde": "Mordida",
-  "message.sab.papa_grab": "Bata nele para se soltar!"
+  "message.sab.papa_grab": "Bata nele para se soltar!",
+  "subtitles.sab.guarda_gira": "Guarda-Chuva-Viva gira",
+  "subtitles.sab.guarda_fecha": "Guarda-chuva se fecha",
+  "subtitles.sab.guarda_mergulho": "Guarda-Chuva-Viva mergulha",
+  "subtitles.sab.guarda_crava": "Ponta crava no chão",
+  "subtitles.sab.guarda_presa": "Guarda-Chuva-Viva puxa",
+  "subtitles.sab.guarda_abre": "Guarda-chuva abre de estalo",
+  "death.attack.sab.estocada_viva": "%1$s foi espetado pela Guarda-Chuva-Viva",
+  "death.attack.sab.estocada_viva.player": "%1$s foi espetado pela Guarda-Chuva-Viva"
 }

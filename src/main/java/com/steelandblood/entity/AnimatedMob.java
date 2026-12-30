@@ -31,6 +31,9 @@ public abstract class AnimatedMob extends PathfinderMob {
 	/** Sobra de tempo, para as animações que andam mais rápido do que foram desenhadas. */
 	protected float beats;
 	private int clientAnimStart;
+	private int current;
+	private int previous;
+	private float previousTime;
 
 	protected AnimatedMob(EntityType<? extends AnimatedMob> type, Level level) {
 		super(type, level);
@@ -47,12 +50,24 @@ public abstract class AnimatedMob extends PathfinderMob {
 		super.onSyncedDataUpdated(key);
 
 		if (ANIM.equals(key) && level().isClientSide()) {
+			previous = current;
+			previousTime = (tickCount - clientAnimStart) * pace();
+			current = animId();
 			clientAnimStart = tickCount;
 		}
 	}
 
 	public int animId() {
 		return entityData.get(ANIM) & 0xFF;
+	}
+
+	/** Animação de antes, para o desenho emendar uma na outra. */
+	public int previousAnim() {
+		return previous;
+	}
+
+	public float previousTime() {
+		return previousTime;
 	}
 
 	public float animTime(float partial) {
