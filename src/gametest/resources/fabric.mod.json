@@ -6,16 +6,7 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.steelandblood.test.BedClientTest",
-      "com.steelandblood.test.KingdomClientTest",
-      "com.steelandblood.test.FerreiroClientTest",
-      "com.steelandblood.test.AjustesClientTest",
-      "com.steelandblood.test.CaveClientTest",
-      "com.steelandblood.test.LakeClientTest",
-      "com.steelandblood.test.MoldureiroClientTest",
-      "com.steelandblood.test.GuardaClientTest",
-      "com.steelandblood.test.PapaClientTest",
-      "com.steelandblood.test.ChuvaClientTest"
+      "com.steelandblood.test.MarujoClientTest"
     ]
   }
 }

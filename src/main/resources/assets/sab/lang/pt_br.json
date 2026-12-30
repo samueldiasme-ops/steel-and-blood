@@ -291,5 +291,14 @@
   "death.attack.sab.estocada_viva": "%1$s foi espetado pela Guarda-Chuva-Viva",
   "death.attack.sab.estocada_viva.player": "%1$s foi espetado pela Guarda-Chuva-Viva",
   "biome.sab.lago.calmo": "A tempestade passou",
-  "biome.sab.lago.tempestade": "A tempestade voltou"
+  "biome.sab.lago.tempestade": "A tempestade voltou",
+  "subtitles.sab.marujo_canto": "Garrafa borbulha",
+  "subtitles.sab.marujo_saudacao": "Marujo da Garrafa bate continência",
+  "subtitles.sab.marujo_arma": "Garra se abre",
+  "subtitles.sab.marujo_sacode": "Garrafa sacudindo",
+  "subtitles.sab.marujo_tampa": "Rolha de volta no lugar",
+  "subtitles.sab.marujo_abre": "Marujo sai da garrafa",
+  "subtitles.sab.marujo_rola": "Garrafa rolando",
+  "subtitles.sab.marujo_atropela": "Garrafa atropela",
+  "subtitles.sab.marujo_tonto": "Marujo da Garrafa fica tonto"
 }

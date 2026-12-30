@@ -419,49 +419,6 @@
       "sab:faroleiro/mare"
     ]
   },
-  "marujo_passo": {
-    "subtitle": "subtitles.sab.marujo_passo",
-    "sounds": [
-      "sab:marujo/passo1",
-      "sab:marujo/passo2"
-    ]
-  },
-  "marujo_belisco": {
-    "subtitle": "subtitles.sab.marujo_belisco",
-    "sounds": [
-      "sab:marujo/belisco"
-    ]
-  },
-  "marujo_rolha": {
-    "subtitle": "subtitles.sab.marujo_rolha",
-    "sounds": [
-      "sab:marujo/rolha"
-    ]
-  },
-  "marujo_fecha": {
-    "subtitle": "subtitles.sab.marujo_fecha",
-    "sounds": [
-      "sab:marujo/fecha"
-    ]
-  },
-  "marujo_tinido": {
-    "subtitle": "subtitles.sab.marujo_tinido",
-    "sounds": [
-      "sab:marujo/tinido"
-    ]
-  },
-  "marujo_dor": {
-    "subtitle": "subtitles.sab.marujo_dor",
-    "sounds": [
-      "sab:marujo/dor"
-    ]
-  },
-  "marujo_morte": {
-    "subtitle": "subtitles.sab.marujo_morte",
-    "sounds": [
-      "sab:marujo/morte"
-    ]
-  },
   "cama_porta": {
     "subtitle": "subtitles.sab.cama_porta",
     "sounds": [
@@ -729,6 +686,107 @@
     "subtitle": "subtitles.sab.guarda_morte",
     "sounds": [
       "sab:guarda/morte"
+    ]
+  },
+  "marujo_passo": {
+    "subtitle": "subtitles.sab.marujo_passo",
+    "sounds": [
+      "sab:marujo/passo1",
+      "sab:marujo/passo2",
+      "sab:marujo/passo3"
+    ]
+  },
+  "marujo_canto": {
+    "subtitle": "subtitles.sab.marujo_canto",
+    "sounds": [
+      "sab:marujo/canto1",
+      "sab:marujo/canto2"
+    ]
+  },
+  "marujo_saudacao": {
+    "subtitle": "subtitles.sab.marujo_saudacao",
+    "sounds": [
+      "sab:marujo/saudacao"
+    ]
+  },
+  "marujo_arma": {
+    "subtitle": "subtitles.sab.marujo_arma",
+    "sounds": [
+      "sab:marujo/arma"
+    ]
+  },
+  "marujo_belisco": {
+    "subtitle": "subtitles.sab.marujo_belisco",
+    "sounds": [
+      "sab:marujo/belisco"
+    ]
+  },
+  "marujo_sacode": {
+    "subtitle": "subtitles.sab.marujo_sacode",
+    "sounds": [
+      "sab:marujo/sacode"
+    ]
+  },
+  "marujo_rolha": {
+    "subtitle": "subtitles.sab.marujo_rolha",
+    "sounds": [
+      "sab:marujo/rolha"
+    ]
+  },
+  "marujo_tampa": {
+    "subtitle": "subtitles.sab.marujo_tampa",
+    "sounds": [
+      "sab:marujo/tampa"
+    ]
+  },
+  "marujo_fecha": {
+    "subtitle": "subtitles.sab.marujo_fecha",
+    "sounds": [
+      "sab:marujo/fecha"
+    ]
+  },
+  "marujo_abre": {
+    "subtitle": "subtitles.sab.marujo_abre",
+    "sounds": [
+      "sab:marujo/abre"
+    ]
+  },
+  "marujo_tinido": {
+    "subtitle": "subtitles.sab.marujo_tinido",
+    "sounds": [
+      "sab:marujo/tinido1",
+      "sab:marujo/tinido2"
+    ]
+  },
+  "marujo_rola": {
+    "subtitle": "subtitles.sab.marujo_rola",
+    "sounds": [
+      "sab:marujo/rola"
+    ]
+  },
+  "marujo_atropela": {
+    "subtitle": "subtitles.sab.marujo_atropela",
+    "sounds": [
+      "sab:marujo/atropela"
+    ]
+  },
+  "marujo_tonto": {
+    "subtitle": "subtitles.sab.marujo_tonto",
+    "sounds": [
+      "sab:marujo/tonto"
+    ]
+  },
+  "marujo_dor": {
+    "subtitle": "subtitles.sab.marujo_dor",
+    "sounds": [
+      "sab:marujo/dor1",
+      "sab:marujo/dor2"
+    ]
+  },
+  "marujo_morte": {
+    "subtitle": "subtitles.sab.marujo_morte",
+    "sounds": [
+      "sab:marujo/morte"
     ]
   }
 }
