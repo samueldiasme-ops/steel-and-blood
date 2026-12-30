@@ -296,7 +296,7 @@ public class SkeletonGuardEntity extends Monster {
 				victim.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), BASH_DAMAGE);
 				// o empurrão vem mesmo se o jogador defender
 				victim.setDeltaMovement(look.x * 1.35, 0.42, look.z * 1.35);
-				victim.hurtMarked = true;
+				victim.syncVelocity = true;
 			}
 
 			if (!victims.isEmpty()) {
