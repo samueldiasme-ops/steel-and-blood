@@ -18,7 +18,12 @@ import net.minecraft.world.phys.Vec3;
 /** Mãos da Cama Andante: a poça avisa, as mãos saem e seguram quem ficou em cima. */
 public class ShadowHandsEntity extends Entity {
 	/** A poça avisa por quase 1 segundo antes de as mãos saírem. */
-	public static final int WARNING = 19;
+	public static final int WARNING = 15;
+	/** A poça que arrasta persegue até aqui; depois para, e dá tempo de sair correndo. */
+	private static final int LOCK = 8;
+	/** Quando ela começa e termina de puxar, depois de agarrar. */
+	private static final int PULL_FROM = 4;
+	private static final int PULL_TO = 22;
 	private static final int HOLD = 27;
 	private static final double REACH = 1.45;
 
@@ -26,6 +31,9 @@ public class ShadowHandsEntity extends Entity {
 			SynchedEntityData.defineId(ShadowHandsEntity.class, EntityDataSerializers.BOOLEAN);
 
 	private WalkingBedEntity boss;
+	/** Quem ela persegue para arrastar; nulo na poça comum. */
+	private ServerPlayer prey;
+	private Vec3 caughtAt = Vec3.ZERO;
 
 	public ShadowHandsEntity(EntityType<? extends ShadowHandsEntity> type, Level level) {
 		super(type, level);
@@ -34,6 +42,14 @@ public class ShadowHandsEntity extends Entity {
 
 	void setBoss(WalkingBedEntity boss) {
 		this.boss = boss;
+	}
+
+	void chase(ServerPlayer player) {
+		prey = player;
+	}
+
+	public boolean isDragging() {
+		return prey != null;
 	}
 
 	@Override
@@ -59,6 +75,10 @@ public class ShadowHandsEntity extends Entity {
 			burst(level);
 		}
 
+		if (prey != null) {
+			dragTick(level);
+		}
+
 		if (tickCount == WARNING + HOLD || boss == null || boss.isRemoved()) {
 			ejectPassengers();
 		}
@@ -68,7 +88,45 @@ public class ShadowHandsEntity extends Entity {
 		}
 	}
 
+	private void dragTick(ServerLevel level) {
+		if (boss == null || boss.isRemoved()) {
+			return;
+		}
+
+		if (tickCount <= LOCK && prey.isAlive() && prey.level() == level) {
+			setPos(prey.getX(), prey.getY(), prey.getZ());
+		}
+
+		// um rastro de sombra liga a cama à presa
+		if (tickCount % 2 == 0 && tickCount < WARNING + PULL_TO) {
+			Vec3 way = position().subtract(boss.position());
+
+			for (double d = 2; d < way.length(); d += 1.2) {
+				Vec3 at = boss.position().add(way.scale(d / way.length()));
+				level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.12, at.z, 1, 0.12, 0.02, 0.12, 0);
+			}
+		}
+
+		if (!isGrabbing()) {
+			return;
+		}
+
+		float r = Math.clamp((tickCount - WARNING - PULL_FROM) / (float) (PULL_TO - PULL_FROM), 0.0F, 1.0F);
+
+		if (r > 0) {
+			Vec3 at = caughtAt.lerp(boss.doorstep(caughtAt), r * r * (3 - 2 * r));
+			setPos(at.x, at.y, at.z);
+		}
+
+		if (tickCount == WARNING + PULL_TO) {
+			ejectPassengers();
+			boss.delivered();
+		}
+	}
+
 	private void burst(ServerLevel level) {
+		caughtAt = position();
+
 		level.playSound(null, getX(), getY(), getZ(), ModEntities.BED_HAND, SoundSource.HOSTILE, 1.6F,
 				0.9F + random.nextFloat() * 0.2F);
 		level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 14, 0.5, 0.2, 0.5, 0.05);
@@ -84,7 +142,8 @@ public class ShadowHandsEntity extends Entity {
 				continue;
 			}
 
-			if (boss.damage(level, player, WalkingBedEntity.HAND_DAMAGE) && !isGrabbing() && player.isAlive()) {
+			// quem estiver junto na mesma poça é agarrado também
+			if (boss.damage(level, player, WalkingBedEntity.HAND_DAMAGE) && player.isAlive()) {
 				entityData.set(GRAB, true);
 				player.startRiding(this, true, false);
 			}
@@ -92,10 +151,16 @@ public class ShadowHandsEntity extends Entity {
 	}
 
 	@Override
+	protected boolean canAddPassenger(Entity passenger) {
+		return getPassengers().size() < 4;
+	}
+
+	@Override
 	protected void positionRider(Entity passenger, MoveFunction move) {
 		float time = tickCount - WARNING;
 		float up = Math.clamp(time / 4, 0.0F, 1.0F) * Math.clamp((HOLD + 4 - time) / 4, 0.0F, 1.0F);
-		move.accept(passenger, getX(), getY() + 1.9 * up, getZ());
+		double side = getPassengers().size() < 2 ? 0 : (getPassengers().indexOf(passenger) - (getPassengers().size() - 1) / 2.0) * 0.7;
+		move.accept(passenger, getX() + side, getY() + 1.9 * up, getZ());
 	}
 
 	@Override

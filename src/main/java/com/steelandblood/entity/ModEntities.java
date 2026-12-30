@@ -19,8 +19,8 @@ public final class ModEntities {
 
 	public static final EntityType<FerreiroEntity> FERREIRO = Registry.register(BuiltInRegistries.ENTITY_TYPE,
 			FERREIRO_KEY, EntityType.Builder.of(FerreiroEntity::new, MobCategory.MONSTER)
-					.sized(2.6F, 3.35F)
-					.eyeHeight(2.8F)
+					.sized(2.6F * FerreiroEntity.SCALE, 3.35F * FerreiroEntity.SCALE)
+					.eyeHeight(2.8F * FerreiroEntity.SCALE)
 					.fireImmune()
 					.clientTrackingRange(10)
 					.updateInterval(1)
@@ -72,7 +72,7 @@ public final class ModEntities {
 					.sized(1.6F, 0.4F)
 					.fireImmune()
 					.clientTrackingRange(8)
-					.updateInterval(2)
+					.updateInterval(1)
 					.noLootTable()
 					.build(HANDS_KEY));
 
@@ -103,8 +103,8 @@ public final class ModEntities {
 
 	public static final EntityType<OctopusEntity> OCTOPUS = Registry.register(BuiltInRegistries.ENTITY_TYPE,
 			OCTOPUS_KEY, EntityType.Builder.<OctopusEntity>of(OctopusEntity::new, MobCategory.MONSTER)
-					.sized(5.0F, 4.2F)
-					.eyeHeight(3.0F)
+					.sized(4.7F * OctopusEntity.SCALE, 4.2F * OctopusEntity.SCALE)
+					.eyeHeight(3.0F * OctopusEntity.SCALE)
 					.fireImmune()
 					.clientTrackingRange(10)
 					.updateInterval(1)
@@ -116,8 +116,8 @@ public final class ModEntities {
 
 	public static final EntityType<KeeperEntity> KEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
 			KEEPER_KEY, EntityType.Builder.<KeeperEntity>of(KeeperEntity::new, MobCategory.MONSTER)
-					.sized(1.9F, 5.2F)
-					.eyeHeight(4.6F)
+					.sized(1.9F * KeeperEntity.SCALE, 5.2F * KeeperEntity.SCALE)
+					.eyeHeight(4.6F * KeeperEntity.SCALE)
 					.fireImmune()
 					.clientTrackingRange(10)
 					.updateInterval(1)

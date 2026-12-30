@@ -58,6 +58,16 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 		setNoGravity(true);
 	}
 
+	@Override
+	protected void tickDeath() {
+		// sem vida, ela despenca do ar
+		if (!level().isClientSide() && !onGround()) {
+			move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, -Math.min(0.9, 0.05 * (deathTime + 1)), 0));
+		}
+
+		Tumble.tick(this, Tumble.dust("pink_wool"), ModEntities.BED_BLANKET, 0.9F);
+	}
+
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 24)

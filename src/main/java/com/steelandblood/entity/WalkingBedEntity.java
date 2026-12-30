@@ -70,6 +70,9 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	/** Raio do tapete onde a luta acontece. */
 	public static final double RADIUS = 21;
 	private static final double FIGHT_RANGE = 27;
+	/** Quem fica além disto é arrastado pela sombra até a cama: não dá para lutar só de arco. */
+	public static final double FAR = 8;
+	private static final int SHADE_FIRST = 30;
 	private static final int DARK_TICKS = 60;
 	private static final int CHEW_TICKS = 48;
 	private static final int[] CLUB_HITS = { 14, 31, 51 };
@@ -97,6 +100,13 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	// servidor
 	private int animTicks;
+	/** Sobra de tempo: os golpes andam mais de um tick de animação por tick do jogo. */
+	private float beats;
+	/** Espera até a próxima vez que a sombra ajuda. */
+	private int shade = SHADE_FIRST;
+	/** Pulos seguidos que faltam, um para cada jogador. */
+	private int leaps;
+	private ServerPlayer leapt;
 	private int cooldown = 30;
 	private int participants = 1;
 	private int alone;
@@ -160,7 +170,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	@Override
 	public float animTime(float partial) {
-		return (level().isClientSide() ? tickCount - clientAnimStart : animTicks) + partial;
+		return level().isClientSide() ? (tickCount - clientAnimStart + partial) * anim().pace : animTicks + partial;
 	}
 
 	public BlockPos anchor() {
@@ -219,6 +229,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		// o contador faz o cliente perceber quando a mesma animação recomeça
 		entityData.set(ANIM, ((entityData.get(ANIM) >> 8) + 1 << 8) | anim.ordinal());
 		animTicks = 0;
+		beats = 0;
 		hit.clear();
 	}
 
@@ -392,7 +403,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	}
 
 	private int interval() {
-		return participants >= 3 ? 40 : participants == 2 ? 50 : 60;
+		return participants >= 3 ? 16 : participants == 2 ? 20 : 26;
 	}
 
 	/** Mais gente entrando aumenta a vida; alguém sair ou morrer não diminui. */
@@ -410,6 +421,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		uncover();
 		participants = 1;
 		cooldown = 30;
+		shade = SHADE_FIRST;
+		leaps = 0;
 		introduced = false;
 		entityData.set(SECOND, false);
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(healthFor(1));
@@ -494,7 +507,6 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			return;
 		}
 
-		animTicks++;
 		List<ServerPlayer> players = fighters(level);
 
 		if (introduced) {
@@ -504,6 +516,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		blanketTick();
 
 		if (players.isEmpty()) {
+			animTicks++;
 			getNavigation().stop();
 
 			if (anim() != BedAnim.INTRO || animTicks >= BedAnim.INTRO.length) {
@@ -522,6 +535,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		alone = 0;
 
 		if (!introduced && !passive) {
+			animTicks++;
 			play(BedAnim.SLEEP);
 			players.stream().filter(this::nearBed).findFirst().ifPresent(player -> introduce(level, player));
 			return;
@@ -534,10 +548,81 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		ServerPlayer target = players.stream().filter(player -> player != swallowed)
 				.min(Comparator.comparingDouble(this::distanceTo)).orElse(players.get(0));
 
-		switch (anim()) {
-			case IDLE, WALK, IDLE2, WALK2 -> chase(level, players, target);
-			default -> attackTick(level, players, target);
+		if (!passive) {
+			shadeTick(level, players, target);
 		}
+
+		beats += anim().pace;
+
+		while (beats >= 1) {
+			beats--;
+			animTicks++;
+
+			switch (anim()) {
+				case IDLE, WALK, IDLE2, WALK2 -> chase(level, players, target);
+				default -> attackTick(level, players, target);
+			}
+		}
+	}
+
+	/**
+	 * A sombra trabalha junto com ele, seja qual for o golpe: arrasta para perto todos os que ficam longe e,
+	 * quando há mais gente, abre poças debaixo dos amigos de quem ele está atacando.
+	 */
+	private void shadeTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
+		boolean busy = switch (anim()) {
+			case INTRO, BREAK, HIDE, HIDDEN, SLEEP, DEATH -> true;
+			default -> false;
+		};
+
+		if (busy || shade > 0 && --shade > 0) {
+			return;
+		}
+
+		boolean attacking = anim() != BedAnim.WALK && anim() != BedAnim.WALK2 && anim() != resting();
+		int opened = 0;
+
+		for (ServerPlayer player : players) {
+			if (player.isPassenger() || player == swallowed) {
+				continue;
+			}
+
+			if (player.position().subtract(position()).horizontalDistance() > FAR) {
+				drag(level, player);
+				opened++;
+			} else if (attacking && player != target) {
+				hands(level, onRug(player.position(), RADIUS));
+				opened++;
+			}
+		}
+
+		if (opened > 0) {
+			sound(ModEntities.BED_PUDDLE, 1.8F, 0.8F);
+			shade = participants >= 2 ? 60 : 75;
+		} else {
+			shade = 5;
+		}
+	}
+
+	/** A poça persegue o jogador, agarra e traz até a frente da cama. */
+	public void drag(ServerLevel level, ServerPlayer player) {
+		ShadowHandsEntity hands = ModEntities.SHADOW_HANDS.create(level, EntitySpawnReason.MOB_SUMMONED);
+		hands.setBoss(this);
+		hands.chase(player);
+		hands.snapTo(player.getX(), player.getY(), player.getZ(), getYRot(), 0);
+		level.addFreshEntity(hands);
+	}
+
+	/** Lugar no chão bem na frente dele, onde a sombra entrega quem arrastou. */
+	Vec3 doorstep(Vec3 from) {
+		Vec3 way = from.subtract(position()).multiply(1, 0, 1);
+		way = way.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()) : way.normalize();
+		return onRug(position().add(way.scale(3.6)), RADIUS - 1);
+	}
+
+	/** Chegou alguém arrastado: o próximo golpe vem logo. */
+	void delivered() {
+		cooldown = Math.min(cooldown, 4);
 	}
 
 	private void chase(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
@@ -564,7 +649,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		if (distance > 4.6) {
 			if (tickCount % 5 == 0 || getNavigation().isDone()) {
 				Vec3 goal = onRug(target.position(), RADIUS - 3);
-				getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0);
+				// longe, ele dispara
+				getNavigation().moveTo(goal.x, goal.y, goal.z, distance > FAR ? 1.9 : 1.25);
 			}
 
 			play(isSecondPhase() ? BedAnim.WALK2 : BedAnim.WALK);
@@ -581,7 +667,11 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 		if (!isSecondPhase()) {
 			hidLast = !hidLast && roll < 45;
-			begin(hidLast ? BedAnim.HIDE : BedAnim.JUMP, anyone);
+			ServerPlayer farthest = players.stream().max(Comparator.comparingDouble(this::distanceTo)).orElse(target);
+			// pula em quem está mais longe, e depois em cada um dos outros
+			leapt = distanceTo(farthest) > FAR ? farthest : anyone;
+			leaps = Math.min(2, players.size() - 1);
+			begin(hidLast ? BedAnim.HIDE : BedAnim.JUMP, leapt);
 			return true;
 		}
 
@@ -607,6 +697,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	/** Começa um ataque agora (usado pela própria IA e pelos testes). */
 	public void begin(BedAnim attack, ServerPlayer target) {
+		leapt = attack == BedAnim.JUMP ? target : leapt;
 		getNavigation().stop();
 
 		if (target != null && attack != BedAnim.HIDE) {
@@ -636,7 +727,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 		switch (anim) {
 			case INTRO -> introTick(level, t);
-			case JUMP -> jumpTick(level, players, target, t);
+			case JUMP -> jumpTick(level, players, leapt != null && players.contains(leapt) ? leapt : target, t);
 			case HIDE -> {
 				if (t == 14) {
 					impact(level, position(), 50, 1.8, ModEntities.BED_SLAM, 1.6F);
@@ -687,11 +778,22 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			}
 		}
 
+		if (anim == BedAnim.JUMP && t >= BedAnim.JUMP_LAND + 6 && leaps > 0) {
+			ServerPlayer next = players.stream().filter(player -> player != leapt && !player.isPassenger()).findFirst().orElse(null);
+			leaps--;
+
+			if (next != null) {
+				leapt = next;
+				begin(BedAnim.JUMP, next);
+				return;
+			}
+		}
+
 		if (t >= anim.length) {
 			// depois de sair do esconderijo ele fica um tempo aberto: é a hora de bater
 			cooldown = switch (anim) {
 				case INTRO, BREAK -> 25;
-				case SHOW -> 70;
+				case SHOW -> 45;
 				default -> interval();
 			};
 			play(resting());

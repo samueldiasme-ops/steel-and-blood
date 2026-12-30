@@ -73,7 +73,7 @@ public class OctopusRenderer extends EntityRenderer<OctopusEntity, OctopusRender
 
 		if (state.anim.isBoat() && t < OctoAnim.BOAT_HIT) {
 			state.shadow = boss.land().subtract(boss.getPosition(partial)).add(0, 0.02, 0);
-			state.shadowSize = Math.min(1, t / 9) * 2.6F;
+			state.shadowSize = Math.min(1, t / 9) * 3.4F;
 		}
 
 		state.wave = state.anim == OctoAnim.WAVE && t >= OctoAnim.WAVE_HIT ? OctoAnim.waveRadius(t) : 0;
@@ -90,6 +90,7 @@ public class OctopusRenderer extends EntityRenderer<OctopusEntity, OctopusRender
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
+		pose.scale(OctopusEntity.SCALE, OctopusEntity.SCALE, OctopusEntity.SCALE);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
 				(entry, consumer) -> m.emit(parts, state.groups, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),

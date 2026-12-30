@@ -28,6 +28,8 @@ public abstract class AnimatedMob extends PathfinderMob {
 			SynchedEntityData.defineId(AnimatedMob.class, EntityDataSerializers.INT);
 
 	protected int animTicks;
+	/** Sobra de tempo, para as animações que andam mais rápido do que foram desenhadas. */
+	protected float beats;
 	private int clientAnimStart;
 
 	protected AnimatedMob(EntityType<? extends AnimatedMob> type, Level level) {
@@ -54,13 +56,24 @@ public abstract class AnimatedMob extends PathfinderMob {
 	}
 
 	public float animTime(float partial) {
-		return (level().isClientSide() ? tickCount - clientAnimStart : animTicks) + partial;
+		return level().isClientSide() ? (tickCount - clientAnimStart + partial) * pace() : animTicks + partial;
+	}
+
+	/** Ticks de animação por tick do jogo, agora. */
+	protected float pace() {
+		return 1;
+	}
+
+	/** Tamanho em relação ao modelo desenhado. */
+	protected float size() {
+		return 1;
 	}
 
 	/** O contador faz o cliente perceber quando a mesma animação recomeça. */
 	protected void start(int id) {
 		entityData.set(ANIM, ((entityData.get(ANIM) >> 8) + 1 << 8) | id);
 		animTicks = 0;
+		beats = 0;
 	}
 
 	protected void turnTo(float yaw) {
@@ -77,9 +90,11 @@ public abstract class AnimatedMob extends PathfinderMob {
 		turnTo(Mth.approachDegrees(getYRot(), yawTo(target), step));
 	}
 
-	/** Ponto na altura dos pés, a certa distância à frente e ao lado. */
+	/** Ponto na altura dos pés, à frente e ao lado, nas medidas do modelo. */
 	public Vec3 ahead(double forward, double side) {
 		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		forward *= size();
+		side *= size();
 		return position().add(-Mth.sin(yaw) * forward + Mth.cos(yaw) * side, 0,
 				Mth.cos(yaw) * forward + Mth.sin(yaw) * side);
 	}
@@ -109,7 +124,7 @@ public abstract class AnimatedMob extends PathfinderMob {
 
 	protected void launch(ServerPlayer player, double speed, double up) {
 		Vec3 away = player.position().subtract(position()).multiply(1, 0, 1);
-		away = away.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()) : away.normalize();
+		away = away.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()).normalize() : away.normalize();
 		player.setDeltaMovement(away.x * speed, up, away.z * speed);
 		player.syncVelocity = true;
 	}

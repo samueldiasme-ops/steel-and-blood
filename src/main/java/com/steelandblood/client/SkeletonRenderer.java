@@ -28,6 +28,7 @@ public class SkeletonRenderer extends EntityRenderer<SkeletonGuardEntity, Skelet
 		float time;
 		float yaw;
 		boolean hurt;
+		float fall;
 	}
 
 	private static SabmModel model;
@@ -35,6 +36,11 @@ public class SkeletonRenderer extends EntityRenderer<SkeletonGuardEntity, Skelet
 	public SkeletonRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		shadowRadius = 0.8F;
+	}
+
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(SkeletonGuardEntity entity, float partial) {
+		return super.getBoundingBoxForCulling(entity, partial).inflate(entity.deathTime > 0 ? 5 : 0.5);
 	}
 
 	@Override
@@ -47,8 +53,10 @@ public class SkeletonRenderer extends EntityRenderer<SkeletonGuardEntity, Skelet
 		super.extractRenderState(entity, state, partial);
 		state.anim = entity.anim();
 		state.time = entity.animTime(partial);
+		state.fall = Fall.time(entity, partial);
+		state.time -= state.fall; // a pose congela no golpe final
 		state.yaw = entity.getViewYRot(partial);
-		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0;
+		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0 && entity.deathTime < 8;
 	}
 
 	@Override
@@ -63,6 +71,7 @@ public class SkeletonRenderer extends EntityRenderer<SkeletonGuardEntity, Skelet
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
+		Fall.apply(pose, state.fall, 0.7F);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
 				(entry, consumer) -> m.emit(points, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),

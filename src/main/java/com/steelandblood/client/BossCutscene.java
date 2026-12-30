@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BossAnim;
+import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.FilmedBoss;
 import com.steelandblood.entity.OctoAnim;
 import com.steelandblood.entity.OctopusEntity;
@@ -33,7 +34,7 @@ public final class BossCutscene {
 	}
 
 	/** Roteiro das cenas de um chefe: câmeras, tremidas, quando o nome entra e sai, e as cores do letreiro. */
-	private record Film(float[][] intro, float[][] death, float[][] introShakes, float[][] deathShakes, float introEnd,
+	private record Film(float scale, float[][] intro, float[][] death, float[][] introShakes, float[][] deathShakes, float introEnd,
 			float deathEnd, float titleIn, float titleOut, String name, String place, String end, float endIn, float endOut, int lineColor, int placeColor) {
 	}
 
@@ -72,14 +73,14 @@ public final class BossCutscene {
 			{ 208, 14, 13, 6.1F, 1.46F, 1.12F }, { 232, 10, 13, 6.1F, 1.24F, 1.91F }, { 248, 8, 12, 5.2F, 1.01F, 2.70F } };
 
 	/** Tremidas: começo, duração, força e se vai sumindo (1) ou fica igual (0). */
-	private static final Film FORGE = new Film(INTRO, DEATH,
+	private static final Film FORGE = new Film(FerreiroEntity.SCALE, INTRO, DEATH,
 			new float[][] { { 47, 11, 0.2F, 1 }, { 86, 62, 0.045F, 0 } },
 			new float[][] { { BossAnim.DEATH_SLAM, 9, 0.35F, 1 }, { BossAnim.DEATH_HIT, 9, 0.35F, 1 },
 					{ BossAnim.DEATH_DOWN, 8, 0.25F, 1 },
 					{ BossAnim.DEATH_SHAKE, BossAnim.DEATH_FALL - BossAnim.DEATH_SHAKE, 0.06F, 0 } },
 			BossAnim.INTRO.length, BossAnim.DEATH_CAMERA, 115, 152, "entity.sab.ferreiro_caido", "boss.sab.ferreiro.place", null, 0, 0,
 			0xD6341E, 0xFF9650);
-	private static final Film BEDROOM = new Film(BED_INTRO, BED_DEATH,
+	private static final Film BEDROOM = new Film(1, BED_INTRO, BED_DEATH,
 			new float[][] { { 66, 5, 0.06F, 1 }, { 79, 5, 0.06F, 1 }, { 90, 14, 0.07F, 1 }, { 125, 8, 0.12F, 1 }, { 137, 44, 0.05F, 0 } },
 			new float[][] { { 27, 8, 0.12F, 1 }, { 46, 10, 0.25F, 1 }, { 64, 9, 0.22F, 1 }, { 67, 36, 0.08F, 0 }, { 106, 9, 0.2F, 1 },
 					{ 146, 7, 0.12F, 1 }, { 161, 6, 0.08F, 1 }, { 196, 9, 0.2F, 1 } },
@@ -87,7 +88,7 @@ public final class BossCutscene {
 			"boss.sab.cama.place",
 			"boss.sab.cama.end", 180, 208, 0x8254F0, 0xBEA0FF);
 
-	private static final Film DRAIN = new Film(OCTO_INTRO, OCTO_DEATH,
+	private static final Film DRAIN = new Film(OctopusEntity.SCALE, OCTO_INTRO, OCTO_DEATH,
 			new float[][] { { 52, 9, 0.18F, 1 }, { 74, 5, 0.06F, 1 }, { 85, 16, 0.07F, 1 }, { 126, 10, 0.12F, 1 }, { 154, 52, 0.05F, 0 } },
 			new float[][] { { 2, 24, 0.05F, 0 }, { 38, 8, 0.1F, 1 }, { 121, 8, 0.08F, 1 }, { 175, 10, 0.25F, 1 }, { 208, 9, 0.16F, 1 } },
 			OctoAnim.INTRO.length, OctoAnim.DEATH.length, OctoAnim.TITLE_IN, OctoAnim.TITLE_OUT, "entity.sab.polvo_do_ralo",
@@ -193,10 +194,10 @@ public final class BossCutscene {
 		Vec3 right = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
 		double turn = Math.toRadians(s[1]);
 		double tilt = Math.toRadians(s[2]);
-		Vec3 target = boss.getPosition(partial).add(front.scale(s[5])).add(0, s[4], 0);
+		Vec3 target = boss.getPosition(partial).add(front.scale(s[5] * film.scale)).add(0, s[4] * film.scale, 0);
 		Vec3 away = front.scale(Math.cos(turn)).subtract(right.scale(Math.sin(turn))).scale(Math.cos(tilt))
 				.add(0, Math.sin(tilt), 0);
-		Vec3 position = target.add(away.scale(s[3])).add(shake(intro ? film.introShakes : film.deathShakes, time));
+		Vec3 position = target.add(away.scale(Math.min(s[3] * film.scale, Math.max(s[3], 19)))).add(shake(intro ? film.introShakes : film.deathShakes, time));
 		float cameraYaw = (float) (Mth.atan2(-away.z, -away.x) * Mth.RAD_TO_DEG) - 90;
 		return new Shot(position, cameraYaw, s[2]);
 	}

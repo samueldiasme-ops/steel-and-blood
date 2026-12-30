@@ -109,6 +109,10 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		check(name, state == expected, "parte " + state);
 	}
 
+	private static boolean near(float a, float b) {
+		return Math.abs(a - b) < 0.06F;
+	}
+
 	private float bossHealth() {
 		return server.computeOnServer(s -> boss(s).getHealth());
 	}
@@ -175,14 +179,14 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		check("espada no tronco tira vida", torso > 6.9F && torso < 7.1F, "tirou " + torso);
 		float legs = swing(0.5);
 		check("espada nas pernas tira vida", legs > 6.9F && legs < 7.1F, "tirou " + legs);
-		float head = swing(2.75);
+		float head = swing(2.75 * FerreiroEntity.SCALE);
 		check("espada na cabeça tira x1,5", head > 10.4F && head < 10.6F, "tirou " + head);
 
 		// tiros de arco de verdade, a 8 blocos (a mira da cabeça compensa a queda da flecha)
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:bow");
 		server.runCommand("give @p minecraft:arrow 16");
 		shot("flecha no tronco", 1.4, 0);
-		shot("flecha na cabeça conta como cabeça", 2.85, 1);
+		shot("flecha na cabeça conta como cabeça", 2.85 * FerreiroEntity.SCALE, 1);
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
 		context.waitTicks(10);
 
@@ -213,24 +217,24 @@ public class FerreiroClientTest implements FabricClientGameTest {
 	}
 
 	private void attacks() {
-		float kick = attack(BossAnim.KICK, 3.5, 26, "02-chute", 20);
-		check("chute 2 corações", kick == 4, "tirou " + kick);
+		float kick = attack(BossAnim.KICK, 3.5, 18, "02-chute", 13);
+		check("chute 2 corações", near(kick, FerreiroEntity.KICK_DAMAGE), "tirou " + kick);
 		context.waitTicks(20);
 		double pushed = server.computeOnServer(s -> player(s).getZ() - (home.z + 6 + 3.5));
 		check("chute joga para trás", pushed > 1.0 && pushed < 4.0, "blocos " + pushed);
 		context.waitTicks(30);
 
-		float hammer = attack(BossAnim.HAMMER, 3.5, 30, "03-martelada", 22);
+		float hammer = attack(BossAnim.HAMMER, 3.5, 22, "03-martelada", 14);
 		boolean slow = server.computeOnServer(s -> player(s).hasEffect(MobEffects.SLOWNESS));
-		check("martelada 3 corações e lentidão", hammer == 6 && slow, "tirou " + hammer + " lentidão " + slow);
+		check("martelada 3 corações e lentidão", near(hammer, FerreiroEntity.HAMMER_DAMAGE) && slow, "tirou " + hammer + " lentidão " + slow);
 		context.waitTicks(40);
 
-		float slam = attack(BossAnim.SLAM, 4.5, 30, "04-martelada-no-chao", 23);
-		check("martelada no chão 3 corações", slam == 6, "tirou " + slam);
+		float slam = attack(BossAnim.SLAM, 4.5, 24, "04-martelada-no-chao", 15);
+		check("martelada no chão 3 corações", near(slam, FerreiroEntity.SLAM_DAMAGE), "tirou " + slam);
 		context.waitTicks(40);
 
-		float spin = attack(BossAnim.SPIN, 4.0, 70, "05-giro", 46);
-		check("giro 7 corações uma vez", spin == 14, "tirou " + spin);
+		float spin = attack(BossAnim.SPIN, 4.0, 55, "05-giro", 33);
+		check("giro 7 corações uma vez", near(spin, FerreiroEntity.SPIN_DAMAGE), "tirou " + spin);
 		context.waitTicks(40);
 
 		placeBoss();
@@ -238,12 +242,12 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		restore();
 		server.runOnServer(s -> boss(s).pull(player(s)));
-		context.waitTicks(30);
+		context.waitTicks(21);
 		context.takeScreenshot("06-puxao");
 		context.waitTicks(30);
 		float pull = server.computeOnServer(s -> player(s).getMaxHealth() - player(s).getHealth());
 		double near = server.computeOnServer(s -> (double) player(s).distanceTo(boss(s)));
-		check("puxão 2 corações e traz até perto", pull == 4 && near < 5, "tirou " + pull + " ficou a " + near);
+		check("puxão 2 corações e traz até perto", near(pull, FerreiroEntity.PULL_DAMAGE) && near < 5 * FerreiroEntity.SCALE, "tirou " + pull + " ficou a " + near);
 		context.waitTicks(40);
 	}
 
@@ -361,7 +365,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		context.takeScreenshot("16-brasas-voando");
 		waitAnim(BossAnim.EMBER, 86, 80);
 		float hit = server.computeOnServer(s -> player(s).getMaxHealth() - player(s).getHealth());
-		check("brasa tira 2 corações", Math.abs(hit - 4) < 0.1, "tirou " + hit);
+		check("brasa tira 2 corações", near(hit, FerreiroEntity.EMBER_DAMAGE), "tirou " + hit);
 		server.runOnServer(s -> player(s).clearFire());
 		context.waitTicks(32);
 		float floor = server.computeOnServer(s -> player(s).getMaxHealth() - player(s).getHealth()) - hit;
@@ -417,7 +421,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 
 		int made = server.computeOnServer(s -> boss(s).chargesMade());
 		check("de 4 a 8 investidas", made >= 4 && made <= 8, "fez " + made);
-		check("investida tira 5 corações", worst == 10, "tirou " + worst + ", acertou " + hits);
+		check("investida tira 5 corações", near(worst, FerreiroEntity.CHARGE_DAMAGE), "tirou " + worst + ", acertou " + hits);
 		check("não atravessa a parede", farthest < 25, "longe " + farthest);
 		Vec3 at = server.computeOnServer(s -> boss(s).position());
 		context.waitTicks(4);
@@ -485,6 +489,38 @@ public class FerreiroClientTest implements FabricClientGameTest {
 		}
 
 		check("a luta começa sozinha", fighting, "atacou " + fighting);
+		// quanto tempo passa entre um golpe e o outro, com o jogador parado na frente dele
+		java.util.List<Integer> gaps = new java.util.ArrayList<>();
+		BossAnim before = BossAnim.IDLE;
+		int since = -1;
+
+		for (int i = 0; i < 700; i++) {
+			context.waitTicks(1);
+			server.runOnServer(s -> player(s).setHealth(20));
+
+			if (i % 10 == 0) {
+				Vec3 at = server.computeOnServer(s -> boss(s).position().add(Vec3.directionFromRotation(0, boss(s).getYRot()).scale(3.6)));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f", at.x, home.y, at.z));
+			}
+
+			BossAnim now = server.computeOnServer(s -> boss(s).anim());
+			boolean strike = now == BossAnim.KICK || now == BossAnim.HAMMER;
+
+			if (strike && !(before == BossAnim.KICK || before == BossAnim.HAMMER)) {
+				if (since >= 0) {
+					gaps.add(i - since);
+				}
+
+				since = i;
+			} else if (!strike && now != BossAnim.IDLE && now != BossAnim.WALK) {
+				since = -1; // brasas no meio não contam
+			}
+
+			before = now;
+		}
+
+		double average = gaps.stream().mapToInt(n -> n).average().orElse(0);
+		check("um golpe a cada 2 segundos", gaps.size() >= 6 && average > 36 && average < 46, "média " + average / 20 + " s em " + gaps);
 	}
 
 	private static void restore(ServerPlayer player) {

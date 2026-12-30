@@ -79,6 +79,11 @@ public class PapaSonhosEntity extends Monster {
 		xpReward = 12;
 	}
 
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Tumble.dust("purple_wool"), ModEntities.BED_BLANKET, 0.6F);
+	}
+
 	public static AttributeSupplier.Builder createAttributes() {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, 40)

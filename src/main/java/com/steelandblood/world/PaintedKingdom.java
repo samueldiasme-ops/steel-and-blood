@@ -99,6 +99,7 @@ public final class PaintedKingdom {
 				FRESH.add(chunk.getPos());
 			}
 		});
+		MapPatch.initialize();
 		ServerTickEvents.END_SERVER_TICK.register(PaintedKingdom::tick);
 		// quem morre no reino volta na vila, e não fora do quadro
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
@@ -183,6 +184,7 @@ public final class PaintedKingdom {
 			}
 		}
 
+		MapPatch.tick(level);
 		PapaSpawner.tick(level);
 		LakeSpawner.tick(level);
 		Morning.tick(level);

@@ -138,7 +138,7 @@ marco 732 53 539 291 131
 marco 734 53 548 283 6
 cama 112 69 174
 polvo 706 63 184
-faroleiro 684 65 231
+faroleiro 690 65 263
 garimpeiro 602 63 549
 garimpeiro 642 58 572
 garimpeiro 597 54 609
@@ -169,8 +169,6 @@ placa 83 68 183|Voce viu|meu olho?|Caiu longe|daqui
 placa 134 69 189|So uma cama|no meio do|tapete...|NAO DEITE
 placa 116 73 679|O tempo parou|no dia em que|esqueceram|este lugar
 placa 672 70 139|A luz apagou|e ela subiu|do fundo|
-placa 678 65 249|Cuidado com|a luz dele.|Pedra segura,|mas nao dura
-placa 685 65 208|O RALO|Nao puxe|a tampa|
 placa 407 113 117|Ele esperou|alguem voltar|ate virar|inverno
 placa 199 69 443|Arvore das|historias|Ela lembra de|todos os sonhos
 placa 404 69 498|Cinco medos|cinco pecas|Uma espada|para acordar
@@ -260,7 +258,6 @@ ente minecraft:sheep 530.5 74 172.5 131
 ente minecraft:sheep 606.5 71 457.5 119
 ente minecraft:sheep 529.5 69 28.5 128
 ente minecraft:sheep 498.5 69 558.5 232
-ente minecraft:sheep 653.5 69 272.5 290
 ente minecraft:sheep 528.5 66 472.5 107
 ente minecraft:sheep 294.5 72 112.5 205
 ente minecraft:sheep 754.5 70 253.5 255
@@ -352,3 +349,6 @@ ente bigorninha 700.5 70 470.5 0
 ente bigorninha 760.5 81 560.5 0
 ente bigorninha 540.5 98 600.5 0
 ente bigorninha 556.5 94 640.5 0
+placa 684 66 281|Cuidado com|a luz dele.|Pedra segura,|mas nao dura
+placa 696 65 213|O RALO|Nao puxe|a tampa|
+ente minecraft:sheep 653.5 70 272.5 290

@@ -45,6 +45,11 @@ public class SailorEntity extends AnimatedMob implements Enemy {
 		xpReward = 6;
 	}
 
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Tumble.dust("green_stained_glass"), ModEntities.SAILOR_CLINK, 1.1F);
+	}
+
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 22)

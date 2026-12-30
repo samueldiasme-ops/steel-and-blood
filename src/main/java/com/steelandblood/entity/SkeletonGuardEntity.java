@@ -2,6 +2,7 @@ package com.steelandblood.entity;
 
 import java.util.EnumSet;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -56,6 +57,11 @@ public class SkeletonGuardEntity extends Monster {
 	public SkeletonGuardEntity(EntityType<? extends SkeletonGuardEntity> type, Level level) {
 		super(type, level);
 		setPersistenceRequired();
+	}
+
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Blocks.BONE_BLOCK.defaultBlockState(), SoundEvents.SKELETON_HURT, 0.6F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

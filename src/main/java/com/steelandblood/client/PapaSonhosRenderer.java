@@ -34,6 +34,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		float time;
 		float yaw;
 		boolean hurt;
+		float fall;
 		boolean golden;
 		int groups;
 	}
@@ -50,7 +51,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 
 	@Override
 	protected AABB getBoundingBoxForCulling(PapaSonhosEntity entity, float partial) {
-		return super.getBoundingBoxForCulling(entity, partial).inflate(1.5);
+		return super.getBoundingBoxForCulling(entity, partial).inflate(3);
 	}
 
 	@Override
@@ -58,11 +59,14 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 		super.extractRenderState(entity, state, partial);
 		state.anim = entity.anim();
 		state.time = entity.animTime(partial);
+		state.fall = Fall.time(entity, partial);
+		state.time -= state.fall;
 		state.yaw = entity.getViewYRot(partial);
-		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0;
+		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0 && entity.deathTime < 8;
 		state.golden = entity.isGolden();
 		boolean blink = state.time % 22 < 2;
-		state.groups = entity.isVanished(partial) ? blink ? 0 : EYES
+		state.groups = state.fall > 0 ? BODY | EYES | (state.fall < 10 && state.fall % 4 < 2 ? MOON_ON : MOON_OFF)
+				: entity.isVanished(partial) ? blink ? 0 : EYES
 				: BODY | EYES | (state.anim == PapaSonhosEntity.DARK ? MOON_OFF : MOON_ON);
 		int glow = state.golden ? 15 : 11;
 		state.lightCoords = state.lightCoords & ~0xFF | Math.max(glow, state.lightCoords >> 4 & 15) << 4;
@@ -80,6 +84,7 @@ public class PapaSonhosRenderer extends EntityRenderer<PapaSonhosEntity, PapaSon
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
+		Fall.apply(pose, state.fall, 0.5F);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(state.golden ? GOLD : TEXTURE),
 				(entry, consumer) -> m.emit(parts, state.groups, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(state.golden ? GOLD_GLOW : GLOW),

@@ -37,6 +37,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +51,8 @@ import com.steelandblood.world.DrainArena;
  * leva todos em espiral até ele. Danos em pontos de vida (2 pontos = 1 coração).
  */
 public class OctopusEntity extends AnimatedMob implements FilmedBoss {
+	/** O dobro do modelo original. */
+	public static final float SCALE = 2;
 	public static final float LID_DAMAGE = 6;
 	public static final float BOAT_DAMAGE = 8;
 	public static final float INK_DAMAGE = 2;
@@ -56,7 +60,11 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	public static final float WAVE_DAMAGE = 6;
 	public static final float HEAD_MULTIPLIER = 1.5F;
 	/** Quem chega a essa distância do ralo no redemoinho é mordido. */
-	public static final double MOUTH = 4.1;
+	public static final double MOUTH = 7.2;
+	/** A água envenenada: Veneno II, por 5 segundos a cada contato. */
+	public static final int POISON_TICKS = 100;
+	private static final int GRACE_TICKS = 80;
+	private static final double BOAT_RADIUS = 3.4;
 	private static final double FIGHT_RANGE = 24.5;
 	private static final int[] INK_SHOTS = { 20, 24, 29, 33, 38 };
 	/** Na morte, os tentáculos escorregam um por um. */
@@ -74,10 +82,22 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	private static HeadTrack heads;
 
+	@Override
+	protected float size() {
+		return SCALE;
+	}
+
+	@Override
+	protected float pace() {
+		return anim().pace;
+	}
+
 	private int cooldown = 30;
 	private int participants = 1;
 	private int alone;
 	private int boats;
+	/** Tempo para sair da água antes de o veneno começar. */
+	private int grace;
 	private int lastGroan = -100;
 	private int headshots;
 	private boolean introduced;
@@ -208,8 +228,8 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		float yaw = getYRot() * Mth.DEG_TO_RAD;
-		Vec3 a = from.subtract(position()).yRot(yaw);
-		Vec3 b = to.subtract(position()).yRot(yaw);
+		Vec3 a = from.subtract(position()).yRot(yaw).scale(1 / SCALE);
+		Vec3 b = to.subtract(position()).yRot(yaw).scale(1 / SCALE);
 		return head.contains(a) || head.clip(a, b).isPresent();
 	}
 
@@ -252,7 +272,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		if (damaged && head) {
 			headshots++;
 			Vec3 face = ahead(1.2, 0);
-			level.sendParticles(ParticleTypes.CRIT, face.x, face.y + 3, face.z, 24, 0.6, 0.4, 0.6, 0.4);
+			level.sendParticles(ParticleTypes.CRIT, face.x, face.y + 6, face.z, 24, 1.2, 0.8, 1.2, 0.4);
 
 			if (source.getEntity() instanceof ServerPlayer player) {
 				player.sendOverlayMessage(Component.translatable("message.sab.headshot"));
@@ -356,7 +376,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	}
 
 	private int interval() {
-		return participants >= 3 ? 34 : participants == 2 ? 44 : 54;
+		return participants >= 3 ? 16 : participants == 2 ? 20 : 26;
 	}
 
 	private void scale(int players) {
@@ -377,6 +397,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		setHealth(getMaxHealth());
 		removeAllEffects();
 		play(OctoAnim.SLEEP);
+		DrainArena.taint(level, anchor(), false);
 		DrainArena.openGate(level, anchor());
 	}
 
@@ -403,7 +424,6 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 			return;
 		}
 
-		animTicks++;
 		Vec3 home = home();
 
 		if (position().distanceToSqr(home) > 1.0E-4 && anchor().getY() != 0) {
@@ -418,6 +438,8 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		if (players.isEmpty()) {
+			animTicks++;
+
 			if (anim() != OctoAnim.INTRO && anim() != OctoAnim.HALF || animTicks >= anim().length) {
 				play(resting());
 			}
@@ -433,6 +455,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		alone = 0;
 
 		if (!introduced && !passive) {
+			animTicks++;
 			play(OctoAnim.SLEEP);
 			players.stream().filter(player -> reach(player) < 18 && player.getY() < anchor().getY() + 3).findFirst()
 					.ifPresent(player -> introduce(level, player));
@@ -445,21 +468,64 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 		ServerPlayer target = players.stream().min(Comparator.comparingDouble(this::reach)).orElseThrow();
 
-		if (anim() == OctoAnim.IDLE) {
-			waiting(players, target);
-		} else {
-			attackTick(level, players, target);
+		if (anim() != OctoAnim.INTRO) {
+			venom(level, players);
+		}
+
+		beats += pace();
+
+		while (beats >= 1) {
+			beats--;
+			animTicks++;
+
+			if (anim() == OctoAnim.IDLE) {
+				waiting(players, target);
+			} else {
+				attackTick(level, players, target);
+			}
+		}
+	}
+
+	/** Durante a luta a água fica roxa: quem encosta nela leva Veneno II; de pé nas tábuas ou com a lanterna, não. */
+	private void venom(ServerLevel level, List<ServerPlayer> players) {
+		if (level.getGameTime() % 20 == 0) {
+			DrainArena.taint(level, anchor(), true);
+		}
+
+		if (grace > 0) {
+			grace--;
+			return;
+		}
+
+		for (ServerPlayer player : players) {
+			if (!player.isInWater()) {
+				continue;
+			}
+
+			MobEffectInstance now = player.getEffect(MobEffects.POISON);
+
+			// só renova quando está acabando: renovar todo tick impediria o veneno de agir
+			if (now == null || now.getAmplifier() < 1 || now.getDuration() <= 5) {
+				if (now == null) {
+					soundAt(player.position(), ModEntities.OCTO_SPLAT, 1.2F, 0.7F);
+					level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 0.8, player.getZ(), 30, 0.5, 0.6, 0.5, 0.1);
+					player.sendOverlayMessage(Component.translatable("message.sab.poison_water"));
+				}
+
+				player.removeEffect(MobEffects.POISON);
+				player.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, 1), this);
+			}
 		}
 	}
 
 	/** Quem cair dentro do ralo volta para a borda. */
 	private void hole(ServerLevel level) {
 		for (ServerPlayer player : level.players()) {
-			if (!player.isSpectator() && reach(player) < 3.2 && player.getY() < anchor().getY() - 1.3
+			if (!player.isSpectator() && reach(player) < 5.6 && player.getY() < anchor().getY() - 1.3
 					&& player.getY() > anchor().getY() - 14) {
 				Vec3 side = player.position().subtract(home()).multiply(1, 0, 1);
 				side = side.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : side.normalize();
-				Vec3 rim = home().add(side.scale(5.2));
+				Vec3 rim = home().add(side.scale(7.4));
 				player.teleportTo(rim.x, rim.y + 0.4, rim.z);
 				launch(player, 0.5, 0.35);
 				sound(ModEntities.OCTO_POP, 1.2F, 1.2F);
@@ -484,7 +550,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	/** Sorteio sem repetir o golpe anterior. */
 	private OctoAnim choose() {
-		List<OctoAnim> bag = new ArrayList<>(List.of(OctoAnim.LID, OctoAnim.LID, OctoAnim.BOAT_10, OctoAnim.BOAT_10, OctoAnim.INK));
+		List<OctoAnim> bag = new ArrayList<>(List.of(OctoAnim.LID, OctoAnim.LID, OctoAnim.BOAT_NEAR, OctoAnim.BOAT_NEAR, OctoAnim.INK));
 
 		if (isSecondPhase()) {
 			bag.addAll(List.of(OctoAnim.WHIRL, OctoAnim.WHIRL, OctoAnim.WAVE, OctoAnim.WAVE));
@@ -496,7 +562,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	/** Começa um ataque agora (usado pela própria IA e pelos testes). */
 	public void begin(OctoAnim attack, ServerPlayer target) {
-		last = attack.isBoat() ? OctoAnim.BOAT_10 : attack;
+		last = attack.isBoat() ? OctoAnim.BOAT_NEAR : attack;
 
 		if (attack.isBoat()) {
 			boats = isSecondPhase() ? 3 : 2;
@@ -522,15 +588,15 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	private void boat(ServerPlayer target) {
 		boats--;
 		double distance = reach(target);
-		OctoAnim best = distance < 7.6 ? OctoAnim.BOAT_6 : distance < 11.4 ? OctoAnim.BOAT_10
-				: distance < 15.2 ? OctoAnim.BOAT_14 : OctoAnim.BOAT_18;
+		OctoAnim best = distance < 11 ? OctoAnim.BOAT_CLOSE : distance < 14.5 ? OctoAnim.BOAT_NEAR
+				: distance < 18 ? OctoAnim.BOAT_FAR : OctoAnim.BOAT_EDGE;
 		play(best);
 		aim(best, target, 180);
 	}
 
 	private void aim(OctoAnim anim, ServerPlayer target, float step) {
 		face(target.position(), step);
-		entityData.set(LAND, ahead(anim.boatReach(), 0).toVector3f());
+		entityData.set(LAND, ahead(anim.boatReach() / SCALE, 0).toVector3f());
 	}
 
 	private void attackTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
@@ -540,7 +606,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		switch (anim) {
 			case INTRO -> introTick(level, t);
 			case LID -> lidTick(level, players, t);
-			case BOAT_6, BOAT_10, BOAT_14, BOAT_18 -> {
+			case BOAT_CLOSE, BOAT_NEAR, BOAT_FAR, BOAT_EDGE -> {
 				if (t < 8) {
 					aim(anim, target, 6);
 				}
@@ -594,13 +660,13 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		float from = OctoAnim.lidAngle(t - 1);
 		float reach = OctoAnim.lidReach(t);
 		double angle = Math.toRadians(OctoAnim.lidAngle(t));
-		Vec3 lid = ahead(Math.cos(angle) * reach, Math.sin(angle) * reach);
-		splash(level, lid, 8, 0.4);
+		Vec3 lid = ahead(Math.cos(angle) * reach / SCALE, Math.sin(angle) * reach / SCALE);
+		splash(level, lid, 14, 0.8);
 
 		for (ServerPlayer player : players) {
 			float ahead = Mth.positiveModulo(angleOf(player) - from + 5, 360);
 
-			if (ahead < 23 && reach(player) <= reach + 1 && atSurface(player, 0.6) && strike(level, player, LID_DAMAGE)) {
+			if (ahead < 23 && reach(player) <= reach + 1.3 && atSurface(player, 0.6) && strike(level, player, LID_DAMAGE)) {
 				launch(player, 0.9, 0.4);
 				soundAt(player.position(), ModEntities.OCTO_BITE, 1.2F, 1.2F);
 			}
@@ -609,14 +675,14 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	private void slam(ServerLevel level, List<ServerPlayer> players) {
 		Vec3 at = land();
-		splash(level, at, 160, 1.6);
-		debris(level, at, Blocks.SPRUCE_PLANKS.defaultBlockState(), 40, 1.2);
+		splash(level, at, 220, 2.2);
+		debris(level, at, Blocks.SPRUCE_PLANKS.defaultBlockState(), 60, 1.8);
 		soundAt(at, ModEntities.OCTO_SLAM, 3.0F, 1.0F);
 
 		for (ServerPlayer player : players) {
 			Vec3 offset = player.position().subtract(at);
 
-			if (offset.horizontalDistance() <= 2.7 && Math.abs(offset.y) < 2.6 && strike(level, player, BOAT_DAMAGE)) {
+			if (offset.horizontalDistance() <= BOAT_RADIUS && Math.abs(offset.y) < 2.6 && strike(level, player, BOAT_DAMAGE)) {
 				launch(player, 0.9, 0.5);
 			}
 		}
@@ -633,7 +699,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 				double spread = i == 0 ? 0 : 1.6 + i * 0.6;
 				double angle = random.nextDouble() * Math.PI * 2;
 				Vec3 to = victim.position().add(Math.cos(angle) * spread, 0, Math.sin(angle) * spread);
-				LakeShotEntity.shoot(level, this, LakeShotEntity.INK, ahead(1.8, 0).add(0, 1.8, 0),
+				LakeShotEntity.shoot(level, this, LakeShotEntity.INK, ahead(1.8, 0).add(0, 3.6, 0),
 						new Vec3(to.x, anchor().getY(), to.z), 15, INK_DAMAGE);
 				sound(ModEntities.OCTO_INK, 1.8F, 0.9F + random.nextFloat() * 0.2F);
 			}
@@ -648,7 +714,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		if (t == OctoAnim.HALF_SNAP) {
 			entityData.set(SECOND, true);
 			sound(ModEntities.OCTO_GRATE, 2.5F, 1.0F);
-			splash(level, home(), 260, 3);
+			splash(level, home(), 340, 5);
 		}
 
 		if (t == OctoAnim.HALF_SNAP + 4) {
@@ -663,7 +729,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 		if (t % 3 == 0) {
 			for (int i = 0; i < 5; i++) {
-				double r = 5 + random.nextDouble() * 15;
+				double r = 7.5 + random.nextDouble() * 15;
 				double a = i * Math.PI * 2 / 5 + t * 0.08 * (20 / r);
 				level.sendParticles(ParticleTypes.SPLASH, getX() + Math.cos(a) * r, getY(), getZ() + Math.sin(a) * r, 5, 0.5, 0.05,
 						0.5, 0.05);
@@ -671,15 +737,15 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		for (ServerPlayer player : players) {
-			if (reach(player) < MOUTH && Math.abs(player.getY() - getY()) < 3.5 && !hit.contains(player.getUUID())) {
+			if (reach(player) < MOUTH && Math.abs(player.getY() - getY()) < 5 && !hit.contains(player.getUUID())) {
 				hit.add(player.getUUID());
 				sound(ModEntities.OCTO_BITE, 2.0F, 0.9F);
 				damage(level, player, ATTACK, BITE_DAMAGE);
 				Vec3 side = player.position().subtract(home()).multiply(1, 0, 1).normalize();
-				Vec3 out = home().add(side.scale(6.5));
+				Vec3 out = home().add(side.scale(11));
 				player.teleportTo(out.x, out.y + 0.6, out.z);
 				launch(player, 1.5, 0.6);
-				splash(level, home(), 80, 2);
+				splash(level, home(), 120, 4);
 			}
 		}
 	}
@@ -687,7 +753,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	private void waveTick(ServerLevel level, List<ServerPlayer> players, int t) {
 		if (t == OctoAnim.WAVE_HIT) {
 			sound(ModEntities.OCTO_WAVE, 3.5F, 1.0F);
-			splash(level, home(), 300, 3.4);
+			splash(level, home(), 380, 6);
 		}
 
 		if (t < OctoAnim.WAVE_HIT) {
@@ -697,7 +763,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		float radius = OctoAnim.waveRadius(t);
 
 		for (ServerPlayer player : players) {
-			if (Math.abs(reach(player) - radius) < 0.8 && atSurface(player, 0.45) && strike(level, player, WAVE_DAMAGE)) {
+			if (Math.abs(reach(player) - radius) < 1 && atSurface(player, 0.45) && strike(level, player, WAVE_DAMAGE)) {
 				launch(player, 0.8, 0.55);
 			}
 		}
@@ -707,12 +773,13 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	private void introduce(ServerLevel level, ServerPlayer finder) {
 		introduced = true;
+		grace = GRACE_TICKS;
 		float yaw = yawTo(finder.position());
 		turnTo(yaw);
 
 		if (seen) {
 			DrainArena.closeGate(level, anchor());
-			splash(level, home(), 260, 2.4);
+			splash(level, home(), 340, 4.4);
 			sound(ModEntities.OCTO_POP, 3.0F, 1.0F);
 			sound(ModEntities.OCTO_ROAR, 3.5F, 1.0F);
 			cooldown = 30;
@@ -732,13 +799,16 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 			case 34 -> sound(ModEntities.OCTO_BUBBLES, 2.0F, 0.7F);
 			case 52 -> {
 				sound(ModEntities.OCTO_POP, 3.0F, 1.0F);
-				splash(level, home(), 200, 1.8);
+				splash(level, home(), 260, 3.4);
 			}
 			case 74, 80, 85, 90, 94, 98, 128, 131 -> sound(ModEntities.OCTO_SUCKER, 1.8F, 0.8F + random.nextFloat() * 0.3F);
 			case 112 -> sound(ModEntities.OCTO_BUBBLES, 2.0F, 0.5F);
-			case 129 -> splash(level, home(), 200, 2.4);
+			case 129 -> splash(level, home(), 300, 4.4);
 			case 138 -> sound(ModEntities.OCTO_CHAIN, 2.0F, 1.0F);
-			case 154 -> sound(ModEntities.OCTO_ROAR, 4.0F, 1.0F);
+			case 154 -> {
+				sound(ModEntities.OCTO_ROAR, 4.0F, 1.0F);
+				DrainArena.taint(level, anchor(), true); // com o rugido, a água fica roxa
+			}
 			case 170 -> sound(ModEntities.OCTO_SLAM, 2.0F, 0.6F);
 			default -> {
 			}
@@ -773,6 +843,10 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		DrainArena.drain(level, anchor(), t - 66, 13);
 		DrainArena.refill(level, anchor(), t - 180, 9);
 
+		if (t == 178) {
+			DrainArena.taint(level, anchor(), false); // a água que volta é limpa
+		}
+
 		for (int slip : SLIPS) {
 			if (t == slip) {
 				sound(ModEntities.OCTO_SUCKER, 2.2F, 0.8F + random.nextFloat() * 0.4F);
@@ -782,7 +856,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		switch (t) {
 			case 18 -> sound(ModEntities.OCTO_WHIRL, 3.0F, 1.15F);
 			case 38 -> splash(level, ahead(2.6, -4.8), 50, 0.6);
-			case 49 -> splash(level, ahead(-10.7, 11.8), 60, 0.8);
+			case 49 -> splash(level, ahead(-6.9, 7.6), 70, 1.2);
 			case 128 -> {
 				sound(ModEntities.OCTO_SPLAT, 2.0F, 0.6F);
 				splash(level, home(), 60, 1);
@@ -791,12 +865,12 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 			case 156 -> sound(ModEntities.OCTO_CHAIN, 2.0F, 1.0F);
 			case 175 -> {
 				sound(ModEntities.OCTO_SHUT, 3.5F, 1.0F);
-				splash(level, home(), 60, 2.6);
+				splash(level, home(), 90, 4.6);
 			}
 			case 192 -> sound(ModEntities.OCTO_BUBBLES, 2.4F, 0.8F);
 			case 208 -> {
 				sound(ModEntities.OCTO_POP, 3.0F, 0.9F);
-				splash(level, home().add(0, 1.6, 0), 220, 0.8);
+				splash(level, home().add(0, 3, 0), 260, 1.5);
 				reward(level);
 			}
 			case 230, 238 -> soundAt(ahead(4.4, 3.4), ModEntities.DUCK, 1.6F, 1.0F);
@@ -820,13 +894,13 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		dropped = true;
-		scatter(level, new ItemStack(ModItems.DRAIN_PLUG), participants, 2.6, 0.26);
-		scatter(level, new ItemStack(ModItems.DRAIN_CHAIN), participants, 2.6, 0.26);
+		scatter(level, new ItemStack(ModItems.DRAIN_PLUG), participants, 4, 0.42);
+		scatter(level, new ItemStack(ModItems.DRAIN_CHAIN), participants, 4, 0.42);
 
 		for (int i = 0; i < 60; i++) {
 			double angle = random.nextDouble() * Math.PI * 2;
-			double speed = 0.15 + random.nextDouble() * 0.3;
-			ExperienceOrb orb = new ExperienceOrb(level, getX(), getY() + 2.4, getZ(), 3);
+			double speed = 0.4 + random.nextDouble() * 0.25;
+			ExperienceOrb orb = new ExperienceOrb(level, getX(), getY() + 4, getZ(), 3);
 			orb.setDeltaMovement(Math.cos(angle) * speed, 0.35, Math.sin(angle) * speed);
 			level.addFreshEntity(orb);
 		}

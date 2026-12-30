@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public class LakeShotEntity extends Entity {
 	public static final int INK = 0;
 	public static final int CORK = 1;
-	public static final float POOL = 1.35F;
+	public static final float POOL = 1.8F;
 	private static final int POOL_TICKS = 150;
 
 	private static final EntityDataAccessor<Integer> KIND =

@@ -4,18 +4,18 @@ package com.steelandblood.entity;
 public enum BossAnim {
 	IDLE("idle", 42, true),
 	WALK("walk", 24, true),
-	KICK("kick", 47, false),
-	HAMMER("hammer", 47, false),
-	SLAM("slam", 50, false),
-	SPIN("spin", 88, false),
-	PULL("pull", 80, false),
+	KICK("kick", 47, false, 1.5F),
+	HAMMER("hammer", 47, false, 1.5F),
+	SLAM("slam", 50, false, 1.5F),
+	SPIN("spin", 88, false, 1.4F),
+	PULL("pull", 80, false, 1.4F),
 	ROAR("roar", 50, false),
 	/** Apresentação: soco no chão, martelo ao alto e rugido. */
 	INTRO("intro", 176, false),
 	/** Pega brasas do chão e joga. */
-	EMBER("ember", 100, false),
-	CHARGE_AIM("charge_aim", 20, false),
-	CHARGE_TURN("charge_turn", 20, false),
+	EMBER("ember", 100, false, 1.4F),
+	CHARGE_AIM("charge_aim", 20, false, 1.25F),
+	CHARGE_TURN("charge_turn", 20, false, 1.25F),
 	CHARGE_RUN("charge_run", 6, true),
 	DIZZY("dizzy", 140, false),
 	DEATH_LOW("death_low", 26, false),
@@ -36,11 +36,19 @@ public enum BossAnim {
 	public static final int EMBER_LAND = 84;
 
 	public final String file;
-	/** Duração em ticks (20 por segundo). */
+	/** Duração em ticks de animação (20 por segundo no ritmo 1). */
 	public final int length;
 	public final boolean loop;
 
+	/** Ticks de animação por tick do jogo: os golpes são mais rápidos do que foram desenhados. */
+	public final float pace;
+
 	BossAnim(String file, int length, boolean loop) {
+		this(file, length, loop, 1);
+	}
+
+	BossAnim(String file, int length, boolean loop, float pace) {
+		this.pace = pace;
 		this.file = file;
 		this.length = length;
 		this.loop = loop;

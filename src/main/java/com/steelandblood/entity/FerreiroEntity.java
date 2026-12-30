@@ -62,18 +62,24 @@ import com.steelandblood.item.ModItems;
  * Danos em pontos de vida (2 pontos = 1 coração).
  */
 public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
-	public static final float KICK_DAMAGE = 4;
-	public static final float HAMMER_DAMAGE = 6;
-	public static final float SLAM_DAMAGE = 6;
-	public static final float SPIN_DAMAGE = 14;
-	public static final float PULL_DAMAGE = 4;
-	public static final float CHARGE_DAMAGE = 10;
+	/** Tamanho em relação ao modelo original: meio bloco mais alto. */
+	public static final float SCALE = 1.15F;
+	/** Todos os golpes tiram 15% a mais do que na primeira versão. */
+	public static final float STRENGTH = 1.15F;
+	public static final float KICK_DAMAGE = 4 * STRENGTH;
+	public static final float HAMMER_DAMAGE = 6 * STRENGTH;
+	public static final float SLAM_DAMAGE = 6 * STRENGTH;
+	public static final float SPIN_DAMAGE = 14 * STRENGTH;
+	public static final float PULL_DAMAGE = 4 * STRENGTH;
+	public static final float CHARGE_DAMAGE = 10 * STRENGTH;
 	/** Brasa que acerta e brasa no chão (por segundo). */
-	public static final float EMBER_DAMAGE = 4;
-	public static final float EMBER_FLOOR_DAMAGE = 2;
+	public static final float EMBER_DAMAGE = 4 * STRENGTH;
+	public static final float EMBER_FLOOR_DAMAGE = 2 * STRENGTH;
 	public static final double EMBER_RADIUS = 2.7;
 	private static final int EMBER_FLOOR_TICKS = 120;
 	private static final double CHARGE_SPEED = 1.9;
+	/** A esta distância ele alcança com o martelo. */
+	private static final double CLOSE = 5.5 * SCALE;
 	/** De onde os outros jogadores são trazidos para assistir à apresentação. */
 	private static final double GATHER_RANGE = 400;
 	public static final float HEAD_MULTIPLIER = 1.5F;
@@ -105,6 +111,8 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 	// servidor
 	private int animTicks;
+	/** Sobra de tempo: os golpes andam mais de um tick de animação por tick do jogo. */
+	private float beats;
 	private int cooldown = 40;
 	private int participants = 1;
 	private int alone;
@@ -183,7 +191,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 	@Override
 	public float animTime(float partial) {
-		return (level().isClientSide() ? tickCount - clientAnimStart : animTicks) + partial;
+		return level().isClientSide() ? (tickCount - clientAnimStart + partial) * anim().pace : animTicks + partial;
 	}
 
 	@Override
@@ -258,6 +266,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		// o contador faz o cliente perceber quando a mesma animação recomeça
 		entityData.set(ANIM, ((entityData.get(ANIM) >> 8) + 1 << 8) | anim.ordinal());
 		animTicks = 0;
+		beats = 0;
 		hit.clear();
 	}
 
@@ -272,8 +281,8 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 	public boolean hitsHead(Vec3 from, Vec3 to) {
 		float yaw = getYRot() * Mth.DEG_TO_RAD - BossHeads.yaw(anim(), animTicks) * Mth.DEG_TO_RAD;
 		// leva o trecho para o referencial do modelo (olhando para +z)
-		Vec3 a = from.subtract(position()).yRot(yaw);
-		Vec3 b = to.subtract(position()).yRot(yaw);
+		Vec3 a = from.subtract(position()).yRot(yaw).scale(1 / SCALE);
+		Vec3 b = to.subtract(position()).yRot(yaw).scale(1 / SCALE);
 		AABB head = headBoxLocal();
 		return head.contains(a) || head.clip(a, b).isPresent();
 	}
@@ -324,7 +333,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 		if (damaged && head) {
 			headshots++;
-			level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.8, getZ(), 24, 0.5, 0.3, 0.5, 0.4);
+			level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.8 * SCALE, getZ(), 24, 0.5, 0.3, 0.5, 0.4);
 			sound(SoundEvents.ANVIL_LAND, 0.4F, 1.8F);
 
 			if (source.getEntity() instanceof ServerPlayer player) {
@@ -412,7 +421,8 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 	}
 
 	private int interval() {
-		return participants >= 3 ? 60 : participants == 2 ? 70 : 80;
+		// com a duração do golpe, dá uma pancada a cada 2 segundos
+		return participants >= 3 ? 4 : participants == 2 ? 6 : 7;
 	}
 
 	/** Mais gente entrando aumenta a vida; alguém sair ou morrer não diminui. */
@@ -459,19 +469,11 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			return;
 		}
 
-		animTicks++;
 		List<ServerPlayer> players = fighters(level);
 		scale(players.size());
 
-		if (anim() == BossAnim.WALK && animTicks % 12 == 0) {
-			sound(ModEntities.STEP, 1.0F, 0.95F + random.nextFloat() * 0.1F);
-
-			if (isChained() && animTicks % 24 == 0) {
-				sound(ModEntities.CHAIN_DRAG, 1.0F, 1.0F);
-			}
-		}
-
 		if (players.isEmpty()) {
+			animTicks++;
 			getNavigation().stop();
 			play(BossAnim.IDLE);
 			entityData.set(SONG, 0);
@@ -488,6 +490,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		emberFloorTick(level, players);
 
 		if (!passive && !introduced) {
+			animTicks++;
 			players.stream().filter(this::onFloor).findFirst().ifPresent(player -> introduce(level, player));
 
 			if (!introduced) {
@@ -512,14 +515,31 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		}
 
 		ServerPlayer target = players.stream().min(Comparator.comparingDouble(this::distanceTo)).orElseThrow();
+		beats += anim().pace;
 
-		switch (anim()) {
-			case IDLE, WALK -> chase(level, players, target);
-			default -> attackTick(level, players, target);
+		while (beats >= 1) {
+			beats--;
+			animTicks++;
+
+			switch (anim()) {
+				case IDLE, WALK -> chase(level, players, target);
+				default -> attackTick(level, players, target);
+			}
+		}
+	}
+
+	private void footsteps() {
+		if (anim() == BossAnim.WALK && animTicks % 12 == 0) {
+			sound(ModEntities.STEP, 1.0F, 0.95F + random.nextFloat() * 0.1F);
+
+			if (isChained() && animTicks % 24 == 0) {
+				sound(ModEntities.CHAIN_DRAG, 1.0F, 1.0F);
+			}
 		}
 	}
 
 	private void chase(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
+		footsteps();
 		ServerPlayer farthest = players.stream().max(Comparator.comparingDouble(this::distanceTo)).orElseThrow();
 		double distance = distanceTo(target);
 
@@ -531,16 +551,16 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			// sorteio: não dá para saber qual ataque vem
 			int roll = random.nextInt(100);
 
-			if (chargeNext || phaseTwo && (distance <= 5.5 ? roll < 25 : random.nextInt(60) == 0)) {
+			if (chargeNext || phaseTwo && (distance <= CLOSE ? roll < 25 : random.nextInt(60) == 0)) {
 				startCharges();
 				return;
 			} else if (phaseTwo && distanceTo(farthest) > 15) {
 				pull(farthest);
 				return;
-			} else if (phaseTwo && distance <= 5.5) {
+			} else if (phaseTwo && distance <= CLOSE) {
 				next = roll < 45 ? BossAnim.SPIN : BossAnim.SLAM;
-			} else if (!phaseTwo && distance <= 5.5) {
-				next = distance <= 4 && roll < 45 ? BossAnim.KICK : BossAnim.HAMMER;
+			} else if (!phaseTwo && distance <= CLOSE) {
+				next = distance <= 4 * SCALE && roll < 45 ? BossAnim.KICK : BossAnim.HAMMER;
 			} else if (!phaseTwo && (outOfReach(target) || random.nextInt(50) == 0)) {
 				throwEmbers(players.get(random.nextInt(players.size())));
 				return;
@@ -565,7 +585,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			}
 		}
 
-		if (distance > 3.5 && position().distanceTo(goal) > 1.0) {
+		if (distance > 3.5 * SCALE && position().distanceTo(goal) > 1.0) {
 			if (tickCount % 5 == 0 || getNavigation().isDone()) {
 				getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0);
 			}
@@ -613,9 +633,9 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		play(attack);
 
 		switch (attack) {
-			case KICK -> sound(ModEntities.KICK_SWING, 1.5F, 1.0F);
-			case HAMMER, SLAM -> sound(ModEntities.HAMMER_SWING, 1.6F, 1.0F);
-			case SPIN -> sound(ModEntities.SPIN_SOUND, 3.0F, 1.0F);
+			case KICK -> sound(ModEntities.KICK_SWING, 1.5F, 1.2F);
+			case HAMMER, SLAM -> sound(ModEntities.HAMMER_SWING, 1.6F, 1.2F);
+			case SPIN -> sound(ModEntities.SPIN_SOUND, 3.0F, attack.pace);
 			default -> {
 			}
 		}
@@ -628,17 +648,24 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		entityData.set(PULLED, player.getId());
 	}
 
-	/** Ponto no chão a certa distância à frente e ao lado. */
+	private Vec3 look() {
+		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+	}
+
+	/** Ponto no chão à frente e ao lado, nas medidas do modelo original. */
 	private Vec3 ahead(double forward, double side) {
 		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		forward *= SCALE;
+		side *= SCALE;
 		return position().add(-Mth.sin(yaw) * forward + Mth.cos(yaw) * side, 0,
 				Mth.cos(yaw) * forward + Mth.sin(yaw) * side);
 	}
 
 	private boolean inFront(Entity entity, double range) {
 		Vec3 to = entity.position().subtract(position()).multiply(1, 0, 1);
-		Vec3 look = ahead(1, 0).subtract(position());
-		return to.length() <= range && (to.length() < 1.8 || to.normalize().dot(look) > 0.45);
+		Vec3 look = look();
+		return to.length() <= range && (to.length() < 1.8 * SCALE || to.normalize().dot(look) > 0.45);
 	}
 
 	private boolean strike(ServerLevel level, ServerPlayer player, float damage) {
@@ -649,7 +676,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 	private void launch(ServerPlayer player, double speed, double up) {
 		Vec3 away = player.position().subtract(position()).multiply(1, 0, 1);
-		away = away.lengthSqr() < 0.01 ? ahead(1, 0).subtract(position()) : away.normalize();
+		away = away.lengthSqr() < 0.01 ? look() : away.normalize();
 		player.setDeltaMovement(away.x * speed, up, away.z * speed);
 		player.syncVelocity = true;
 	}
@@ -677,7 +704,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 				if (t == 20) {
 					for (ServerPlayer player : players) {
-						if (inFront(player, 5.0) && strike(level, player, KICK_DAMAGE)) {
+						if (inFront(player, 5.0 * SCALE) && strike(level, player, KICK_DAMAGE)) {
 							launch(player, 0.5, 0.3);
 							sound(ModEntities.KICK_HIT, 1.8F, 1.0F);
 						}
@@ -694,7 +721,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 					impact(level, point, 2, ModEntities.HAMMER_HIT);
 
 					for (ServerPlayer player : players) {
-						if ((player.position().distanceTo(point) <= 2.8 || inFront(player, 3.5))
+						if ((player.position().distanceTo(point) <= 2.8 * SCALE || inFront(player, 3.5 * SCALE))
 								&& strike(level, player, HAMMER_DAMAGE)) {
 							player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2), this);
 						}
@@ -711,7 +738,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 					impact(level, point, 5, ModEntities.SLAM_HIT);
 
 					for (ServerPlayer player : players) {
-						if (player.position().distanceTo(point) <= 5.0 && strike(level, player, SLAM_DAMAGE)) {
+						if (player.position().distanceTo(point) <= 5.0 * SCALE && strike(level, player, SLAM_DAMAGE)) {
 							launch(player, 0.5, 0.45);
 						}
 					}
@@ -719,7 +746,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			}
 			case SPIN -> {
 				if (t >= 30 && t <= 66) {
-					level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.4, getZ(), 14, 2.4, 0.3, 2.4, 0.02);
+					level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.6, getZ(), 14, 2.8, 0.3, 2.8, 0.02);
 
 					if (t == 32) {
 						sound(ModEntities.SPIN_WIND, 2.0F, 1.0F);
@@ -729,7 +756,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 				// duas voltas: cada jogador leva o dano uma vez
 				if (t >= 36 && t <= 66) {
 					for (ServerPlayer player : players) {
-						if (player.distanceTo(this) <= 5.5 && strike(level, player, SPIN_DAMAGE)) {
+						if (player.distanceTo(this) <= CLOSE && strike(level, player, SPIN_DAMAGE)) {
 							launch(player, 1.1, 0.6);
 						}
 					}
@@ -1021,7 +1048,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 	private Vec3 toward(ServerPlayer player) {
 		Vec3 to = player.position().subtract(position()).multiply(1, 0, 1);
-		return to.lengthSqr() < 0.25 ? ahead(1, 0).subtract(position()) : to.normalize();
+		return to.lengthSqr() < 0.25 ? look() : to.normalize();
 	}
 
 	private Vec3 randomDirection(ServerLevel level, List<ServerPlayer> players) {
@@ -1044,7 +1071,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			}
 		}
 
-		return best == null ? ahead(1, 0).subtract(position()) : best;
+		return best == null ? look() : best;
 	}
 
 	private static double distanceToPath(Vec3 point, Vec3 from, Vec3 way, double length) {
@@ -1103,7 +1130,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 
 		for (ServerPlayer player : players) {
 			if (Math.abs(player.getY() - getY()) < 3
-					&& distanceToPath(player.position(), before, chargeDirection, step) <= 1.8
+					&& distanceToPath(player.position(), before, chargeDirection, step) <= 1.8 * SCALE
 					&& strike(level, player, CHARGE_DAMAGE)) {
 				// joga para o lado, para fora do caminho
 				Vec3 offset = player.position().subtract(now);

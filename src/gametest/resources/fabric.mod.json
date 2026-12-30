@@ -1,10 +1,17 @@
 {
-	"schemaVersion": 1,
-	"id": "sab-test",
-	"version": "1.0.0",
-	"name": "Steel and Blood testes",
-	"environment": "client",
-	"entrypoints": {
-		"fabric-client-gametest": ["com.steelandblood.test.BedClientTest", "com.steelandblood.test.KingdomClientTest", "com.steelandblood.test.FerreiroClientTest", "com.steelandblood.test.CaveClientTest", "com.steelandblood.test.LakeClientTest"]
-	}
+  "schemaVersion": 1,
+  "id": "sab-test",
+  "version": "1.0.0",
+  "name": "Steel and Blood testes",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.steelandblood.test.BedClientTest",
+      "com.steelandblood.test.KingdomClientTest",
+      "com.steelandblood.test.FerreiroClientTest",
+      "com.steelandblood.test.AjustesClientTest",
+      "com.steelandblood.test.CaveClientTest",
+      "com.steelandblood.test.LakeClientTest"
+    ]
+  }
 }
