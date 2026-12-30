@@ -150,7 +150,7 @@ public final class PainterVillage {
 			}
 
 			for (StructureStart start : chunk.getAllStarts().values()) {
-				if (start.isValid() && isVillage(level, start)) {
+				if (!start.getPieces().isEmpty() && isVillage(level, start)) {
 					WAITING.putIfAbsent(start.getChunkPos().pack(), new Waiting(start));
 				}
 			}

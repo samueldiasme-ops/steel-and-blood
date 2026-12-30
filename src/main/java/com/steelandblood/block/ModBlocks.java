@@ -44,13 +44,12 @@ public class ModBlocks {
 
 	/** O quadro que leva ao reino, e o desenho sem moldura que fica na casa do Moldureiro (ninguém quebra). */
 	public static final Block DREAM_PAINTING = register("dream_painting", DreamPaintingBlock::new,
-			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1).noCollision().noOcclusion()
-					.pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(state -> 9),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).strength(1).noCollision().noOcclusion().lightLevel(state -> 9),
 			(block, properties) -> new com.steelandblood.item.DreamPaintingItem(block, properties.stacksTo(1).fireResistant()
 					.rarity(net.minecraft.world.item.Rarity.RARE)));
 	public static final Block DREAM_SKETCH = register("dream_sketch", DreamPaintingBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1, 3600000).noLootTable().noCollision()
-					.noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 6));
+					.noOcclusion().lightLevel(state -> 6));
 
 	/** O desenho que chama o chefe de volta: ninguém quebra. */
 	public static final Block BOSS_DRAWING = register("boss_drawing", BossDrawingBlock::new,

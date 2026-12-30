@@ -162,7 +162,7 @@ public class MoldureiroEntity extends Mob {
 
 		float wanted = near == null ? homeYaw
 				: (float) (Mth.atan2(near.getZ() - getZ(), near.getX() - getX()) * Mth.RAD_TO_DEG) - 90;
-		turn(getYRot() + Mth.clamp(Mth.wrapDegrees(wanted - getYRot()), -9, 9));
+		turn(getYRot() + Math.clamp(Mth.wrapDegrees(wanted - getYRot()), -9F, 9F));
 
 		if (serving != null) {
 			serve(level);
