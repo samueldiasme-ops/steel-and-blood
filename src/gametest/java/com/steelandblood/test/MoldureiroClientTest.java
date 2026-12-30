@@ -62,7 +62,7 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 			server.runCommand("time set 2500");
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode creative @p");
-			server.runCommand("sab moldureiro");
+			server.runCommand("execute as @p at @s run sab moldureiro");
 
 			if (house(0, "comando")) {
 				photos("v");
@@ -312,7 +312,7 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 		check("andar contra a tela leva ao reino", server.computeOnServer(s -> player(s).level().dimension() == PaintedKingdom.LEVEL), "");
 		context.waitTicks(120);
 		context.takeScreenshot("q4-reino");
-		server.runCommand("sab quadro");
+		server.runCommand("execute as @p at @s run sab quadro");
 		context.waitTicks(60);
 		String back = server.computeOnServer(s -> player(s).position() + " " + player(s).getYRot());
 		check("na volta sai na frente do quadro, de costas para ele", server.computeOnServer(s -> player(s).level() == s.overworld()
@@ -383,7 +383,7 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 		context.waitTicks(200);
 		check("longe, ele descarrega", entities(ModEntities.FRAMER) == 0, entities(ModEntities.FRAMER) + "");
 		int before = server.computeOnServer(s -> PainterVillage.all(s.overworld()).size());
-		server.runCommand("sab moldureiro");
+		server.runCommand("execute as @p at @s run sab moldureiro");
 		context.waitTicks(200);
 		server.runCommand("tp @p " + door.getX() + " " + (door.getY() + 10) + " " + door.getZ());
 		context.waitTicks(200);
