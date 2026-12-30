@@ -128,7 +128,7 @@ public class PapaClientTest implements FabricClientGameTest {
 	}
 
 	private double distance() {
-		return server.computeOnServer(s -> (double) papa(s).distanceTo(player(s)));
+		return server.computeOnServer(s -> papa(s) == null ? -1.0 : (double) papa(s).distanceTo(player(s)));
 	}
 
 	private boolean waitFor(int wanted, int ticks) {
@@ -256,11 +256,27 @@ public class PapaClientTest implements FabricClientGameTest {
 	private void forest() {
 		server.runCommand("execute as @p run sab quadro");
 		context.waitTicks(80);
-		server.runCommand("execute in sab:quadro run tp @p 140.5 100 190.5");
+		// na mata, longe da área do chefe (lá dentro ele não caça)
+		int[] spot = server.computeOnServer(s -> {
+			for (int[] at : new int[][] { { 236, 280 }, { 212, 250 }, { 272, 332 }, { 200, 240 }, { 190, 216 } }) {
+				if (com.steelandblood.world.EndlessNight.night(new Vec3(at[0], 80, at[1])) > 0.95F
+						&& !com.steelandblood.world.BossAreas.contains(s.getLevel(com.steelandblood.world.PaintedKingdom.LEVEL),
+								new BlockPos(at[0], 75, at[1]))) {
+					return at;
+				}
+			}
+
+			return new int[] { 0, 0 };
+		});
+		int sx = spot[0];
+		int sz = spot[1];
+		check("achou mata fora da área do chefe", sx > 0, sx + " " + sz);
+		server.runCommand("gamemode creative @p");
+		server.runCommand("execute in sab:quadro run tp @p " + sx + ".5 110 " + sz + ".5");
 		context.waitTicks(120);
 		int ground = server.computeOnServer(s -> player(s).level().getHeight(
-				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 190));
-		base = new BlockPos(140, ground, 190);
+				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz));
+		base = new BlockPos(sx, ground, sz);
 		world = "sab:quadro";
 		server.runCommand("gamemode survival @p");
 		tp(0.5, 0.5, 180, -4);
@@ -273,8 +289,8 @@ public class PapaClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel level = player(s).level();
 				PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
-				int x = 140 + k * 5 - 5;
-				int z = 183 - k % 2 * 3;
+				int x = sx + k * 5 - 5;
+				int z = sz - 7 - k % 2 * 3;
 				papa.snapTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0, 0);
 				papa.setYHeadRot(0);
 				papa.setYBodyRot(0);
@@ -290,7 +306,7 @@ public class PapaClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerLevel level = player(s).level();
 			PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
-			papa.snapTo(140.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 182), 182.5, 0, 0);
+			papa.snapTo(sx + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz - 8), sz - 7.5, 0, 0);
 			level.addFreshEntity(papa);
 		});
 
@@ -311,8 +327,8 @@ public class PapaClientTest implements FabricClientGameTest {
 				ServerLevel level = player(s).level();
 				level.getEntities(ModEntities.PAPA_SONHOS, p -> true).forEach(net.minecraft.world.entity.Entity::discard);
 				PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
-				int x = 140 + (k % 3 - 1) * 7;
-				int z = k < 3 ? 180 : 199;
+				int x = sx + (k % 3 - 1) * 7;
+				int z = k < 3 ? sz - 10 : sz + 9;
 				papa.snapTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0, 0);
 				level.addFreshEntity(papa);
 			});
