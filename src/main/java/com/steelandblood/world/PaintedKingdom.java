@@ -111,6 +111,11 @@ public final class PaintedKingdom {
 
 	/** Entra no quadro, na vila; na primeira vez, prepara a caverna do Ferreiro. */
 	public static void enter(ServerPlayer player) {
+		enter(player, GlobalPos.of(player.level().dimension(), player.blockPosition()));
+	}
+
+	/** O mesmo, dizendo onde o jogador sai na volta (na frente do quadro que ele atravessou). */
+	public static void enter(ServerPlayer player, GlobalPos back) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel kingdom = server.getLevel(LEVEL);
 
@@ -120,7 +125,7 @@ public final class PaintedKingdom {
 		}
 
 		Doors doors = server.overworld().getDataStorage().computeIfAbsent(Doors.TYPE);
-		doors.from.put(player.getUUID(), GlobalPos.of(player.level().dimension(), player.blockPosition()));
+		doors.from.put(player.getUUID(), back);
 		doors.setDirty();
 		prepare(kingdom);
 		arrive(player, kingdom);
@@ -137,7 +142,8 @@ public final class PaintedKingdom {
 		GlobalPos back = server.overworld().getDataStorage().computeIfAbsent(Doors.TYPE).from.get(player.getUUID());
 		ServerLevel level = back == null ? server.overworld() : server.getLevel(back.dimension());
 		BlockPos at = back == null ? new BlockPos(0, 100, 0) : back.pos();
-		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), player.getYRot(), 0, true);
+		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(),
+				DreamPaintings.yawAt(level, at, player.getYRot()), 0, true);
 		level.playSound(null, at, SoundEvents.PAINTING_PLACE, SoundSource.PLAYERS, 1.5F, 0.8F);
 	}
 

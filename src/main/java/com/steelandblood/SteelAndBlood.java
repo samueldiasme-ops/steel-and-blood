@@ -38,6 +38,8 @@ public class SteelAndBlood implements ModInitializer {
 		BossAreas.initialize();
 		MeiCalls.initialize();
 		PaintedKingdom.initialize();
+		com.steelandblood.world.DreamPaintings.initialize();
+		com.steelandblood.world.PainterVillage.initialize();
 		Morning.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->

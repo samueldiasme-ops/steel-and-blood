@@ -25,6 +25,9 @@ public final class MeiCalls {
 	public static final String VICTORY = "final";
 	/** Antes do James, o Faroleiro Afogado. */
 	public static final String JAMES = "james";
+	/** Na casa do Moldureiro: o pedido da moldura e a entrega do quadro. */
+	public static final String MEETING = "encontro";
+	public static final String DELIVERY = "entrega";
 	/** Marca no jogador que já ouviu a chamada da entrada. */
 	private static final String HEARD = "sab_mei_entrada";
 	private static final String HEARD_JAMES = "sab_mei_james";
@@ -48,19 +51,7 @@ public final class MeiCalls {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
 						.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-						.then(Commands.literal("mei")
-								.then(Commands.literal(ENTRANCE).executes(context -> {
-									call(context.getSource().getPlayerOrException(), ENTRANCE);
-									return 1;
-								}))
-								.then(Commands.literal(VICTORY).executes(context -> {
-									call(context.getSource().getPlayerOrException(), VICTORY);
-									return 1;
-								}))
-								.then(Commands.literal(JAMES).executes(context -> {
-									call(context.getSource().getPlayerOrException(), JAMES);
-									return 1;
-								})))));
+						.then(commands())));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0) {
 				return;
@@ -79,6 +70,19 @@ public final class MeiCalls {
 				}
 			}
 		});
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> commands() {
+		var mei = Commands.literal("mei");
+
+		for (String name : new String[] { ENTRANCE, VICTORY, JAMES, MEETING, DELIVERY }) {
+			mei.then(Commands.literal(name).executes(context -> {
+				call(context.getSource().getPlayerOrException(), name);
+				return 1;
+			}));
+		}
+
+		return mei;
 	}
 
 	private static boolean nearJames(ServerLevel level, ServerPlayer player) {

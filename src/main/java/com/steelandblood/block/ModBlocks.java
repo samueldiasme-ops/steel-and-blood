@@ -42,6 +42,15 @@ public class ModBlocks {
 	public static final Block SWORD_STAND = register("sword_stand", SwordStandBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
 
+	/** O quadro que leva ao reino, e o desenho sem moldura que fica na casa do Moldureiro (ninguém quebra). */
+	public static final Block DREAM_PAINTING = register("dream_painting", DreamPaintingBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).strength(1).noCollision().noOcclusion().lightLevel(state -> 9),
+			(block, properties) -> new com.steelandblood.item.DreamPaintingItem(block, properties.stacksTo(1).fireResistant()
+					.rarity(net.minecraft.world.item.Rarity.RARE)));
+	public static final Block DREAM_SKETCH = register("dream_sketch", DreamPaintingBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1, 3600000).noLootTable().noCollision()
+					.noOcclusion().lightLevel(state -> 6));
+
 	/** O desenho que chama o chefe de volta: ninguém quebra. */
 	public static final Block BOSS_DRAWING = register("boss_drawing", BossDrawingBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1, 3600000).noLootTable().noOcclusion()
@@ -71,6 +80,11 @@ public class ModBlocks {
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
 			BlockBehaviour.Properties properties) {
+		return register(name, factory, properties, BlockItem::new);
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
+			BlockBehaviour.Properties properties, java.util.function.BiFunction<Block, Item.Properties, BlockItem> item) {
 		Identifier id = SteelAndBlood.id(name);
 		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
@@ -78,7 +92,7 @@ public class ModBlocks {
 		Block block = factory.apply(properties.setId(blockKey));
 		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 		Registry.register(BuiltInRegistries.ITEM, itemKey,
-				new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
+				item.apply(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
 		return block;
 	}
 
@@ -88,7 +102,10 @@ public class ModBlocks {
 				|| !(state.getBlock() instanceof SwordStandBlock) || !state.getValue(SwordStandBlock.LOCKED));
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
-				.register(tab -> tab.accept(SWORD_STAND.asItem()));
+				.register(tab -> {
+					tab.accept(SWORD_STAND.asItem());
+					tab.accept(DREAM_PAINTING.asItem());
+				});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS)
 				.register(tab -> tab.accept(FORGE_LADDER.asItem()));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {

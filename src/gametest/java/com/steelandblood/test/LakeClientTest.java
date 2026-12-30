@@ -440,11 +440,18 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		photo("p05-nome");
 		check("a entrada se fecha", server.computeOnServer(s -> DrainArena.isGateClosed(player(s).level(), DRAIN)), "portão");
-		context.waitTicks(70);
+		// a vida é medida no instante em que a cena acaba: depois dela a luta já vale
+		float unhurt = health();
+
+		for (int i = 0; i < 90 && context.computeOnClient(c -> BossCutscene.active()); i++) {
+			unhurt = health();
+			context.waitTick();
+		}
+
 		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
 		server.runOnServer(s -> octo(s).setPassive(true));
 		check("vida do Polvo", server.computeOnServer(s -> octo(s).getMaxHealth()) == 800, "vida");
-		check("ninguém se machuca na cena", health() == 20, "vida " + health());
+		check("ninguém se machuca na cena", unhurt == 20, "vida " + unhurt);
 
 		// corrente em espiral
 		stageOcto(15, false);
