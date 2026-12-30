@@ -24,7 +24,6 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 		this.context = context;
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(10);
-			client.options.hideGui = true;
 			client.options.fov().set(60);
 		});
 		context.waitTicks(40);
