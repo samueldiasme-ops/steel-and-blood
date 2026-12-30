@@ -7,7 +7,11 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.steelandblood.test.BedClientTest",
-      "com.steelandblood.test.KingdomClientTest"
+      "com.steelandblood.test.KingdomClientTest",
+      "com.steelandblood.test.FerreiroClientTest",
+      "com.steelandblood.test.AjustesClientTest",
+      "com.steelandblood.test.CaveClientTest",
+      "com.steelandblood.test.LakeClientTest"
     ]
   }
 }
