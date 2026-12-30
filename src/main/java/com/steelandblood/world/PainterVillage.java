@@ -120,6 +120,8 @@ public final class PainterVillage {
 	private static final class Waiting {
 		private final StructureStart start;
 		private int tries;
+		/** Voltas esperando o resto da vila carregar. */
+		private int patience;
 
 		private Waiting(StructureStart start) {
 			this.start = start;
@@ -149,8 +151,6 @@ public final class PainterVillage {
 			}
 
 			for (StructureStart start : chunk.getAllStarts().values()) {
-				System.out.println("SABTEST OK    inicio " + start.getChunkPos() + " " + start.getPieces().size() + " " + isVillage(level, start) + " " + start.getStructure());
-
 				if (!start.getPieces().isEmpty() && isVillage(level, start)) {
 					WAITING.putIfAbsent(start.getChunkPos().pack(), new Waiting(start));
 				}
@@ -293,13 +293,11 @@ public final class PainterVillage {
 			}
 		}
 
-		System.out.println("SABTEST OK    volta " + level.getServer().getTickCount() + " " + box + " " + loaded + "/" + total + " " + waiting.tries);
-
 		if (loaded < total * 0.45) {
 			return false;
 		}
 
-		return loaded == total || ++waiting.tries > 12;
+		return loaded == total || ++waiting.patience > 12;
 	}
 
 	/** Altura do chão de verdade, por baixo de árvores e plantas; NONE em água, construção ou pedaço não carregado. */
@@ -339,7 +337,6 @@ public final class PainterVillage {
 	}
 
 	private static Site search(ServerLevel level, StructureStart start, int tolerance) {
-		long begin = System.nanoTime();
 		BoundingBox box = start.getBoundingBox();
 		int left = box.minX() - AROUND;
 		int back = box.minZ() - AROUND;
@@ -355,8 +352,6 @@ public final class PainterVillage {
 				height[z * width + x] = ground(level, left + x, back + z);
 			}
 		}
-
-		long heightMs = (System.nanoTime() - begin) / 1000000;
 
 		for (StructurePiece piece : start.getPieces()) {
 			BoundingBox part = piece.getBoundingBox();
@@ -405,7 +400,6 @@ public final class PainterVillage {
 		}
 
 		int margin = Z1 - Z0;
-		int goods = 0;
 
 		for (int cz = margin; cz < depth - margin; cz += 3) {
 			for (int cx = margin; cx < width - margin; cx += 3) {
@@ -436,7 +430,6 @@ public final class PainterVillage {
 						continue;
 					}
 
-					goods++;
 					Arrays.sort(heights, 0, count);
 					int floor = heights[count / 2];
 
@@ -491,20 +484,6 @@ public final class PainterVillage {
 			}
 		}
 
-		int none = 0;
-		int used = 0;
-		int out = 0;
-
-		for (int i = 0; i < height.length; i++) {
-			none += height[i] == NONE ? 1 : 0;
-			used += taken[i] ? 1 : 0;
-			out += level.hasChunk(left + i % width >> 4, back + i / width >> 4) ? 0 : 1;
-		}
-
-		System.out.println("SABTEST OK    procura " + box.getCenter() + " " + width + "x" + depth + " sem chão " + none * 100 / height.length
-				+ "% não carregado " + out * 100 / height.length + "% vila " + used * 100 / height.length + "% ruas " + street.size()
-				+ " bons " + goods + " tolerância " + tolerance + " em " + (System.nanoTime() - begin) / 1000000 + " ms (" + heightMs + ") "
-				+ best);
 		return best;
 	}
 
@@ -541,18 +520,13 @@ public final class PainterVillage {
 
 	private static House build(ServerLevel level, Site site, long village) {
 		int floor = site.origin.getY() - 1;
-		BlockPos middle = site.at(DOOR_X, 0, Z1 - 1);
-		int sample = ground(level, middle.getX(), middle.getZ());
-		BlockState top = level.getBlockState(new BlockPos(middle.getX(), sample == NONE ? floor : sample, middle.getZ()));
-
-		if (!GROUND.contains(top.getBlock()) || top.is(Blocks.STONE)) {
-			top = Blocks.GRASS_BLOCK.defaultBlockState();
-		}
-
+		BlockState top = surface(level, site);
 		boolean sandy = top.is(Blocks.SAND) || top.is(Blocks.RED_SAND);
 		BlockState under = top.is(Blocks.SAND) ? Blocks.SANDSTONE.defaultBlockState()
 				: top.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.DIRT.defaultBlockState();
 		prepare(level, site, floor, top, under);
+
+		boolean snowy = cold(level, site.at(DOOR_X, 1, Z1));
 
 		for (Map.Entry<BlockPos, BlockState> piece : plan().entrySet()) {
 			BlockPos local = piece.getKey();
@@ -588,6 +562,11 @@ public final class PainterVillage {
 
 		Direction facing = site.rotation.rotate(Direction.SOUTH);
 		path(level, site.at(DOOR_X, -1, Z1 + 1), site.street, facing, sandy);
+
+		if (snowy) {
+			snow(level, site);
+		}
+
 		BlockPos sign = site.at(11, 0, 5);
 		ForgeCave.writeSign(level, sign, "Ateliê do", "Moldureiro", "", "Cuidado: tinta");
 		fill(level, site.at(11, 1, -2));
@@ -604,6 +583,57 @@ public final class PainterVillage {
 
 		LOG.info("Casa do Moldureiro em {} (nota {})", site.at(DOOR_X, 1, 0), site.score);
 		return new House(village, site.at(DOOR_X, 1, 0), facing);
+	}
+
+	/** Neva neste lugar: o terreno mexido precisa ganhar neve de novo. */
+	private static boolean cold(ServerLevel level, BlockPos at) {
+		return level.getBiome(at).value().coldEnoughToSnow(at, level.getSeaLevel());
+	}
+
+	private static void snow(ServerLevel level, Site site) {
+		BlockState flake = Blocks.SNOW.defaultBlockState();
+
+		for (int z = Z0 - SLOPE; z <= Z1 + SLOPE; z++) {
+			for (int x = X0 - SLOPE; x <= X1 + SLOPE; x++) {
+				BlockPos cell = site.at(x, 0, z);
+
+				if (!level.hasChunk(cell.getX() >> 4, cell.getZ() >> 4)) {
+					continue;
+				}
+
+				BlockPos at = cell.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ()));
+				BlockState below = level.getBlockState(at.below());
+
+				if (level.getBlockState(at).isAir() && !STREET.contains(below.getBlock()) && !below.is(Blocks.CAMPFIRE)
+						&& flake.canSurvive(level, at)) {
+					level.setBlock(at, flake, QUIET);
+
+					if (below.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY)) {
+						level.setBlock(at.below(), below.setValue(
+								net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY, true), QUIET);
+					}
+				}
+			}
+		}
+	}
+
+	/** O chão mais comum do terreno, para o que for mexido ficar igual ao resto. */
+	private static BlockState surface(ServerLevel level, Site site) {
+		Map<Block, Integer> seen = new HashMap<>();
+
+		for (int z = Z0 - 1; z <= Z1 + 1; z += 2) {
+			for (int x = X0 - 1; x <= X1 + 1; x += 2) {
+				BlockPos cell = site.at(x, 0, z);
+				int y = ground(level, cell.getX(), cell.getZ());
+
+				if (y != NONE) {
+					seen.merge(level.getBlockState(cell.atY(y)).getBlock(), 1, Integer::sum);
+				}
+			}
+		}
+
+		Block most = seen.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Blocks.GRASS_BLOCK);
+		return (most == Blocks.STONE || most == Blocks.DIRT ? Blocks.GRASS_BLOCK : most).defaultBlockState();
 	}
 
 	/** Tira árvores e morro, enche buraco e deixa a beirada do terreno descer aos poucos. */

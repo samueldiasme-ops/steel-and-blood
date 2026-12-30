@@ -47,7 +47,11 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(10);
 			client.options.fov().set(70);
+			client.options.languageCode = "pt_br";
+			client.getLanguageManager().setSelected("pt_br");
+			client.reloadResourcePacks();
 		});
+		context.waitTicks(100);
 		context.waitTicks(40);
 
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
@@ -56,6 +60,8 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 		}).create()) {
 			server = world.getServer();
 			context.waitTicks(60);
+			server.runCommand("gamerule minecraft:send_command_feedback false");
+			server.runCommand("gamerule minecraft:show_advancement_messages false");
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("weather clear");
@@ -108,12 +114,55 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 				});
 				check("casa na vila: " + where, true, door + " " + facing + " em " + i + " s");
 				context.waitTicks(40);
+				floating(where);
 				return true;
 			}
 		}
 
 		check("casa na vila: " + where, false, "não apareceu em 90 s");
 		return false;
+	}
+
+	/** Nada pode ficar solto no ar em volta da casa: nem copa de árvore, nem pedaço de telhado. */
+	private void floating(String where) {
+		List<BlockPos> loose = server.computeOnServer(s -> {
+			var level = s.overworld();
+			int r = 30;
+			int low = door.getY() - 8;
+			int high = door.getY() + 40;
+			java.util.Set<BlockPos> solid = new java.util.HashSet<>();
+			java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+
+			for (BlockPos pos : BlockPos.betweenClosed(door.getX() - r, low, door.getZ() - r, door.getX() + r, high, door.getZ() + r)) {
+				var state = level.getBlockState(pos);
+
+				if (!state.isAir()) {
+					BlockPos at = pos.immutable();
+					solid.add(at);
+
+					if (at.getY() == low || Math.abs(at.getX() - door.getX()) == r || Math.abs(at.getZ() - door.getZ()) == r) {
+						queue.add(at);
+					}
+				}
+			}
+
+			solid.removeAll(queue);
+
+			while (!queue.isEmpty()) {
+				BlockPos at = queue.poll();
+
+				for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+					if (solid.remove(near)) {
+						queue.add(near.immutable());
+					}
+				}
+			}
+
+			return new ArrayList<>(solid);
+		});
+		String what = loose.isEmpty() ? "" : server.computeOnServer(s -> loose.stream().limit(6)
+				.map(pos -> pos.toShortString() + " " + s.overworld().getBlockState(pos).getBlock()).toList().toString());
+		check("nada flutuando: " + where, loose.isEmpty(), loose.size() + " soltos " + what);
 	}
 
 	/** Coordenada do desenho da casa (porta em 8, 1, 0) para o mundo. */
