@@ -203,8 +203,9 @@ public class SailorEntity extends AnimatedMob implements Enemy {
 			return;
 		}
 
-		if (cooldown == 0 && distance > 3.5 && distance < 12 && random.nextInt(12) == 0 && hasLineOfSight(target)) {
-			if (shots > 0 && distance < 8 && random.nextInt(2) == 0) {
+		if (cooldown == 0 && distance > 3.5 && distance < 12 && random.nextInt(9) == 0 && hasLineOfSight(target)) {
+			// uma rolha, depois uma rolada
+			if (shots > 0 && distance < 8.5) {
 				hide();
 				angry = true;
 			} else {
