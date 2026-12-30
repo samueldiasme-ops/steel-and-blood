@@ -263,5 +263,16 @@
   "message.sab.framer.tip.3": "To come back, look for the big frame in the village over there.",
   "message.sab.framer.tip.4": "Measure twice, paint once.",
   "message.sab.framer.no_village": "No village nearby",
-  "message.sab.framer.looking": "Village found. Looking for the Framer's house..."
+  "message.sab.framer.looking": "Village found. Looking for the Framer's house...",
+  "subtitles.sab.esqueleto_passo": "Bony footsteps",
+  "subtitles.sab.esqueleto_canto": "Skeleton Guard rattles",
+  "subtitles.sab.esqueleto_alerta": "Skeleton Guard beats its shield",
+  "subtitles.sab.esqueleto_espada_ar": "Bone sword swings",
+  "subtitles.sab.esqueleto_espada_chao": "Sword hits the ground",
+  "subtitles.sab.esqueleto_escudo_ar": "Skeleton Guard lunges",
+  "subtitles.sab.esqueleto_escudada": "Shield bash",
+  "subtitles.sab.esqueleto_bloqueio": "Shield blocks",
+  "subtitles.sab.esqueleto_guarda_abre": "Guard broken",
+  "subtitles.sab.esqueleto_dor": "Skeleton Guard hurts",
+  "subtitles.sab.esqueleto_morte": "Skeleton Guard falls apart"
 }

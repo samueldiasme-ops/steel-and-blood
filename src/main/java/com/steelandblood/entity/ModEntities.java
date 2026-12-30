@@ -254,6 +254,17 @@ public final class ModEntities {
 	public static final SoundEvent KEEPER_PINCH = register("faroleiro_belisco");
 	public static final SoundEvent KEEPER_DEATH = register("faroleiro_morte");
 	public static final SoundEvent KEEPER_TIDE = register("faroleiro_mare");
+	public static final SoundEvent GUARD_STEP = register("esqueleto_passo");
+	public static final SoundEvent GUARD_RATTLE = register("esqueleto_canto");
+	public static final SoundEvent GUARD_ALERT = register("esqueleto_alerta");
+	public static final SoundEvent GUARD_SWING = register("esqueleto_espada_ar");
+	public static final SoundEvent GUARD_SLAM = register("esqueleto_espada_chao");
+	public static final SoundEvent GUARD_LUNGE = register("esqueleto_escudo_ar");
+	public static final SoundEvent GUARD_BASH = register("esqueleto_escudada");
+	public static final SoundEvent GUARD_BLOCK = register("esqueleto_bloqueio");
+	public static final SoundEvent GUARD_OPEN = register("esqueleto_guarda_abre");
+	public static final SoundEvent GUARD_HURT = register("esqueleto_dor");
+	public static final SoundEvent GUARD_DEATH = register("esqueleto_morte");
 	public static final SoundEvent UMBRELLA_HUM = register("guarda_canto");
 	public static final SoundEvent UMBRELLA_WARN = register("guarda_aviso");
 	public static final SoundEvent UMBRELLA_BOLT = register("guarda_raio");
