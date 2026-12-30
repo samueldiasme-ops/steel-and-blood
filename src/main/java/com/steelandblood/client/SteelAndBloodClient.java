@@ -29,6 +29,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("cobertor_em_uso"), blanket);
 		EntityRendererProvider<com.steelandblood.entity.PapaSonhosEntity> papa = PapaSonhosRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("papa_sonhos"), papa);
+		EntityRendererProvider<com.steelandblood.entity.MoldureiroEntity> framer = MoldureiroRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("moldureiro"), framer);
 		EntityRendererProvider<com.steelandblood.entity.OctopusEntity> octopus = OctopusRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("polvo_do_ralo"), octopus);
 		EntityRendererProvider<com.steelandblood.entity.KeeperEntity> keeper = KeeperRenderer::new;

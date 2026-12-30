@@ -98,6 +98,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(PAPA_KEY));
 
+	private static final ResourceKey<EntityType<?>> FRAMER_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("moldureiro"));
+
+	public static final EntityType<MoldureiroEntity> FRAMER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			FRAMER_KEY, EntityType.Builder.of(MoldureiroEntity::new, MobCategory.MISC)
+					.sized(0.7F, 1.98F)
+					.eyeHeight(1.7F)
+					.clientTrackingRange(10)
+					.build(FRAMER_KEY));
+
 	private static final ResourceKey<EntityType<?>> OCTOPUS_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("polvo_do_ralo"));
 
@@ -278,6 +288,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(WALKING_BED, WalkingBedEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PAPA_SONHOS, PapaSonhosEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(OCTOPUS, OctopusEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(FRAMER, MoldureiroEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(KEEPER, KeeperEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(UMBRELLA, UmbrellaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());

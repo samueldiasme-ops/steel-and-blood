@@ -107,8 +107,12 @@ public final class MeiCall {
 		name = call;
 		ticks = 0;
 		closing = 0;
-		voice = new Voice(call);
-		client.getSoundManager().play(voice);
+
+		// conversa ainda sem gravação: ele só resmunga no começo de cada fala
+		if (client.getSoundManager().getSoundEvent(SteelAndBlood.id("mei_" + call)) != null) {
+			voice = new Voice(call);
+			client.getSoundManager().play(voice);
+		}
 	}
 
 	private static void finish() {
@@ -141,10 +145,19 @@ public final class MeiCall {
 
 		ticks++;
 
+		if (voice == null && closing == 0 && ticks < lines.length && ticks > 1 && shown[ticks] > 0 && shown[ticks - 1] == 0) {
+			client.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+					lines[ticks] % 3 == 1 ? net.minecraft.sounds.SoundEvents.VILLAGER_YES
+							: net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, 0.72F + lines[ticks] % 4 * 0.05F, 0.5F));
+		}
+
 		// a apresentação do chefe e a morte do jogador encerram a conversa
 		if (closing == 0 && (BossCutscene.active() || !client.player.isAlive())) {
 			closing = 1;
-			voice.leaving = 8;
+
+			if (voice != null) {
+				voice.leaving = 8;
+			}
 		} else if (closing == 0 && ticks >= lines.length - SLIDE) {
 			closing = 1;
 		} else if (closing > 0 && ++closing > SLIDE) {

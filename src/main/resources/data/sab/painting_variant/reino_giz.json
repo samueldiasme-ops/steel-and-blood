@@ -1,7 +1,0 @@
-{
-  "asset_id": "sab:reino_giz",
-  "width": 3,
-  "height": 3,
-  "title": { "translate": "painting.sab.reino_giz.title", "color": "gold" },
-  "author": { "translate": "painting.sab.reino_giz.author", "color": "gray" }
-}
