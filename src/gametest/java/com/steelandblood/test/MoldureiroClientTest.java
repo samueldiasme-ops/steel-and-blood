@@ -40,20 +40,20 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 			build("c", 120);
 			server.runCommand("time set 2500");
 			context.waitTicks(80);
-			look("m-a1", 0, 17.5, 6, 22, 150, 2);
-			look("m-a2", 0, -9, 9, 21, -145, 8);
+			look("m-a1", 0, 19.5, 7, 25, 150, -3);
+			look("m-a2", 0, -10, 8, 23, -147, -2);
 			look("m-a3", 0, 5.8, 1.2, 6.9, 180, 4);
 			look("m-a4", 0, 1.6, 1.8, 1.8, -52, 12);
-			look("m-b1", 60, 8.5, 4.5, 23, 180, -2);
-			look("m-b2", 60, 25, 8, 17, 143, 8);
-			look("m-c1", 120, 13, 4.5, 17, 153, 2);
-			look("m-c2", 120, -8, 6, 15, -140, 8);
+			look("m-b1", 60, 8.5, 5, 22, 180, -2);
+			look("m-b2", 60, 24, 7, 17, 143, 3);
+			look("m-c1", 120, 13, 4, 18, 153, -2);
+			look("m-c2", 120, -7, 5, 16, -143, 0);
 			server.runCommand("time set 13500");
 			server.runCommand("effect clear @p");
 			context.waitTicks(30);
-			look("m-a5-noite", 0, 17.5, 4, 20, 150, -4);
+			look("m-a5-noite", 0, 14, 4, 21, 160, -8);
 			look("m-b3-noite", 60, 8.5, 4.5, 23, 180, -2);
-			look("m-c3-noite", 120, 13, 4.5, 17, 153, 2);
+			look("m-c3-noite", 120, 13, 4, 18, 153, -2);
 		}
 
 		System.out.println("SABTEST FIM falhas=0");
@@ -88,7 +88,7 @@ public class MoldureiroClientTest implements FabricClientGameTest {
 				String at = (base.getX() + offset + Integer.parseInt(p[k])) + " " + (base.getY() + Integer.parseInt(p[k + 1])) + " "
 						+ (base.getZ() + Integer.parseInt(p[k + 2]));
 				String command = !extra ? "setblock " + at + " " + p[3]
-						: p[1].equals("desenho") ? "setblock " + at + " sab:boss_drawing[facing=" + p[5] + ",boss=" + p[6] + "]"
+						: p[1].equals("desenho") ? "setblock " + at + " sab:boss_drawing[facing=" + p[5] + ",boss=" + p[6] + ",full=true]"
 						: p[1].equals("bicho") ? "summon minecraft:" + p[2] + " " + at + " {NoAI:1b,Rotation:[270f,0f]}"
 						: "summon minecraft:painting " + at + " {facing:0b,variant:\"sab:reino_giz\"}";
 				s.getCommands().performPrefixedCommand(source, command);
