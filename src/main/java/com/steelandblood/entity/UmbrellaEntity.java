@@ -369,13 +369,6 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 		}
 	}
 
-	@Override
-	public void knockback(double strength, double x, double z) {
-		if (animId() != STUCK) {
-			super.knockback(strength, x, z);
-		}
-	}
-
 	/** O vento a vira do avesso, o próprio raio cai nela, e ela despenca queimada. */
 	@Override
 	protected void tickDeath() {
