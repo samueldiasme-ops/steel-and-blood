@@ -324,6 +324,11 @@ public class ChuvaClientTest implements FabricClientGameTest {
 			last = now;
 			far = Math.max(far, distance());
 
+			if (i % 100 == 0) {
+				System.out.println("SABTEST lago " + i + ": gesto " + now + " a " + distance() + " blocos, altura "
+						+ server.computeOnServer(s -> umbrella(s) == null ? -9 : umbrella(s).getY() - player(s).getY()));
+			}
+
 			if (i % 20 == 0) {
 				heal();
 			}

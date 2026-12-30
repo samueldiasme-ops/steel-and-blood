@@ -709,6 +709,10 @@ public class LakeClientTest implements FabricClientGameTest {
 		tp(400, 110, 400, 180, 10);
 		context.waitTicks(100);
 		check("fora do lago não chove", rain() < 0.05F, "chuva " + rain());
+		tp(HOME.x, HOME.y + 0.1, HOME.z + 15, 180, 0);
+		context.waitTicks(100);
+		server.runCommand("gamemode survival @p");
+		restore();
 	}
 
 	private void calm() {

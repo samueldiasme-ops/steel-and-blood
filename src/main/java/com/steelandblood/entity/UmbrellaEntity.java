@@ -222,6 +222,24 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 	private double climb(ServerLevel level, LivingEntity target, double height) {
 		int ground = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ()),
 				target != null ? target.getBlockY() - 3 : level.getMinY());
+		// pedra ou barranco no caminho: sobe antes de bater
+		Vec3 heading = getDeltaMovement().horizontalDistanceSqr() > 0.0004 || target == null ? getDeltaMovement()
+				: target.position().subtract(position());
+		heading = heading.multiply(1, 0, 1).normalize();
+
+		for (int step = 1; step <= 3; step++) {
+			int ahead = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(getX() + heading.x * step),
+					(int) Math.floor(getZ() + heading.z * step));
+
+			if (ahead > ground && ahead < getY() + 6) {
+				ground = ahead;
+			}
+		}
+
+		if (horizontalCollision) {
+			return 0.075;
+		}
+
 		return Math.clamp(ground + height + Math.sin(tickCount * 0.08) * 0.2 - getY(), -1.0, 1.0) * 0.048;
 	}
 

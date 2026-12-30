@@ -15,7 +15,7 @@ import com.steelandblood.world.Storm;
 public final class StormSky {
 	/** Tempo para o céu abrir, em ticks. */
 	private static final float LENGTH = 160;
-	private static final float THUNDER = 0.9F;
+	private static final float THUNDER = 0.96F;
 
 	private static boolean calm;
 	/** 1 com a tempestade inteira, 0 com o céu limpo. */
