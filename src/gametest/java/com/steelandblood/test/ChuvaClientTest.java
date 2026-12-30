@@ -202,7 +202,8 @@ public class ChuvaClientTest implements FabricClientGameTest {
 		tp(4.5, 5, 140, 8);
 		check("quem sai da frente escapa", waitFor(UmbrellaEntity.STUCK, 30) && health() == 20, "vida " + health());
 		Vec3 at = server.computeOnServer(s -> umbrella(s).position());
-		context.waitTicks(8);
+		turn(true);
+		context.waitTicks(6);
 		context.takeScreenshot("u11-cravada");
 		context.waitTicks(16);
 		check("fica presa no lugar", anim() == UmbrellaEntity.STUCK
@@ -213,7 +214,7 @@ public class ChuvaClientTest implements FabricClientGameTest {
 			return umbrella(s).getHealth() < before;
 		}), "");
 		check("depois abre de estalo", waitFor(UmbrellaEntity.POP, 30), "gesto " + anim());
-		context.waitTicks(4);
+		context.waitTicks(2);
 		context.takeScreenshot("u12-abre");
 		context.waitTicks(3);
 		context.takeScreenshot("u13-desvira");
@@ -231,7 +232,7 @@ public class ChuvaClientTest implements FabricClientGameTest {
 			umbrella(s).setTarget(null);
 			umbrella(s).hurtServer(player(s).level(), player(s).damageSources().genericKill(), 1000);
 		});
-		int[] marks = { 4, 9, 17, 26, 29, 33, 37, 42, 48, 53, 58, 64, 72, 78, 84 };
+		int[] marks = { 4, 9, 17, 22, 25, 29, 33, 37, 42, 48, 53, 58, 64, 72, 78, 84 };
 		int now = 0;
 
 		for (int mark : marks) {

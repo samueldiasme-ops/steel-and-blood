@@ -75,6 +75,7 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 
 	private int cooldown = 30;
 	private int bolts;
+	private int waited;
 	private int unseen = 200;
 	private Vec3 wander;
 	private Vec3 aim = Vec3.ZERO;
@@ -178,9 +179,11 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 
 		if (dive && far > 2.5 && far < 9.5) {
 			dive();
-		} else {
+		} else if (bolts < 2 || far <= 2.5 || cooldown == 0 && waited++ > 50) {
 			begin(target);
 		}
+
+		// longe demais para a estocada: segue nadando até chegar perto
 	}
 
 	private void hover(ServerLevel level, LivingEntity target) {
@@ -204,13 +207,13 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 		double flat = way.horizontalDistance();
 		boolean swimming = animId() == SWIM;
 
-		if (animTicks >= 20 && animTicks % 20 == 0 && swimming != flat > (swimming ? 0.8 : 1.6)) {
+		if ((swimming ? animTicks >= 20 && animTicks % 20 == 0 : animTicks >= 8) && swimming != flat > (swimming ? 0.8 : 1.6)) {
 			start(swimming ? FLOAT : SWIM);
 			swimming = !swimming;
 		}
 
 		// a cada segundo a copa se fecha e empurra; no resto do tempo ela desliza
-		double push = !swimming || flat < 0.3 ? 0 : animTicks % 20 >= 2 && animTicks % 20 < 8 ? 0.062 : 0.008;
+		double push = !swimming || flat < 0.3 ? 0 : animTicks % 20 >= 2 && animTicks % 20 < 8 ? 0.085 : 0.012;
 		setDeltaMovement(getDeltaMovement().add(flat < 0.1 ? 0 : way.x / flat * push, climb(level, target, 1.4),
 				flat < 0.1 ? 0 : way.z / flat * push));
 	}
@@ -243,6 +246,7 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 	/** Marca o chão embaixo do alvo e começa a contagem. */
 	public void begin(LivingEntity target) {
 		bolts++;
+		waited = 0;
 		unseen = 0;
 		entityData.set(MARK, target.position().toVector3f());
 		start(ZAP);
@@ -278,6 +282,7 @@ public class UmbrellaEntity extends AnimatedMob implements Enemy {
 	/** Vira a ponta para baixo e se fecha. */
 	public void dive() {
 		bolts = 0;
+		waited = 0;
 		unseen = 0;
 		stabbed = false;
 		flight = Vec3.ZERO;
