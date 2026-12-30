@@ -28,6 +28,7 @@ public class PapaClientTest implements FabricClientGameTest {
 	private ClientGameTestContext context;
 	private TestServerContext server;
 	private BlockPos base;
+	private String world = "minecraft:overworld";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -84,12 +85,12 @@ public class PapaClientTest implements FabricClientGameTest {
 	}
 
 	private void tp(double x, double z, float yaw, float pitch) {
-		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f %.1f %.1f", base.getX() + x, base.getY(),
+		server.runCommand(String.format(Locale.ROOT, "execute in " + world + " run tp @p %.2f %d %.2f %.1f %.1f", base.getX() + x, base.getY(),
 				base.getZ() + z, yaw, pitch));
 	}
 
 	private void spawn(double z) {
-		server.runCommand("kill @e[type=!player]");
+		server.runCommand("kill @e[type=sab:papa_sonhos]");
 		context.waitTicks(105);
 		server.runCommand("kill @e[type=item]");
 		server.runOnServer(s -> {
@@ -260,6 +261,7 @@ public class PapaClientTest implements FabricClientGameTest {
 		int ground = server.computeOnServer(s -> player(s).level().getHeight(
 				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 190));
 		base = new BlockPos(140, ground, 190);
+		world = "sab:quadro";
 		server.runCommand("gamemode survival @p");
 		tp(0.5, 0.5, 180, -4);
 		context.waitTicks(40);
