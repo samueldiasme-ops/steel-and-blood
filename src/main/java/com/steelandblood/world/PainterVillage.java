@@ -10,7 +10,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -227,8 +226,11 @@ public final class PainterVillage {
 		if (!WAITING.isEmpty()) {
 			Houses houses = houses(level);
 
-			for (Iterator<Waiting> all = List.copyOf(WAITING.values()).iterator(); all.hasNext();) {
-				Waiting waiting = all.next();
+			List<Waiting> all = new ArrayList<>(WAITING.values());
+			// quem tentou menos vai primeiro: uma vila difícil não segura as outras
+			all.sort(java.util.Comparator.comparingInt(waiting -> waiting.tries));
+
+			for (Waiting waiting : all) {
 				long village = waiting.start.getChunkPos().pack();
 
 				if (houses.has(village)) {
@@ -333,6 +335,7 @@ public final class PainterVillage {
 	}
 
 	private static Site search(ServerLevel level, StructureStart start, int tolerance) {
+		long begin = System.nanoTime();
 		BoundingBox box = start.getBoundingBox();
 		int left = box.minX() - AROUND;
 		int back = box.minZ() - AROUND;
@@ -348,6 +351,8 @@ public final class PainterVillage {
 				height[z * width + x] = ground(level, left + x, back + z);
 			}
 		}
+
+		long heightMs = (System.nanoTime() - begin) / 1000000;
 
 		for (StructurePiece piece : start.getPieces()) {
 			BoundingBox part = piece.getBoundingBox();
@@ -375,42 +380,59 @@ public final class PainterVillage {
 		}
 
 		Site best = null;
-		int[] heights = new int[(X1 - X0 + 1) * (Z1 - Z0 + 1)];
+		int count = ((X1 - X0 + 2) / 2 + 1) * ((Z1 - Z0 + 2) / 2 + 1);
+		int[] heights = new int[count];
+		int[][] cells = new int[4][count];
+		BlockPos[] middles = new BlockPos[4];
 
-		for (int cz = 0; cz < depth; cz += 3) {
-			for (int cx = 0; cx < width; cx += 3) {
+		for (Rotation rotation : Rotation.values()) {
+			BlockPos middle = new BlockPos((X0 + X1) / 2, 0, (Z0 + Z1) / 2).rotate(rotation);
+			middles[rotation.ordinal()] = middle;
+			int i = 0;
+
+			for (int z = Z0 - 1; z <= Z1 + 1; z += 2) {
+				for (int x = X0 - 1; x <= X1 + 1; x += 2) {
+					BlockPos cell = new BlockPos(x, 0, z).rotate(rotation);
+					cells[rotation.ordinal()][i++] = (cell.getZ() - middle.getZ()) * width + cell.getX() - middle.getX();
+				}
+			}
+
+			count = i;
+		}
+
+		int margin = Z1 - Z0;
+		int goods = 0;
+
+		for (int cz = margin; cz < depth - margin; cz += 3) {
+			for (int cx = margin; cx < width - margin; cx += 3) {
 				if (height[cz * width + cx] == NONE || taken[cz * width + cx]) {
 					continue;
 				}
 
 				for (Rotation rotation : Rotation.values()) {
 					// (cx, cz) é o meio do terreno
-					BlockPos middle = new BlockPos((X0 + X1) / 2, 0, (Z0 + Z1) / 2).rotate(rotation);
+					BlockPos middle = middles[rotation.ordinal()];
 					int ox = left + cx - middle.getX();
 					int oz = back + cz - middle.getZ();
-					int count = 0;
 					boolean good = true;
+					int center = cz * width + cx;
 
-					for (int z = Z0 - 1; z <= Z1 + 1 && good; z += 2) {
-						for (int x = X0 - 1; x <= X1 + 1; x += 2) {
-							BlockPos cell = new BlockPos(x, 0, z).rotate(rotation);
-							int gx = ox + cell.getX() - left;
-							int gz = oz + cell.getZ() - back;
+					for (int i = 0; i < count; i++) {
+						int cell = center + cells[rotation.ordinal()][i];
 
-							if (gx < 0 || gz < 0 || gx >= width || gz >= depth || taken[gz * width + gx]
-									|| height[gz * width + gx] == NONE) {
-								good = false;
-								break;
-							}
-
-							heights[count++] = height[gz * width + gx];
+						if (taken[cell] || height[cell] == NONE) {
+							good = false;
+							break;
 						}
+
+						heights[i] = height[cell];
 					}
 
 					if (!good) {
 						continue;
 					}
 
+					goods++;
 					Arrays.sort(heights, 0, count);
 					int floor = heights[count / 2];
 
@@ -465,6 +487,20 @@ public final class PainterVillage {
 			}
 		}
 
+		int none = 0;
+		int used = 0;
+		int out = 0;
+
+		for (int i = 0; i < height.length; i++) {
+			none += height[i] == NONE ? 1 : 0;
+			used += taken[i] ? 1 : 0;
+			out += level.hasChunk(left + i % width >> 4, back + i / width >> 4) ? 0 : 1;
+		}
+
+		System.out.println("SABTEST OK    procura " + box.getCenter() + " " + width + "x" + depth + " sem chão " + none * 100 / height.length
+				+ "% não carregado " + out * 100 / height.length + "% vila " + used * 100 / height.length + "% ruas " + street.size()
+				+ " bons " + goods + " tolerância " + tolerance + " em " + (System.nanoTime() - begin) / 1000000 + " ms (" + heightMs + ") "
+				+ best);
 		return best;
 	}
 
