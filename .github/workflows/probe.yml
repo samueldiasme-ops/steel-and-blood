@@ -5,43 +5,48 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: ./gradlew build
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 pulseaudio >/dev/null
-          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink >/dev/null
           set +e
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest > client.log 2>&1 &
-          P=$!
-          for i in $(seq 1 140); do kill -0 $P 2>/dev/null || break; sleep 10; done
-          if kill -0 $P 2>/dev/null; then
-            echo "TRAVOU"
-            for j in $($JAVA_HOME/bin/jps -q); do $JAVA_HOME/bin/jstack $j | grep -A25 -E '"(Render thread|Test thread|Server thread|main|Client gametest)[^"]*"' | head -90; done
-            pkill -9 -f 'KnotClient|GradleWrapperMain|devlaunchinjector'
-          else
-            wait $P; echo "saida=$?"
-          fi
-          grep SABTEST client.log
-          grep -E "backend|OpenAL|Sound engine|sound" client.log | head -15
-          grep -nE -A12 "Exception|FAILURE|What went wrong|/ERROR\]|/FATAL" client.log | head -n 120
-          tail -n 60 client.log
-          grep -q "SABTEST FIM falhas=0" client.log
-      - if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'PY'
-          import base64, glob, io
-          from PIL import Image
-          for p in sorted(glob.glob('**/screenshots/*.png', recursive=True)):
-              im = Image.open(p).convert('RGB'); im.thumbnail((960, 960)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
-              s = base64.b64encode(b.getvalue()).decode()
-              print('IMGBEGIN', p.split('/')[-1])
-              for i in range(0, len(s), 4000): print('IMG', s[i:i+4000])
-              print('IMGEND')
-          PY
+          ./gradlew compileJava -q >/dev/null 2>&1
+          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
+          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
+          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
+          echo "=== INICIO"
+          p net.minecraft.world.level.levelgen.structure.StructureStart
+          p net.minecraft.world.level.levelgen.structure.StructurePiece "getBoundingBox|getLocator|getRotation"
+          p net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece
+          p net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement "getProjection|class"
+          p net.minecraft.world.level.chunk.ChunkAccess "Start|Reference|getHeight|getPos|getMinY"
+          p net.minecraft.world.level.StructureManager
+          p net.minecraft.tags.StructureTags
+          p net.minecraft.core.HolderSet "contains"
+          p 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load'
+          p net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents
+          p net.minecraft.world.level.block.state.BlockBehaviour "protected|public" 90
+          p net.minecraft.world.level.block.Block "playerWillDestroy|setPlacedBy|popResource|dropResources|isFaceFull|canSupport|playerDestroy|getStateForPlacement|animateTick"
+          p net.minecraft.world.level.LevelReader "isFaceSturdy|getHeight|isEmptyBlock"
+          p net.minecraft.world.level.block.state.BlockState "."
+          p 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' "rotate|canBeReplaced|isFaceSturdy|isSolid|is\(|blocksMotion"
+          p net.minecraft.world.item.BlockItem
+          p net.minecraft.world.item.Item "InteractionResult|appendHover"
+          p net.minecraft.world.entity.Mob "mobInteract|InteractionResult|setBodyRot|removeWhenFar|isPersistence|requiresCustom"
+          p net.minecraft.world.entity.LivingEntity "yBodyRot|isInvulnerable|isPushable|hurtServer"
+          p net.minecraft.world.entity.Entity "isInvulnerable|setInvulnerable|isPushable|canUsePortal|getPortalCooldown|setPortalCooldown|addTag|entityTags|getTags|removeTag"
+          p net.minecraft.world.entity.player.Inventory
+          p net.minecraft.world.entity.player.Player "getInventory|hasInfinite|addItem|drop"
+          p net.minecraft.server.level.ServerLevel "findNearestMapStructure|structureManager|addFreshEntity|getChunkSource|areEntitiesLoaded"
+          p net.minecraft.world.level.levelgen.Heightmap\$Types "static"
+          p net.minecraft.commands.arguments.blocks.BlockStateParser "static"
+          p net.minecraft.world.level.block.Rotation "."
+          p net.minecraft.client.gui.screens.worldselection.WorldCreationUiState "public"
+          p net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder
+          p net.minecraft.advancements.AdvancementHolder
+          p net.minecraft.world.level.block.state.BlockBehaviour\$Properties "noCollision|instabreak|strength|pushReaction|sound|isRedstone|noOcclusion|lightLevel|noLoot"
+          p net.minecraft.sounds.SoundEvents "VILLAGER|PAINTING|PORTAL|AMETHYST|BRUSH|INK|BOOK|EXPERIENCE" 60
+          echo "=== FIM"
