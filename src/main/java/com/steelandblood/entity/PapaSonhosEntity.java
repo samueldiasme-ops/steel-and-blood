@@ -109,6 +109,7 @@ public class PapaSonhosEntity extends Monster {
 	private int stared;
 	private boolean watched;
 	private float holdDamage;
+	private int holdLook;
 	// cliente
 	private int clientAnimStart;
 	private int clientAnim;
@@ -147,7 +148,7 @@ public class PapaSonhosEntity extends Monster {
 		if (deathTime == SCREAM) {
 			for (Player player : level.players()) {
 				if (!player.isSpectator() && player.distanceTo(this) < 10) {
-					player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 70, 0, false, false));
+					player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 12, 0, false, false));
 				}
 			}
 		}
@@ -601,10 +602,17 @@ public class PapaSonhosEntity extends Monster {
 				&& !(target instanceof Player player && player.isCreative())) {
 			holdDamage = 0;
 			target.startRiding(this, true, false);
+			holdLook = target instanceof Player ? 4 : 0;
 
 			if (target instanceof Player player) {
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.sab.papa_grab"));
 			}
+		}
+
+		// quem é agarrado é obrigado a olhar para dentro da boca
+		if (holdLook > 0 && --holdLook >= 0 && getFirstPassenger() instanceof net.minecraft.server.level.ServerPlayer held) {
+			held.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+					position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.9)).add(0, 4.5, 0));
 		}
 
 		if (ticks > GRAB_TICK && ticks < BITE_TICK && ticks % 5 == 0 && isVehicle()) {
@@ -659,7 +667,7 @@ public class PapaSonhosEntity extends Monster {
 		float time = animTime(0) - GRAB_TICK;
 		float up = Math.clamp(time / 5, 0.0F, 1.0F);
 		Vec3 look = Vec3.directionFromRotation(0, getYRot());
-		move.accept(passenger, getX() + look.x * 2.3, getY() + 1.45 * up, getZ() + look.z * 2.3);
+		move.accept(passenger, getX() + look.x * 2.3, getY() + 2.1 * up, getZ() + look.z * 2.3);
 	}
 
 	@Override

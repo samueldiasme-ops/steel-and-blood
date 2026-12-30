@@ -57,6 +57,7 @@ public class PapaClientTest implements FabricClientGameTest {
 			claws();
 			torch();
 			death();
+			forest();
 		}
 
 		System.out.println("SABTEST FIM falhas=" + failures.size());
@@ -248,6 +249,65 @@ public class PapaClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.takeScreenshot("p8-tocha");
 		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+	}
+
+	/** No lugar dele: fotos na Noite sem Fim. */
+	private void forest() {
+		server.runCommand("execute as @p run sab quadro");
+		context.waitTicks(80);
+		server.runCommand("execute in sab:quadro run tp @p 140.5 100 190.5");
+		context.waitTicks(120);
+		int ground = server.computeOnServer(s -> player(s).level().getHeight(
+				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 190));
+		base = new BlockPos(140, ground, 190);
+		server.runCommand("gamemode survival @p");
+		tp(0.5, 0.5, 180, -4);
+		context.waitTicks(40);
+		server.runCommand("kill @e[type=sab:papa_sonhos]");
+		context.waitTicks(105);
+
+		for (int i = 0; i < 3; i++) {
+			int k = i;
+			server.runOnServer(s -> {
+				ServerLevel level = player(s).level();
+				PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
+				int x = 140 + k * 5 - 5;
+				int z = 183 - k % 2 * 3;
+				papa.snapTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0, 0);
+				papa.setYHeadRot(0);
+				papa.setYBodyRot(0);
+				papa.setGolden(k == 2);
+				papa.setNoAi(true);
+				level.addFreshEntity(papa);
+			});
+		}
+
+		context.waitTicks(20);
+		context.takeScreenshot("f1-bosque");
+		server.runOnServer(s -> player(s).level().getEntities(ModEntities.PAPA_SONHOS, p -> true).forEach(net.minecraft.world.entity.Entity::discard));
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			PapaSonhosEntity papa = ModEntities.PAPA_SONHOS.create(level, EntitySpawnReason.COMMAND);
+			papa.snapTo(140.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 140, 182), 182.5, 0, 0);
+			level.addFreshEntity(papa);
+		});
+
+		if (waitFor(PapaSonhosEntity.STALK, 300)) {
+			context.waitTicks(6);
+			turn(true);
+			context.waitTicks(5);
+			context.takeScreenshot("f2-cacando");
+		}
+
+		if (attack(PapaSonhosEntity.DEVOUR)) {
+			context.waitTicks(20);
+			context.takeScreenshot("f3-boca");
+			context.waitTicks(6);
+			context.takeScreenshot("f4-boca");
+		}
+
+		check("caça também na Noite sem Fim", server.computeOnServer(s -> player(s).level().dimension()
+				== com.steelandblood.world.PaintedKingdom.LEVEL), "");
 	}
 
 	private void death() {
