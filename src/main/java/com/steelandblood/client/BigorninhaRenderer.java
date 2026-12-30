@@ -28,6 +28,7 @@ public class BigorninhaRenderer extends EntityRenderer<BigorninhaEntity, Bigorni
 		float time;
 		float yaw;
 		boolean hurt;
+		float fall;
 		int look;
 	}
 
@@ -47,8 +48,10 @@ public class BigorninhaRenderer extends EntityRenderer<BigorninhaEntity, Bigorni
 		super.extractRenderState(entity, state, partial);
 		state.anim = entity.anim();
 		state.time = entity.animTime(partial);
+		state.fall = Fall.time(entity, partial);
+		state.time -= state.fall;
 		state.yaw = entity.getViewYRot(partial);
-		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0;
+		state.hurt = entity.hurtTime > 0 || entity.deathTime > 0 && entity.deathTime < 8;
 		state.look = entity.isTame() ? 1 : 0;
 	}
 
@@ -67,6 +70,7 @@ public class BigorninhaRenderer extends EntityRenderer<BigorninhaEntity, Bigorni
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
+		Fall.apply(pose, state.fall, 0.5F);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture),
 				(entry, consumer) -> m.emit(points, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(shine),

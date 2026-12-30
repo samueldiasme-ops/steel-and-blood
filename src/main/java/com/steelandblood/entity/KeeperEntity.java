@@ -49,6 +49,8 @@ import com.steelandblood.world.KeeperArena;
  * mas quebram; a âncora que acerta uma pedra fica presa e deixa ele aberto por 3 segundos.
  */
 public class KeeperEntity extends AnimatedMob {
+	/** Tamanho em relação ao modelo original: 2 blocos mais alto. */
+	public static final float SCALE = 1.31F;
 	public static final float LIGHT_DAMAGE = 2;
 	public static final float ANCHOR_DAMAGE = 6;
 	public static final float PINCH_DAMAGE = 4;
@@ -152,7 +154,12 @@ public class KeeperEntity extends AnimatedMob {
 
 	/** De onde sai a luz. */
 	public Vec3 lamp() {
-		return ahead(0.5, 0).add(0, 4.75, 0);
+		return ahead(0.5, 0).add(0, 4.75 * SCALE, 0);
+	}
+
+	@Override
+	protected float size() {
+		return SCALE;
 	}
 
 	public void play(int anim) {
@@ -424,7 +431,7 @@ public class KeeperEntity extends AnimatedMob {
 
 		if (approach > 0) {
 			// vai até o jogador para bater com a âncora
-			if (distance < 4.4 || --approach == 0) {
+			if (distance < 4.4 * SCALE || --approach == 0) {
 				approach = 0;
 				begin(SMASH, target);
 				return;
@@ -439,7 +446,7 @@ public class KeeperEntity extends AnimatedMob {
 				return;
 			}
 
-			if (roll < 66 && last != AIM && distance > 4.5) {
+			if (roll < 66 && last != AIM && distance > 4.5 * SCALE) {
 				begin(AIM, target);
 				return;
 			}
@@ -449,7 +456,7 @@ public class KeeperEntity extends AnimatedMob {
 
 		face(target.position(), 10);
 
-		if (distance > (approach > 0 ? 3.6 : 6)) {
+		if (distance > (approach > 0 ? 3.6 * SCALE : 7)) {
 			if (tickCount % 6 == 0 || getNavigation().isDone()) {
 				Vec3 goal = inside(target.position(), RADIUS - 1.5);
 				getNavigation().moveTo(goal.x, goal.y, goal.z, approach > 0 ? 1.25 : 0.9);
@@ -569,12 +576,12 @@ public class KeeperEntity extends AnimatedMob {
 			soundAt(at, ModEntities.KEEPER_ANCHOR, 2.4F, 1.0F);
 
 			for (ServerPlayer player : players) {
-				if (player.position().distanceTo(at) <= 2.5 && damage(level, player, ATTACK, ANCHOR_DAMAGE)) {
+				if (player.position().distanceTo(at) <= 2.5 * SCALE && damage(level, player, ATTACK, ANCHOR_DAMAGE)) {
 					launch(player, 0.9, 0.45);
 				}
 			}
 
-			int rock = KeeperArena.near(level, anchor(), at, 2.6);
+			int rock = KeeperArena.near(level, anchor(), at, 2.6 * SCALE);
 
 			if (rock >= 0) {
 				shatter(level, rock);
@@ -588,7 +595,7 @@ public class KeeperEntity extends AnimatedMob {
 
 	/** Solta a âncora: ela vai em linha reta até onde o jogador está agora, ou até a pedra no caminho. */
 	private void release(ServerLevel level, ServerPlayer target) {
-		Vec3 from = position().add(0, 3, 0);
+		Vec3 from = position().add(0, 3 * SCALE, 0);
 		Vec3 to = target.position().add(0, 0.9, 0);
 		BlockHitResult hit = ray(from, to);
 		int rock = hit.getType() == HitResult.Type.BLOCK ? KeeperArena.rockAt(level, anchor(), hit.getBlockPos()) : -1;
@@ -625,7 +632,7 @@ public class KeeperEntity extends AnimatedMob {
 				Vec3 way = ahead(2.2, 0).subtract(caught.position());
 				double distance = way.horizontalDistance();
 
-				if (distance > 0.8) {
+				if (distance > 1) {
 					Vec3 pull = way.multiply(1, 0, 1).normalize().scale(Math.min(1.1, distance / 3));
 					caught.setDeltaMovement(pull.x, 0.12, pull.z);
 					caught.syncVelocity = true;
@@ -640,7 +647,7 @@ public class KeeperEntity extends AnimatedMob {
 				soundAt(at, ModEntities.KEEPER_ROCK, 1.4F, 1.2F);
 			}
 
-			if (caught != null && distanceTo(caught) < 5) {
+			if (caught != null && distanceTo(caught) < 5 * SCALE) {
 				play(PINCH);
 			} else {
 				cooldown = 24;
@@ -652,7 +659,7 @@ public class KeeperEntity extends AnimatedMob {
 	}
 
 	private void pinchTick(ServerLevel level) {
-		if (animTicks == 9 && caught != null && caught.isAlive() && distanceTo(caught) < 4.2) {
+		if (animTicks == 9 && caught != null && caught.isAlive() && distanceTo(caught) < 4.2 * SCALE) {
 			sound(ModEntities.KEEPER_PINCH, 1.8F, 1.0F);
 
 			if (damage(level, caught, ATTACK, PINCH_DAMAGE)) {

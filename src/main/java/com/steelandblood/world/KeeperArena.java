@@ -27,6 +27,8 @@ public final class KeeperArena {
 	private static final int[] ANGLES = { 38, 88, 140, 192, 240, 290, 342 };
 	private static final double RADIUS = 7.75;
 	private static final int REACH = 17;
+	/** Altura das pedras: a luz vem de mais alto, então elas também cresceram. */
+	private static final int HIGH = 4;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	private KeeperArena() {
@@ -56,11 +58,11 @@ public final class KeeperArena {
 		BlockPos corner = BlockPos.containing(center(anchor, rock));
 		List<BlockPos> list = new ArrayList<>();
 
-		for (int y = 0; y < 3; y++) {
+		for (int y = 0; y < HIGH; y++) {
 			for (int x = -1; x <= 0; x++) {
 				for (int z = -1; z <= 0; z++) {
 					// no alto, um canto lascado em algumas delas
-					if (y < 2 || rock % 2 == 0 || x + z != -2) {
+					if (y < HIGH - 1 || rock % 2 == 0 || x + z != -2) {
 						list.add(corner.offset(x, y, z));
 					}
 				}
@@ -154,7 +156,7 @@ public final class KeeperArena {
 		Vec3 center = center(anchor, rock);
 
 		if (stands(level, anchor, rock) || !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-				new AABB(center, center).inflate(1.8, 3, 1.8)).isEmpty()) {
+				new AABB(center, center).inflate(1.8, HIGH, 1.8)).isEmpty()) {
 			return false;
 		}
 
@@ -164,7 +166,7 @@ public final class KeeperArena {
 
 		if (show) {
 			level.sendParticles(ParticleTypes.SPLASH, center.x, center.y + 0.4, center.z, 120, 1.4, 0.4, 1.4, 0.3);
-			level.sendParticles(ParticleTypes.FALLING_WATER, center.x, center.y + 2.6, center.z, 40, 0.9, 0.5, 0.9, 0);
+			level.sendParticles(ParticleTypes.FALLING_WATER, center.x, center.y + HIGH - 0.4, center.z, 40, 0.9, 0.5, 0.9, 0);
 			level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.6F, 0.7F);
 		}
 

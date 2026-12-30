@@ -86,6 +86,15 @@ public class BossAreas extends SavedData {
 		}
 	}
 
+	/** Esquece a área cujo meio, visto de cima, é este ponto. */
+	static void removeCentered(ServerLevel level, BlockPos center) {
+		BossAreas data = level.getDataStorage().computeIfAbsent(TYPE);
+
+		if (data.areas.removeIf(area -> (area.minX() + area.maxX()) / 2 == center.getX() && (area.minZ() + area.maxZ()) / 2 == center.getZ())) {
+			data.setDirty();
+		}
+	}
+
 	static void discardLater(Mob mob) {
 		PENDING.add(mob);
 	}

@@ -9,16 +9,16 @@ public enum OctoAnim {
 	SLEEP("sleep", 60, true),
 	INTRO("intro", 234, false),
 	IDLE("idle", 80, true),
-	LID("lid", 100, false),
-	BOAT_6("boat6", 38, false),
-	BOAT_10("boat10", 38, false),
-	BOAT_14("boat14", 38, false),
-	BOAT_18("boat18", 38, false),
-	INK("ink", 60, false),
+	LID("lid", 100, false, 1.3F),
+	BOAT_CLOSE("barco1", 38, false, 1.35F),
+	BOAT_NEAR("barco2", 38, false, 1.35F),
+	BOAT_FAR("barco3", 38, false, 1.35F),
+	BOAT_EDGE("barco4", 38, false, 1.35F),
+	INK("ink", 60, false, 1.35F),
 	HALF("half", 80, false),
-	WHIRL("whirl", 128, false),
+	WHIRL("whirl", 128, false, 1.1F),
 	BITE("bite", 26, false),
-	WAVE("wave", 60, false),
+	WAVE("wave", 60, false, 1.3F),
 	DEATH("death", 248, false);
 
 	/** Barcada: o barco bate na água. */
@@ -37,33 +37,41 @@ public enum OctoAnim {
 	public static final List<String> FILES = Arrays.stream(values()).map(anim -> anim.file).toList();
 
 	public final String file;
-	/** Duração em ticks (20 por segundo). */
+	/** Duração em ticks de animação (20 por segundo no ritmo 1). */
 	public final int length;
 	public final boolean loop;
 
+	/** Ticks de animação por tick do jogo: os golpes são mais rápidos do que foram desenhados. */
+	public final float pace;
+
 	OctoAnim(String file, int length, boolean loop) {
+		this(file, length, loop, 1);
+	}
+
+	OctoAnim(String file, int length, boolean loop, float pace) {
+		this.pace = pace;
 		this.file = file;
 		this.length = length;
 		this.loop = loop;
 	}
 
 	public boolean isBoat() {
-		return this == BOAT_6 || this == BOAT_10 || this == BOAT_14 || this == BOAT_18;
+		return this == BOAT_CLOSE || this == BOAT_NEAR || this == BOAT_FAR || this == BOAT_EDGE;
 	}
 
 	/** A que distância do ralo o barco cai, em blocos. */
 	public double boatReach() {
 		return switch (this) {
-			case BOAT_6 -> 5.7;
-			case BOAT_10 -> 9.5;
-			case BOAT_14 -> 13.3;
-			default -> 17.1;
+			case BOAT_CLOSE -> 9.5;
+			case BOAT_NEAR -> 13;
+			case BOAT_FAR -> 16.5;
+			default -> 20;
 		};
 	}
 
 	/** Raio do anel da onda, em blocos. */
 	public static float waveRadius(float ticks) {
-		return 3 + (ticks - WAVE_HIT) * 0.72F;
+		return 6.5F + (ticks - WAVE_HIT) * 0.66F;
 	}
 
 	/** Ângulo da tampa em graus: 0 na frente do Polvo, crescendo para a esquerda dele. */
@@ -74,7 +82,7 @@ public enum OctoAnim {
 	/** A que distância do ralo a tampa passa: a segunda volta vai mais longe. */
 	public static float lidReach(float ticks) {
 		float t = ticks / 20;
-		return (60 + (92 + 84 * smooth((t - 2.45F) / 0.5F)) * smooth((t - 1.3F) / 0.4F) * (1 - smooth((t - 4.1F) / 0.4F))) / 17.8F;
+		return OctopusEntity.SCALE * (60 + (56 + 62 * smooth((t - 2.45F) / 0.5F)) * smooth((t - 1.3F) / 0.4F) * (1 - smooth((t - 4.1F) / 0.4F))) / 17.8F;
 	}
 
 	private static float smooth(float x) {

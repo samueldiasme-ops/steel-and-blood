@@ -10,19 +10,19 @@ public enum BedAnim {
 	INTRO("intro", 218, false),
 	IDLE("idle", 42, true),
 	WALK("walk", 12, true),
-	JUMP("jump", 46, false),
-	HIDE("hide", 22, false),
-	HIDDEN("hidden", 40, true),
-	SHOW("show", 24, false),
+	JUMP("jump", 46, false, 1.35F),
+	HIDE("hide", 22, false, 1.4F),
+	HIDDEN("hidden", 40, true, 1.3F),
+	SHOW("show", 24, false, 1.3F),
 	BREAK("break", 80, false),
 	IDLE2("idle2", 42, true),
 	WALK2("walk2", 12, true),
-	CLUBS("clubs", 74, false),
-	BLANKET("blanket", 36, false),
-	BITE_AIM("bite_aim", 17, false),
+	CLUBS("clubs", 74, false, 1.4F),
+	BLANKET("blanket", 36, false, 1.4F),
+	BITE_AIM("bite_aim", 17, false, 1.3F),
 	BITE("bite", 8, false),
 	CHEW("chew", 24, true),
-	SPIT("spit", 30, false),
+	SPIT("spit", 30, false, 1.3F),
 	DEATH("death", 216, false);
 
 	/** Pulo: sai do chão e cai. */
@@ -44,11 +44,19 @@ public enum BedAnim {
 	public static final List<String> FILES = Arrays.stream(values()).map(anim -> anim.file).toList();
 
 	public final String file;
-	/** Duração em ticks (20 por segundo). */
+	/** Duração em ticks de animação (20 por segundo no ritmo 1). */
 	public final int length;
 	public final boolean loop;
 
+	/** Ticks de animação por tick do jogo: os golpes são mais rápidos do que foram desenhados. */
+	public final float pace;
+
 	BedAnim(String file, int length, boolean loop) {
+		this(file, length, loop, 1);
+	}
+
+	BedAnim(String file, int length, boolean loop, float pace) {
+		this.pace = pace;
 		this.file = file;
 		this.length = length;
 		this.loop = loop;

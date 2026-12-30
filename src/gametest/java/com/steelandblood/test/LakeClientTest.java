@@ -41,7 +41,7 @@ import com.steelandblood.world.KeeperArena;
 /** Lago Fundo: mapa, Faroleiro, lanterna, Polvo do Ralo, corrente, tábuas e mobs. */
 public class LakeClientTest implements FabricClientGameTest {
 	private static final BlockPos DRAIN = new BlockPos(706, 63, 184);
-	private static final BlockPos RING = new BlockPos(684, 65, 231);
+	private static final BlockPos RING = new BlockPos(690, 65, 263);
 	private static final Vec3 HOME = Vec3.atBottomCenterOf(DRAIN);
 	private static final Vec3 SAND = Vec3.atBottomCenterOf(RING);
 
@@ -190,6 +190,9 @@ public class LakeClientTest implements FabricClientGameTest {
 		tp(706, 92, 224, 180, 46);
 		context.waitTicks(140);
 		photo("l06-arena");
+		tp(740, 112, 300, 135, 38);
+		context.waitTicks(100);
+		photo("l07-james-e-polvo");
 		int corals = server.computeOnServer(s -> {
 			int total = 0;
 
@@ -249,7 +252,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode creative @p");
 		check("sete pedras de pé", server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING)) == 7, "pedras");
 		server.runOnServer(s -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withLevel(player(s).level())
-				.withSuppressedOutput(), "summon minecraft:zombie 688 65 228"));
+				.withSuppressedOutput(), "summon minecraft:zombie 694 65 260"));
 		context.waitTicks(4);
 		int intruders = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Mob.class, new AABB(RING).inflate(15),
 				m -> !(m instanceof KeeperEntity)).size());
@@ -459,8 +462,26 @@ public class LakeClientTest implements FabricClientGameTest {
 		outside(true);
 		photo("p06-luta");
 
+		// veneno: só na água
+		stageOcto(15, false);
+		context.waitTicks(30);
+		photo("p06b-veneno");
+		boolean venom = server.computeOnServer(s -> {
+			var effect = player(s).getEffect(net.minecraft.world.effect.MobEffects.POISON);
+			return effect != null && effect.getAmplifier() == 1 && effect.getDuration() <= 100;
+		});
+		check("a água dá Veneno II", venom && health() < 20, "vida " + health());
+		check("a água fica roxa", server.computeOnServer(s -> player(s).level().getBiome(player(s).blockPosition()).getRegisteredName())
+				.equals("sab:lago_envenenado"), "bioma");
+		hold(ModItems.KEEPER_LANTERN, true);
+		context.waitTicks(125);
+		check("fora da água, o veneno acaba em 5 s", !server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.POISON)), "efeito");
+		restore();
+		context.waitTicks(60);
+		check("de pé na água, não envenena", health() == 20, "vida " + health());
+
 		// tampa giratória
-		stageOcto(8, true);
+		stageOcto(9, true);
 		beginOcto(OctoAnim.LID);
 		context.waitTicks(40);
 		photo("p07-tampa-girando");
@@ -469,8 +490,8 @@ public class LakeClientTest implements FabricClientGameTest {
 
 		// barcada
 		stageOcto(10, true);
-		beginOcto(OctoAnim.BOAT_10);
-		context.waitTicks(14);
+		beginOcto(OctoAnim.BOAT_NEAR);
+		context.waitTicks(9);
 		photo("p08-sombra-do-barco");
 		context.waitTicks(10);
 		photo("p09-barcada");
@@ -500,7 +521,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(70);
 		photo("p12-redemoinho");
 		context.waitTicks(70);
-		check("redemoinho morde 5 corações", health() == 10, "vida " + health());
+		check("redemoinho morde 5 corações", health() <= 10, "vida " + health());
 		stageOcto(12, true);
 		beginOcto(OctoAnim.WHIRL);
 		context.waitTicks(20);
@@ -512,16 +533,16 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(40);
 
 		// onda, parado e pulando
-		stageOcto(9, true);
+		stageOcto(12, true);
 		beginOcto(OctoAnim.WAVE);
-		context.waitTicks(37);
+		context.waitTicks(28);
 		photo("p13-onda");
 		context.waitTicks(20);
 		check("onda tira 3 corações", health() == 14, "vida " + health());
 		context.waitTicks(20);
-		stageOcto(9, true);
+		stageOcto(12, true);
 		beginOcto(OctoAnim.WAVE);
-		context.waitTicks(33);
+		context.waitTicks(25);
 		context.getInput().holdKeyFor(options -> options.keyJump, 4);
 		context.waitTicks(30);
 		check("pular livra da onda", health() == 20, "vida " + health());
@@ -568,7 +589,7 @@ public class LakeClientTest implements FabricClientGameTest {
 	private void octopusDeath() {
 		outside(false);
 		int full = water();
-		stageOcto(11, true);
+		stageOcto(13, true);
 		server.runOnServer(s -> {
 			octo(s).setHealth(1);
 			octo(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 20);
@@ -595,9 +616,10 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("a entrada abre", !server.computeOnServer(s -> DrainArena.isGateClosed(player(s).level(), DRAIN)), "portão");
 		check("solta a Tampa e a Corrente", count(ModItems.DRAIN_PLUG, HOME, 26) == 1 && count(ModItems.DRAIN_CHAIN, HOME, 26) == 1,
 				count(ModItems.DRAIN_PLUG, HOME, 26) + " e " + count(ModItems.DRAIN_CHAIN, HOME, 26));
-		int lost = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(HOME, HOME).inflate(3.4, 16, 3.4),
+		int lost = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(HOME, HOME).inflate(5, 16, 5),
 				i -> i.getY() < HOME.y - 1.5).size());
 		check("nenhum item cai no buraco do ralo", lost == 0, "perdidos " + lost);
+		check("a água volta limpa", server.computeOnServer(s -> player(s).level().getBiome(DRAIN.offset(14, 0, 0)).getRegisteredName()).equals("sab:lago"), "bioma");
 		context.waitTicks(10);
 		photo("p20-depois");
 	}

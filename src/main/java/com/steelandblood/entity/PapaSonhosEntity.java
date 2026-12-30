@@ -2,6 +2,7 @@ package com.steelandblood.entity;
 
 import java.util.List;
 
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -77,6 +78,11 @@ public class PapaSonhosEntity extends Monster {
 	public PapaSonhosEntity(EntityType<? extends PapaSonhosEntity> type, Level level) {
 		super(type, level);
 		xpReward = 12;
+	}
+
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Blocks.PURPLE_WOOL.defaultBlockState(), SoundEvents.WOOL_FALL, 0.6F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

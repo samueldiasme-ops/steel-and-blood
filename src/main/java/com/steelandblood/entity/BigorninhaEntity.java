@@ -2,6 +2,7 @@ package com.steelandblood.entity;
 
 import java.util.EnumSet;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -71,6 +72,11 @@ public class BigorninhaEntity extends TamableAnimal {
 	public BigorninhaEntity(EntityType<? extends BigorninhaEntity> type, Level level) {
 		super(type, level);
 		setPersistenceRequired();
+	}
+
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Blocks.BLACKSTONE.defaultBlockState(), SoundEvents.ANVIL_LAND, 1.4F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

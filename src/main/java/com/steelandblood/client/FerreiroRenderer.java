@@ -28,7 +28,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 	private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/block/snow.png");
 	private static final Identifier STONE = Identifier.withDefaultNamespace("textures/block/dripstone_block.png");
 	/** Mão que solta as brasas, no referencial do chefe. */
-	private static final Vec3 EMBER_HAND = new Vec3(-1.32, 2.87, 2.97);
+	private static final Vec3 EMBER_HAND = new Vec3(-1.32, 2.87, 2.97).scale(FerreiroEntity.SCALE);
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	public static class State extends EntityRenderState {
@@ -49,7 +49,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 
 	public FerreiroRenderer(EntityRendererProvider.Context context) {
 		super(context);
-		shadowRadius = 1.3F;
+		shadowRadius = 1.5F;
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		state.pullChain = null;
 
 		if (pulled != null && boss.anim() == BossAnim.PULL && t >= 18 && t < 52) {
-			Vec3 hand = new Vec3(-1.6, 2.0, 1.0).yRot(-state.yaw * (float) Math.PI / 180);
+			Vec3 hand = new Vec3(-1.6, 2.0, 1.0).scale(FerreiroEntity.SCALE).yRot(-state.yaw * (float) Math.PI / 180);
 			Vec3 end = pulled.getPosition(partial).add(0, 1, 0).subtract(position);
 			state.pullChain = hand.lerp(end, Math.min(1, (t - 18) / 8.0F));
 		}
@@ -102,7 +102,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		if (state.anim == BossAnim.DEATH_END && t < BossAnim.DEATH_HIT) {
 			float top = ceiling(boss) - 6.4F;
 			float fall = Math.max(0, (t - BossAnim.DEATH_FALL) / (BossAnim.DEATH_HIT - BossAnim.DEATH_FALL));
-			state.stalactite = top + (1.3F - top) * fall * fall;
+			state.stalactite = top + (1.3F * FerreiroEntity.SCALE - top) * fall * fall;
 		}
 	}
 
@@ -127,6 +127,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, turn - state.yaw);
+		pose.scale(FerreiroEntity.SCALE, FerreiroEntity.SCALE, FerreiroEntity.SCALE);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
 				(entry, consumer) -> emit(model, points, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
@@ -134,12 +135,12 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		pose.popPose();
 
 		if (state.anchorChain != null) {
-			Vec3 back = new Vec3(0, 1.9, -0.7).yRot(-state.yaw * (float) Math.PI / 180);
+			Vec3 back = new Vec3(0, 1.9, -0.7).scale(FerreiroEntity.SCALE).yRot(-state.yaw * (float) Math.PI / 180);
 			chain(collector, pose, state.anchorChain, back, 0.9, state.lightCoords);
 		}
 
 		if (state.pullChain != null) {
-			Vec3 hand = new Vec3(-1.6, 2.0, 1.0).yRot(-state.yaw * (float) Math.PI / 180);
+			Vec3 hand = new Vec3(-1.6, 2.0, 1.0).scale(FerreiroEntity.SCALE).yRot(-state.yaw * (float) Math.PI / 180);
 			chain(collector, pose, hand, state.pullChain, 0.25, state.lightCoords);
 		}
 
@@ -165,7 +166,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		}
 
 		if (state.stalactite >= 0) {
-			Vec3 neck = new Vec3(0, 0, 1.0).yRot(-state.yaw * (float) Math.PI / 180);
+			Vec3 neck = new Vec3(0, 0, FerreiroEntity.SCALE).yRot(-state.yaw * (float) Math.PI / 180);
 			double shake = t > BossAnim.DEATH_SHAKE && t < BossAnim.DEATH_FALL ? Math.sin(t * 2.75) * 0.09 : 0;
 			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(STONE), (entry, consumer) -> {
 				for (int i = 0; i < 11; i++) {
@@ -178,7 +179,7 @@ public class FerreiroRenderer extends EntityRenderer<FerreiroEntity, FerreiroRen
 		}
 
 		if (state.anim == BossAnim.DIZZY && t > 8 && t < 126) {
-			Vec3 middle = new Vec3(0, 4.6, 0.8).yRot(-state.yaw * (float) Math.PI / 180);
+			Vec3 middle = new Vec3(0, 4.6, 0.8).scale(FerreiroEntity.SCALE).yRot(-state.yaw * (float) Math.PI / 180);
 			org.joml.Vector3f right = new org.joml.Vector3f(0.36F, 0, 0).rotate(camera.orientation);
 			org.joml.Vector3f up = new org.joml.Vector3f(0, 0.36F, 0).rotate(camera.orientation);
 			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(STAR), (entry, consumer) -> {

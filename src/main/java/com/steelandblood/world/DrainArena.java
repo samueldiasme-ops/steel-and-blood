@@ -1,18 +1,27 @@
 package com.steelandblood.world;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.PlankEntity;
@@ -21,14 +30,60 @@ import com.steelandblood.entity.PlankEntity;
 public final class DrainArena {
 	private static final int REACH = 28;
 	private static final double WALL = 24;
-	private static final double RIM = 3.95;
+	private static final double RIM = 5.95;
 	private static final int DEPTH = 3;
 	/** Direção da entrada, vista do ralo (a mesma do desenho do mapa). */
-	private static final double GATE_X = -0.5914;
-	private static final double GATE_Z = 0.8064;
+	private static final double GATE_X = -0.24988;
+	private static final double GATE_Z = 0.96828;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	private DrainArena() {
+	}
+
+	private static final ResourceKey<Biome> LAKE = ResourceKey.create(Registries.BIOME, SteelAndBlood.id("lago"));
+	private static final ResourceKey<Biome> VENOM = ResourceKey.create(Registries.BIOME, SteelAndBlood.id("lago_envenenado"));
+
+	/** Pinta a água da banheira de roxo (envenenada) ou devolve a cor do lago, trocando o bioma só ali dentro. */
+	public static void taint(ServerLevel level, BlockPos anchor, boolean venom) {
+		if (!BossAreas.contains(level, anchor)) {
+			return;
+		}
+
+		var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		Holder<Biome> old = biomes.getOrThrow(venom ? LAKE : VENOM);
+		Holder<Biome> fresh = biomes.getOrThrow(venom ? VENOM : LAKE);
+		List<ChunkAccess> changed = new ArrayList<>();
+
+		for (int cx = anchor.getX() - 25 >> 4; cx <= anchor.getX() + 25 >> 4; cx++) {
+			for (int cz = anchor.getZ() - 25 >> 4; cz <= anchor.getZ() + 25 >> 4; cz++) {
+				ChunkAccess chunk = level.getChunkSource().getChunkNow(cx, cz);
+
+				if (chunk == null) {
+					continue;
+				}
+
+				boolean[] found = { false };
+				chunk.fillBiomes((x, y, z) -> {
+					Holder<Biome> biome = chunk.getBiome(x, y, z);
+
+					if (!biome.is(old) || Math.hypot(x * 4 + 2 - anchor.getX(), z * 4 + 2 - anchor.getZ()) > WALL + 1.5) {
+						return biome;
+					}
+
+					found[0] = true;
+					return fresh;
+				});
+
+				if (found[0]) {
+					chunk.markUnsaved();
+					changed.add(chunk);
+				}
+			}
+		}
+
+		if (!changed.isEmpty()) {
+			level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+		}
 	}
 
 	/** Protege a área e põe o Polvo embaixo da tampa, com as tábuas boiando em volta. */
@@ -39,6 +94,7 @@ public final class DrainArena {
 		level.getEntitiesOfClass(OctopusEntity.class, area).forEach(Entity::discard);
 		level.getEntitiesOfClass(PlankEntity.class, area).forEach(Entity::discard);
 		openGate(level, anchor);
+		taint(level, anchor, false);
 		OctopusEntity boss = ModEntities.OCTOPUS.create(level, EntitySpawnReason.COMMAND);
 		Vec3 home = Vec3.atBottomCenterOf(anchor);
 		boss.setAnchor(anchor);
@@ -167,8 +223,8 @@ public final class DrainArena {
 	/** Depois da luta, a tampa fica no ralo para sempre. */
 	/** Tira a tampa de blocos para o Polvo voltar. */
 	static void unplug(ServerLevel level, BlockPos anchor) {
-		for (int dx = -3; dx <= 3; dx++) {
-			for (int dz = -3; dz <= 3; dz++) {
+		for (int dx = -5; dx <= 5; dx++) {
+			for (int dz = -5; dz <= 5; dz++) {
 				for (int dy = -1; dy <= 2; dy++) {
 					BlockPos at = anchor.offset(dx, dy, dz);
 					BlockState now = level.getBlockState(at);
@@ -187,8 +243,8 @@ public final class DrainArena {
 			return;
 		}
 
-		for (int dx = -3; dx <= 3; dx++) {
-			for (int dz = -3; dz <= 3; dz++) {
+		for (int dx = -5; dx <= 5; dx++) {
+			for (int dz = -5; dz <= 5; dz++) {
 				double distance = Math.sqrt(dx * dx + dz * dz);
 
 				if (distance < RIM) {
@@ -198,7 +254,7 @@ public final class DrainArena {
 						level.setBlock(at, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), FLAGS);
 					}
 
-					if (distance < 2.3) {
+					if (distance < 3.6) {
 						level.setBlock(at.above(), Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState(), FLAGS);
 					}
 				}

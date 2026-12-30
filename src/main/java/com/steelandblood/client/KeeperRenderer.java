@@ -52,7 +52,7 @@ public class KeeperRenderer extends EntityRenderer<KeeperEntity, KeeperRenderer.
 
 	public KeeperRenderer(EntityRendererProvider.Context context) {
 		super(context);
-		shadowRadius = 1.1F;
+		shadowRadius = 1.4F;
 	}
 
 	@Override
@@ -89,7 +89,7 @@ public class KeeperRenderer extends EntityRenderer<KeeperEntity, KeeperRenderer.
 
 		if (state.anim == KeeperEntity.HOLD) {
 			float yaw = state.yaw * Mth.DEG_TO_RAD;
-			state.hand = new Vec3(-1.24, 3.3, 2.5).yRot(-yaw);
+			state.hand = new Vec3(-1.24, 3.3, 2.5).scale(KeeperEntity.SCALE).yRot(-yaw);
 			float reach = t < KeeperEntity.THROW_OUT ? t / KeeperEntity.THROW_OUT
 					: 1 - 0.9F * Math.clamp((t - KeeperEntity.THROW_BACK) / (KeeperEntity.THROW_END - KeeperEntity.THROW_BACK), 0.0F, 1.0F);
 			state.anchor = state.hand.lerp(keeper.land().subtract(keeper.getPosition(partial)), reach);
@@ -106,7 +106,7 @@ public class KeeperRenderer extends EntityRenderer<KeeperEntity, KeeperRenderer.
 		}
 
 		Vec3 at = keeper.getPosition(partial);
-		state.lamp = new Vec3(0, 4.75, 0.6).yRot(-state.yaw * Mth.DEG_TO_RAD);
+		state.lamp = new Vec3(0, 4.75, 0.6).scale(KeeperEntity.SCALE).yRot(-state.yaw * Mth.DEG_TO_RAD);
 		Vec3 from = at.add(state.lamp);
 
 		for (int i = 0; i <= RAYS; i++) {
@@ -128,6 +128,7 @@ public class KeeperRenderer extends EntityRenderer<KeeperEntity, KeeperRenderer.
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw);
+		pose.scale(KeeperEntity.SCALE, KeeperEntity.SCALE, KeeperEntity.SCALE);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
 				(entry, consumer) -> m.emit(parts, state.groups, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
@@ -179,12 +180,12 @@ public class KeeperRenderer extends EntityRenderer<KeeperEntity, KeeperRenderer.
 		pose.translate(state.anchor);
 		pose.rotateDegrees(Axis.YP, yaw);
 		pose.rotateDegrees(Axis.XP, -90 - pitch);
-		pose.scale(0.85F, 0.85F, 0.85F);
+		pose.scale(1.1F, 1.1F, 1.1F);
 		LakeProps.draw(pose, collector, LakeProps.ANCHOR, state.lightCoords);
 		pose.popPose();
-		Vec3 ring = state.anchor.subtract(way.normalize().scale(2.2));
+		Vec3 ring = state.anchor.subtract(way.normalize().scale(2.8));
 
-		if (way.length() > 2.6) {
+		if (way.length() > 3.2) {
 			LakeProps.chain(pose, collector, state.hand, ring, state.lightCoords);
 		}
 	}

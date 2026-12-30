@@ -1,0 +1,162 @@
+package com.steelandblood.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import com.steelandblood.entity.ModEntities;
+import com.steelandblood.world.MapPatch;
+
+/** Ajustes pedidos depois de jogar: queda dos mobs e atualização dos mundos antigos. */
+public class AjustesClientTest implements FabricClientGameTest {
+	private static final List<EntityType<? extends Mob>> TYPES = List.of(ModEntities.SKELETON_GUARD, ModEntities.PAPA_SONHOS,
+			ModEntities.UMBRELLA, ModEntities.SAILOR, ModEntities.BIGORNINHA);
+	private final List<String> failures = new ArrayList<>();
+	private ClientGameTestContext context;
+	private TestServerContext server;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		this.context = context;
+		context.runOnClient(client -> client.options.renderDistance().set(10));
+		context.waitTicks(40);
+
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			server = world.getServer();
+			context.waitTicks(60);
+			server.runCommand("gamemode creative @p");
+			server.runCommand("time set 6000");
+			falls();
+			oldWorld();
+		}
+
+		System.out.println("SABTEST FIM falhas=" + failures.size());
+
+		if (!failures.isEmpty()) {
+			throw new AssertionError(String.join("; ", failures));
+		}
+	}
+
+	private void check(String name, boolean ok, String detail) {
+		System.out.println("SABTEST " + (ok ? "OK    " : "FALHA ") + name + " (" + detail + ")");
+
+		if (!ok) {
+			failures.add(name + " " + detail);
+		}
+	}
+
+	private static ServerPlayer player(MinecraftServer s) {
+		return s.getPlayerList().getPlayers().get(0);
+	}
+
+	private int alive() {
+		return server.computeOnServer(s -> {
+			int n = 0;
+
+			for (EntityType<? extends Mob> type : TYPES) {
+				n += player(s).level().getEntities(type, mob -> true).size();
+			}
+
+			return n;
+		});
+	}
+
+	private void falls() {
+		BlockPos at = server.computeOnServer(s -> player(s).blockPosition());
+		server.runCommand("fill ~-14 ~ ~-14 ~14 ~8 ~14 minecraft:air");
+		server.runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 4", at.getX(), at.getY(), at.getZ() + 6));
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+
+			for (int i = 0; i < TYPES.size(); i++) {
+				Mob mob = TYPES.get(i).create(level, EntitySpawnReason.COMMAND);
+				double x = at.getX() - 8 + i * 4.2;
+				// de lado para a câmera: a queda aparece inteira
+				mob.snapTo(x, at.getY() + (mob.getType() == ModEntities.UMBRELLA ? 1.6 : 0), at.getZ() - 3, 90, 0);
+				mob.setYBodyRot(90);
+				mob.setYHeadRot(90);
+				mob.setPersistenceRequired();
+				mob.setNoAi(true);
+				level.addFreshEntity(mob);
+			}
+		});
+		context.waitTicks(30);
+		check("cinco mobs de pé", alive() == 5, alive() + " mobs");
+		context.takeScreenshot("q0-de-pe");
+		server.runOnServer(s -> {
+			for (EntityType<? extends Mob> type : TYPES) {
+				for (LivingEntity mob : player(s).level().getEntities(type, m -> true)) {
+					((Mob) mob).setNoAi(false);
+					mob.hurtServer(player(s).level(), mob.damageSources().genericKill(), 1000);
+				}
+			}
+		});
+		int[] marks = { 4, 9, 12, 16, 24 };
+		int now = 0;
+
+		for (int mark : marks) {
+			context.waitTicks(mark - now);
+			now = mark;
+			context.takeScreenshot("q" + mark + "-queda");
+		}
+
+		check("eles tombam em vez de sumir", alive() == 5, alive() + " corpos no chão");
+		context.waitTicks(20);
+		check("e somem depois da queda", alive() == 0, alive() + " corpos");
+	}
+
+	/** Finge um mundo antigo: ralo pequeno, James na praia. Chegar perto tem que arrumar tudo. */
+	private void oldWorld() {
+		server.runCommand("execute as @p run sab quadro");
+		context.waitTicks(40);
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("execute in sab:quadro run tp @p 695 90 235 180 40");
+		context.waitTicks(260);
+		check("mundo novo já nasce certo", server.computeOnServer(s -> MapPatch.isDone(player(s).level())), "chunks");
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			level.getEntities(ModEntities.OCTOPUS, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			level.getEntities(ModEntities.KEEPER, m -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			var old = ModEntities.KEEPER.create(level, EntitySpawnReason.COMMAND);
+			old.setAnchor(new BlockPos(684, 65, 231));
+			old.snapTo(684.5, 65, 231.5, 0, 0);
+			level.addFreshEntity(old);
+
+			// o ralo antigo, menor, e uma parede velha no caminho da ponte
+			for (BlockPos pos : BlockPos.betweenClosed(701, 60, 179, 711, 62, 189)) {
+				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+			}
+
+			for (BlockPos pos : BlockPos.betweenClosed(690, 65, 262, 692, 68, 262)) {
+				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+			}
+
+			MapPatch.forget(level);
+		});
+		context.waitTicks(260);
+		check("mundo antigo se atualiza", server.computeOnServer(s -> MapPatch.isDone(player(s).level())), "chunks");
+		check("o ralo abre", server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(710, 61, 184)).isAir()
+				&& player(s).level().getBlockState(new BlockPos(691, 66, 262)).isAir()), "blocos");
+		String keepers = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, m -> true).stream()
+				.map(k -> k.anchor().toShortString()).toList().toString());
+		check("um James só, no lugar novo", keepers.equals("[690, 65, 263]"), keepers);
+		int octos = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.OCTOPUS, m -> true).size());
+		check("um Polvo só", octos == 1, octos + " polvos");
+		context.takeScreenshot("q9-mundo-atualizado");
+	}
+}

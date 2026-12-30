@@ -30,6 +30,7 @@ import com.steelandblood.client.BossCutscene;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.entity.PapaSonhosEntity;
+import com.steelandblood.entity.ShadowHandsEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 import com.steelandblood.item.ModItems;
 import com.steelandblood.item.PatchworkBlanketItem;
@@ -73,6 +74,8 @@ public class BedClientTest implements FabricClientGameTest {
 			retry();
 			phaseOne();
 			phaseTwo();
+			archer();
+			together();
 			fight();
 			death();
 			morning();
@@ -369,7 +372,7 @@ public class BedClientTest implements FabricClientGameTest {
 
 		stage(8);
 		begin(BedAnim.JUMP);
-		context.waitTicks(18);
+		context.waitTicks(13);
 		photo("c06-pulo");
 		context.waitTicks(14);
 		check("pulo tira 4 corações", health() == 12, "vida " + health());
@@ -386,7 +389,7 @@ public class BedClientTest implements FabricClientGameTest {
 
 		stage(9);
 		begin(BedAnim.HIDE);
-		context.waitTicks(47);
+		context.waitTicks(34);
 		photo("c07-poca");
 		float closed = server.computeOnServer(s -> boss(s).getHealth());
 		server.runOnServer(s -> boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));
@@ -415,7 +418,7 @@ public class BedClientTest implements FabricClientGameTest {
 
 		stage(5.2);
 		begin(BedAnim.CLUBS);
-		context.waitTicks(11);
+		context.waitTicks(8);
 		photo("c11-porretes");
 		context.waitTicks(8);
 		check("porretes tiram 3 corações", health() == 14, "vida " + health());
@@ -423,7 +426,7 @@ public class BedClientTest implements FabricClientGameTest {
 
 		stage(8);
 		begin(BedAnim.BLANKET);
-		context.waitTicks(24);
+		context.waitTicks(17);
 		photo("c12-cobertor");
 		context.waitTicks(20);
 		check("cobertor cobre", server.computeOnServer(s -> boss(s).coveredId() == player(s).getId()), "coberto");
@@ -447,6 +450,90 @@ public class BedClientTest implements FabricClientGameTest {
 		check("cospe de volta", !server.computeOnServer(s -> player(s).isPassenger()), "solto");
 		check("bocão tira 5 corações", health() == 10, "vida " + health());
 		settle();
+	}
+
+	/** Quem fica longe, parado mirando o arco, é arrastado até a cama. */
+	private void archer() {
+		stage(18);
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		server.runOnServer(s -> boss(s).setPassive(false));
+		boolean caught = false;
+		double nearest = 99;
+		int when = -1;
+
+		for (int i = 0; i < 160; i++) {
+			context.waitTick();
+			boolean held = server.computeOnServer(s -> player(s).getVehicle() instanceof ShadowHandsEntity hands && hands.isDragging());
+
+			if (held && !caught) {
+				caught = true;
+				when = i;
+				outside(true);
+				context.waitTicks(6);
+				photo("d01-arrastado");
+				context.waitTicks(6);
+				photo("d02-arrastado-perto");
+				outside(false);
+			}
+
+			if (caught) {
+				nearest = Math.min(nearest, server.computeOnServer(s -> player(s).position().subtract(boss(s).position()).horizontalDistance()));
+
+				if (nearest < 5 && !held) {
+					break;
+				}
+			}
+		}
+
+		check("a sombra arrasta quem fica longe", caught && nearest < 5, "agarrado em " + when + " ticks, chegou a " + nearest + " blocos");
+		server.runOnServer(s -> boss(s).setPassive(true));
+		settle();
+		restore();
+	}
+
+	/** Dois jogadores: a sombra vai nos dois ao mesmo tempo. O segundo é de mentira, só para contar as poças. */
+	private void together() {
+		stage(16);
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			ServerPlayer friend = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+			friend.snapTo(HOME.x + 14, HOME.y, HOME.z + 4, 0, 0);
+			level.players().add(friend);
+			boss(s).setPassive(false);
+		});
+		int most = 0;
+
+		for (int i = 0; i < 160 && most < 2; i++) {
+			context.waitTick();
+			most = Math.max(most, server.computeOnServer(s -> player(s).level().getEntities(ModEntities.SHADOW_HANDS, h -> h.isDragging()).size()));
+		}
+
+		check("com dois jogadores, a sombra pega os dois juntos", most >= 2, "poças " + most);
+		boolean mixed = false;
+
+		for (int i = 0; i < 400; i++) {
+			context.waitTick();
+
+			if (i % 10 == 0) {
+				server.runOnServer(s -> {
+					ServerPlayer friend = net.fabricmc.fabric.api.entity.FakePlayer.get(player(s).level());
+					Vec3 at = boss(s).position().add(5, 0, 1);
+					friend.snapTo(at.x, HOME.y, at.z, 0, 0);
+				});
+			}
+
+			mixed |= server.computeOnServer(s -> (boss(s).anim() == BedAnim.CLUBS || boss(s).anim() == BedAnim.BLANKET || boss(s).anim() == BedAnim.BITE_AIM)
+					&& !player(s).level().getEntities(ModEntities.SHADOW_HANDS, h -> !h.isDragging()).isEmpty());
+		}
+
+		check("ataca um enquanto a sombra ataca o outro", mixed, "ao mesmo tempo " + mixed);
+		server.runOnServer(s -> {
+			player(s).level().players().remove(net.fabricmc.fabric.api.entity.FakePlayer.get(player(s).level()));
+			boss(s).setPassive(true);
+		});
+		settle();
+		restore();
 	}
 
 	/** Deixa a inteligência dele lutar sozinha. */

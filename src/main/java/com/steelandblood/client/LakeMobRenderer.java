@@ -30,6 +30,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 	private final String file;
 	private final List<String> anims;
 	private final float size;
+	private final float thickness;
 	private PartModel model;
 
 	static class State extends EntityRenderState {
@@ -42,13 +43,14 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		Vec3 mark;
 	}
 
-	LakeMobRenderer(EntityRendererProvider.Context context, String name, List<String> anims, float size) {
+	LakeMobRenderer(EntityRendererProvider.Context context, String name, List<String> anims, float size, float thickness) {
 		super(context);
 		texture = SteelAndBlood.id("textures/entity/" + name + ".png");
 		glow = SteelAndBlood.id("textures/entity/" + name + "_glow.png");
 		file = "/sab_boss/" + name + ".bin.gz";
 		this.anims = anims;
 		this.size = size;
+		this.thickness = thickness;
 		shadowRadius = 0.6F;
 	}
 
@@ -63,8 +65,9 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		state.anim = mob.animId();
 		state.time = mob.animTime(partial);
 		state.yaw = mob.getViewYRot(partial);
-		state.hurt = mob.hurtTime > 0 || mob.deathTime > 0;
-		state.fall = mob.deathTime > 0 ? Math.min(1, (mob.deathTime + partial) / 16) : 0;
+		state.hurt = mob.hurtTime > 0 || mob.deathTime > 0 && mob.deathTime < 8;
+		state.fall = Fall.time(mob, partial);
+		state.time -= state.fall;
 		state.mark = null;
 	}
 
@@ -84,9 +87,8 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw + lean(state));
-		pose.rotateDegrees(Axis.ZP, 85 * state.fall);
-		float scale = size * (1 - 0.35F * state.fall);
-		pose.scale(scale, scale, scale);
+		Fall.apply(pose, state.fall, thickness);
+		pose.scale(size, size, size);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture),
 				(entry, consumer) -> m.emit(parts, ~0, entry, consumer, state.lightCoords, overlay, false));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(glow),
@@ -97,7 +99,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 
 	static class Umbrella extends LakeMobRenderer<UmbrellaEntity> {
 		Umbrella(EntityRendererProvider.Context context) {
-			super(context, "guarda_chuva", UmbrellaEntity.FILES, 0.8F);
+			super(context, "guarda_chuva", UmbrellaEntity.FILES, 0.8F, 0.9F);
 		}
 
 		@Override
@@ -163,7 +165,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 
 	static class Sailor extends LakeMobRenderer<SailorEntity> {
 		Sailor(EntityRendererProvider.Context context) {
-			super(context, "marujo", SailorEntity.FILES, 0.82F);
+			super(context, "marujo", SailorEntity.FILES, 0.82F, 0.55F);
 		}
 
 		/** Caranguejo anda de lado. */

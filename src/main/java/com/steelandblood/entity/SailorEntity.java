@@ -2,6 +2,8 @@ package com.steelandblood.entity;
 
 import java.util.List;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +45,11 @@ public class SailorEntity extends AnimatedMob implements Enemy {
 	public SailorEntity(EntityType<? extends SailorEntity> type, Level level) {
 		super(type, level);
 		xpReward = 6;
+	}
+
+	@Override
+	protected void tickDeath() {
+		Tumble.tick(this, Blocks.GREEN_STAINED_GLASS.defaultBlockState(), SoundEvents.GLASS_BREAK, 1.1F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
