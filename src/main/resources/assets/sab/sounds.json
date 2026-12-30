@@ -788,5 +788,94 @@
     "sounds": [
       "sab:marujo/morte"
     ]
+  },
+  "bigorninha_passo": {
+    "subtitle": "subtitles.sab.bigorninha_passo",
+    "sounds": [
+      "sab:bigorninha/passo1",
+      "sab:bigorninha/passo2",
+      "sab:bigorninha/passo3"
+    ]
+  },
+  "bigorninha_canto": {
+    "subtitle": "subtitles.sab.bigorninha_canto",
+    "sounds": [
+      "sab:bigorninha/canto1",
+      "sab:bigorninha/canto2"
+    ]
+  },
+  "bigorninha_aviso": {
+    "subtitle": "subtitles.sab.bigorninha_aviso",
+    "sounds": [
+      "sab:bigorninha/aviso"
+    ]
+  },
+  "bigorninha_pulo": {
+    "subtitle": "subtitles.sab.bigorninha_pulo",
+    "sounds": [
+      "sab:bigorninha/pulo"
+    ]
+  },
+  "bigorninha_pancada": {
+    "subtitle": "subtitles.sab.bigorninha_pancada",
+    "sounds": [
+      "sab:bigorninha/pancada"
+    ]
+  },
+  "bigorninha_inspira": {
+    "subtitle": "subtitles.sab.bigorninha_inspira",
+    "sounds": [
+      "sab:bigorninha/inspira"
+    ]
+  },
+  "bigorninha_baforada": {
+    "subtitle": "subtitles.sab.bigorninha_baforada",
+    "sounds": [
+      "sab:bigorninha/baforada"
+    ]
+  },
+  "bigorninha_tosse": {
+    "subtitle": "subtitles.sab.bigorninha_tosse",
+    "sounds": [
+      "sab:bigorninha/tosse"
+    ]
+  },
+  "bigorninha_come": {
+    "subtitle": "subtitles.sab.bigorninha_come",
+    "sounds": [
+      "sab:bigorninha/come"
+    ]
+  },
+  "bigorninha_festa": {
+    "subtitle": "subtitles.sab.bigorninha_festa",
+    "sounds": [
+      "sab:bigorninha/festa"
+    ]
+  },
+  "bigorninha_ronca": {
+    "subtitle": "subtitles.sab.bigorninha_ronca",
+    "sounds": [
+      "sab:bigorninha/ronca1",
+      "sab:bigorninha/ronca2"
+    ]
+  },
+  "bigorninha_conserta": {
+    "subtitle": "subtitles.sab.bigorninha_conserta",
+    "sounds": [
+      "sab:bigorninha/conserta"
+    ]
+  },
+  "bigorninha_dor": {
+    "subtitle": "subtitles.sab.bigorninha_dor",
+    "sounds": [
+      "sab:bigorninha/dor1",
+      "sab:bigorninha/dor2"
+    ]
+  },
+  "bigorninha_morte": {
+    "subtitle": "subtitles.sab.bigorninha_morte",
+    "sounds": [
+      "sab:bigorninha/morte"
+    ]
   }
 }

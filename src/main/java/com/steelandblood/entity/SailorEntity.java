@@ -70,7 +70,7 @@ public class SailorEntity extends AnimatedMob implements Enemy {
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
-				.add(Attributes.MAX_HEALTH, 22)
+				.add(Attributes.MAX_HEALTH, 40)
 				.add(Attributes.MOVEMENT_SPEED, 0.27)
 				.add(Attributes.ARMOR, 4)
 				.add(Attributes.STEP_HEIGHT, 1.1)
