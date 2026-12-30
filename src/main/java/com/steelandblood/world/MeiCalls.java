@@ -86,6 +86,13 @@ public final class MeiCalls {
 				&& james.position().distanceTo(player.position()) < NEAR_JAMES).isEmpty();
 	}
 
+	/** Cada jogador ouve cada conversa uma vez só, mesmo que o chefe seja chamado de novo. */
+	public static void callOnce(ServerPlayer player, String name) {
+		if (player.addTag("sab_mei_" + name)) {
+			call(player, name);
+		}
+	}
+
 	public static void call(ServerPlayer player, String name) {
 		if (ServerPlayNetworking.canSend(player, Call.TYPE)) {
 			ServerPlayNetworking.send(player, new Call(name));
@@ -97,6 +104,7 @@ public final class MeiCalls {
 		server.getPlayerList().getPlayers().forEach(player -> {
 			player.removeTag(HEARD);
 			player.removeTag(HEARD_JAMES);
+			player.removeTag("sab_mei_" + VICTORY);
 		});
 	}
 

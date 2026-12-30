@@ -112,6 +112,13 @@ public final class Morning extends SavedData {
 		}
 	}
 
+	/** A Cama Andante foi chamada de volta: a noite cai até ela morrer outra vez. */
+	static void fall(ServerLevel level) {
+		if (here) {
+			set(level, false);
+		}
+	}
+
 	private static void set(ServerLevel level, boolean up) {
 		if (level == null) {
 			return;
@@ -127,12 +134,14 @@ public final class Morning extends SavedData {
 		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
 			tell(player, player.level() == level);
 
-			if (up && player.level() == level && EndlessNight.night(player.position()) > 0) {
+			if (player.level() == level && EndlessNight.night(player.position()) > 0) {
 				player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 80, 30));
 				player.connection.send(new ClientboundSetSubtitleTextPacket(
-						Component.translatable("biome.sab.manha.sub").withStyle(ChatFormatting.YELLOW)));
+						Component.translatable(up ? "biome.sab.manha.sub" : "biome.sab.noite.sub")
+								.withStyle(up ? ChatFormatting.YELLOW : ChatFormatting.LIGHT_PURPLE)));
 				player.connection.send(new ClientboundSetTitleTextPacket(
-						Component.translatable("biome.sab.manha").withStyle(ChatFormatting.GOLD)));
+						Component.translatable(up ? "biome.sab.manha" : "biome.sab.noite")
+								.withStyle(up ? ChatFormatting.GOLD : ChatFormatting.DARK_PURPLE)));
 			}
 		}
 	}

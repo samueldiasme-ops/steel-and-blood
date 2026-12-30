@@ -222,5 +222,9 @@
   "subtitles.sab.cama_cinza": "Crumbling to ash",
   "biome.sab.manha": "Fearless Morning",
   "biome.sab.manha.sub": "The night is over",
-  "tooltip.sab.piece": "Rare piece: keep it for the final boss sword"
+  "tooltip.sab.piece": "Rare piece: keep it for the final boss sword",
+  "block.sab.boss_drawing": "Child's Drawing",
+  "message.sab.drawing_empty": "The paper is empty: it is loose in there",
+  "message.sab.drawing_out": "%s stepped out of the paper!",
+  "biome.sab.noite.sub": "The fear is back"
 }

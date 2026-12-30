@@ -1209,7 +1209,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 		scatter(level, new ItemStack(Items.DIAMOND), random.nextIntBetweenInclusive(15, 25));
 		scatter(level, new ItemStack(Items.IRON_INGOT), random.nextIntBetweenInclusive(10, 40));
 		scatter(level, new ItemStack(Items.GOLD_INGOT), random.nextIntBetweenInclusive(1, 5));
-		scatter(level, new ItemStack(ModItems.FORGE_EYE), participants > 1 ? 2 : 1);
+		scatter(level, new ItemStack(ModItems.FORGE_EYE), participants); // um por jogador
 
 		// XP de 20 esqueletos, jogado do meio para fora, até uns 5 blocos
 		Vec3 middle = ahead(2.1, 0).add(0, 0.8, 0);
@@ -1361,7 +1361,7 @@ public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 			// a cena acabou e a escada desceu: o Metre Mei dá os parabéns
 			for (ServerPlayer player : level.players()) {
 				if (!player.isSpectator() && player.position().distanceTo(Vec3.atBottomCenterOf(anchor())) <= 40) {
-					com.steelandblood.world.MeiCalls.call(player, com.steelandblood.world.MeiCalls.VICTORY);
+					com.steelandblood.world.MeiCalls.callOnce(player, com.steelandblood.world.MeiCalls.VICTORY);
 				}
 			}
 

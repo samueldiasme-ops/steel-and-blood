@@ -101,6 +101,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	private int participants = 1;
 	private int alone;
 	private boolean introduced;
+	/** A apresentação já passou: quem morre e volta entra direto na luta. */
+	private boolean seen;
 	private boolean dropped;
 	private boolean hidLast;
 	/** Só para os testes: não escolhe ataques sozinho. */
@@ -978,6 +980,16 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	private void introduce(ServerLevel level, ServerPlayer finder) {
 		introduced = true;
+
+		if (seen) {
+			BedArena.raiseCrib(level, anchor());
+			turnTo(yawTo(finder.position()));
+			sound(ModEntities.BED_ROAR, 3.0F, 1.0F);
+			play(BedAnim.SHOW);
+			return;
+		}
+
+		seen = true;
 		Vec3 home = Vec3.atBottomCenterOf(anchor());
 		teleportTo(home.x, home.y, home.z);
 		float yaw = yawTo(finder.position());
@@ -1097,7 +1109,6 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		}
 
 		dropped = true;
-		boolean group = participants > 1;
 
 		// lã do cobertor, de várias cores, e a madeira da cama
 		for (String color : WOOL) {
@@ -1105,8 +1116,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		}
 
 		scatter(level, new ItemStack(Items.DARK_OAK_LOG), random.nextIntBetweenInclusive(12, 24), false);
-		scatter(level, new ItemStack(ModItems.TEDDY_BUTTON), group ? 2 : 1, true);
-		scatter(level, new ItemStack(ModItems.PATCHWORK_BLANKET), group ? 2 : 1, true);
+		scatter(level, new ItemStack(ModItems.TEDDY_BUTTON), participants, true);
+		scatter(level, new ItemStack(ModItems.PATCHWORK_BLANKET), participants, true);
 
 		for (int i = 0; i < 50; i++) {
 			double angle = random.nextDouble() * Math.PI * 2;
@@ -1141,6 +1152,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		output.putBoolean("Second", isSecondPhase());
 		output.putInt("Participants", participants);
 		output.putBoolean("Introduced", introduced);
+		output.putBoolean("Seen", seen);
 		output.putBoolean("Dropped", dropped);
 	}
 
@@ -1151,6 +1163,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		entityData.set(SECOND, input.getBooleanOr("Second", false));
 		participants = input.getIntOr("Participants", 1);
 		introduced = input.getBooleanOr("Introduced", false);
+		seen = input.getBooleanOr("Seen", introduced);
 		dropped = input.getBooleanOr("Dropped", false);
 	}
 }

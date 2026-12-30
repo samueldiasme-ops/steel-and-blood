@@ -165,6 +165,23 @@ public final class DrainArena {
 	}
 
 	/** Depois da luta, a tampa fica no ralo para sempre. */
+	/** Tira a tampa de blocos para o Polvo voltar. */
+	static void unplug(ServerLevel level, BlockPos anchor) {
+		for (int dx = -3; dx <= 3; dx++) {
+			for (int dz = -3; dz <= 3; dz++) {
+				for (int dy = -1; dy <= 2; dy++) {
+					BlockPos at = anchor.offset(dx, dy, dz);
+					BlockState now = level.getBlockState(at);
+
+					if (now.is(Blocks.POLISHED_BLACKSTONE) || now.is(Blocks.POLISHED_BLACKSTONE_SLAB)
+							|| now.is(Blocks.POLISHED_BLACKSTONE_WALL)) {
+						level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
+					}
+				}
+			}
+		}
+	}
+
 	public static void plug(ServerLevel level, BlockPos anchor) {
 		if (!BossAreas.contains(level, anchor)) {
 			return;
