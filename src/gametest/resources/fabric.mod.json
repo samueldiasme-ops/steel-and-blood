@@ -6,7 +6,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.steelandblood.test.BigornaClientTest"
+      "com.steelandblood.test.CaveClientTest",
+      "com.steelandblood.test.AjustesClientTest"
     ]
   }
 }
