@@ -66,7 +66,11 @@ public final class DrainArena {
 				chunk.fillBiomes((x, y, z) -> {
 					Holder<Biome> biome = chunk.getBiome(x, y, z);
 
-					if (!biome.is(old) || Math.hypot(x * 4 + 2 - anchor.getX(), z * 4 + 2 - anchor.getZ()) > WALL + 1.5) {
+					// quarto do chunk (0 a 3), venha a posição do mundo ou só do chunk
+					double bx = chunk.getPos().getMinBlockX() + (x & 3) * 4 + 2 - anchor.getX();
+					double bz = chunk.getPos().getMinBlockZ() + (z & 3) * 4 + 2 - anchor.getZ();
+
+					if (!biome.is(old) || Math.hypot(bx, bz) > WALL + 1.5) {
 						return biome;
 					}
 

@@ -454,7 +454,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		double turn = Math.toDegrees(Math.atan2(b.z - HOME.z, b.x - HOME.x) - Math.atan2(a.z - HOME.z, a.x - HOME.x));
 		double in = a.subtract(HOME).horizontalDistance() - b.subtract(HOME).horizontalDistance();
 		check("a corrente leva em espiral", turn > 8 && in > 1, String.format(Locale.ROOT, "girou %.1f graus, entrou %.2f blocos", turn, in));
-		stageOcto(15, true);
+		stageOcto(11, true);
 		a = where();
 		context.waitTicks(60);
 		b = where();
@@ -466,6 +466,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		stageOcto(15, false);
 		context.waitTicks(30);
 		photo("p06b-veneno");
+		server.runOnServer(s -> System.out.println("SABTEST bioma no ralo " + player(s).level().getBiome(DRAIN.offset(12, -1, 0)).getRegisteredName()));
 		boolean venom = server.computeOnServer(s -> {
 			var effect = player(s).getEffect(net.minecraft.world.effect.MobEffects.POISON);
 			return effect != null && effect.getAmplifier() == 1 && effect.getDuration() <= 100;
@@ -636,6 +637,9 @@ public class LakeClientTest implements FabricClientGameTest {
 				&& state.getValue(com.steelandblood.block.BossDrawingBlock.FULL);
 		check("o desenho do chefe está na porta, cheio (" + name + ")", full, state.toString());
 		photo(name + "-1-cheio");
+		// um bicho do lago pode ter empurrado o jogador enquanto isso
+		tp(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, yaw, 14);
+		context.waitTicks(4);
 		context.getInput().pressKey(options -> options.keyUse);
 		context.waitTicks(12);
 		state = server.computeOnServer(s -> player(s).level().getBlockState(at));

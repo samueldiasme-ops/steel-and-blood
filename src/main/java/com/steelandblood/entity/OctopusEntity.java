@@ -63,6 +63,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	public static final double MOUTH = 7.2;
 	/** A água envenenada: Veneno II, por 5 segundos a cada contato. */
 	public static final int POISON_TICKS = 100;
+	private static final int GRACE_TICKS = 80;
 	private static final double BOAT_RADIUS = 3.4;
 	private static final double FIGHT_RANGE = 24.5;
 	private static final int[] INK_SHOTS = { 20, 24, 29, 33, 38 };
@@ -95,6 +96,8 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	private int participants = 1;
 	private int alone;
 	private int boats;
+	/** Tempo para sair da água antes de o veneno começar. */
+	private int grace;
 	private int lastGroan = -100;
 	private int headshots;
 	private boolean introduced;
@@ -489,6 +492,11 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 			DrainArena.taint(level, anchor(), true);
 		}
 
+		if (grace > 0) {
+			grace--;
+			return;
+		}
+
 		for (ServerPlayer player : players) {
 			if (!player.isInWater()) {
 				continue;
@@ -765,6 +773,7 @@ public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 
 	private void introduce(ServerLevel level, ServerPlayer finder) {
 		introduced = true;
+		grace = GRACE_TICKS;
 		float yaw = yawTo(finder.position());
 		turnTo(yaw);
 
