@@ -563,6 +563,8 @@ public final class PainterVillage {
 		Direction facing = site.rotation.rotate(Direction.SOUTH);
 		path(level, site.at(DOOR_X, -1, Z1 + 1), site.street, facing, sandy);
 
+		tidy(level, site, floor);
+
 		if (snowy) {
 			snow(level, site);
 		}
@@ -583,6 +585,49 @@ public final class PainterVillage {
 
 		LOG.info("Casa do Moldureiro em {} (nota {})", site.at(DOOR_X, 1, 0), site.score);
 		return new House(village, site.at(DOOR_X, 1, 0), facing);
+	}
+
+	/** O que sobrou solto no ar depois da obra (areia, terra, folha) sai: nada flutua em volta da casa. */
+	private static void tidy(ServerLevel level, Site site, int floor) {
+		int around = SLOPE + 5;
+		BoundingBox box = BoundingBox.fromCorners(site.at(X0 - around, 0, Z0 - around), site.at(X1 + around, 0, Z1 + around));
+		int low = floor - 14;
+		int high = floor + TOP + 8;
+		Set<BlockPos> loose = new HashSet<>();
+		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+
+		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), low, box.minZ(), box.maxX(), high, box.maxZ())) {
+			if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) || level.getBlockState(pos).isAir()) {
+				continue;
+			}
+
+			BlockPos at = pos.immutable();
+
+			if (at.getY() == low || at.getX() == box.minX() || at.getX() == box.maxX() || at.getZ() == box.minZ()
+					|| at.getZ() == box.maxZ()) {
+				queue.add(at);
+			} else {
+				loose.add(at);
+			}
+		}
+
+		while (!queue.isEmpty()) {
+			BlockPos at = queue.poll();
+
+			for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+				if (loose.remove(near)) {
+					queue.add(near.immutable());
+				}
+			}
+		}
+
+		for (BlockPos at : loose) {
+			BlockState state = level.getBlockState(at);
+
+			if (GROUND.contains(state.getBlock()) || isWild(level, at, state)) {
+				level.setBlock(at, AIR, QUIET);
+			}
+		}
 	}
 
 	/** Neva neste lugar: o terreno mexido precisa ganhar neve de novo. */
