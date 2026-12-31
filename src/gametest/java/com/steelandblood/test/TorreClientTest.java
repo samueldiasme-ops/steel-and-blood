@@ -247,6 +247,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			}
 
 			ahead = ground ? a[0] > 2.4 ? 11 : 2 : a[6];
+			if (name.equals("balanço 2") || name.equals("almofada")) log(String.format(Locale.ROOT, "TR %s %d me %s alvo %s chao %s beira %.0f vel %.2f gira %.0f T %.0f prev %.2f dist %.2f", name, i, where(), target.apply(0), ground, a[3], a[4], a[1], a[6], a[7], a[0]));
 			boolean aimed = a[1] < 12;
 			// no ar, freia quando o embalo já passa do meio do alvo
 			boolean forward = aimed && (ground ? a[0] > 0.2 + a[4] : a[7] < a[0] + 0.15);
