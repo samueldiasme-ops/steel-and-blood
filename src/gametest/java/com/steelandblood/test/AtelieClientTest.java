@@ -322,7 +322,14 @@ public class AtelieClientTest implements FabricClientGameTest {
 			double my = at[1];
 			client.gui.screen().children().stream().filter(child -> child.isMouseOver(mx, my)).forEach(child -> log("embaixo " + child.getClass().getName()));
 		});
-		context.getInput().pressMouse(LEFT);
+		context.runOnClient(client -> {
+			var screen = client.gui.screen();
+			log("filhos " + screen.children().stream().limit(4).map(c -> c.getClass().getSimpleName() + (c instanceof net.minecraft.client.gui.components.AbstractWidget w ? w.isActive() + "/" + w.getX() + "," + w.getY() + "," + w.getWidth() : "")).toList());
+			log("quem " + screen.getChildAt(at[0], at[1]));
+			var event = new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], new net.minecraft.client.input.MouseButtonInfo(LEFT, 0));
+			log("esquerdo " + event.isLeftMouse() + " " + LEFT);
+		});
+		clickAt(at[0], at[1]);
 		context.waitTicks(6);
 		check("o clique tira o boné", server.computeOnServer(s -> hat(s).isEmpty() && player(s).inventoryMenu.getCarried().is(ModItems.HATS.get(8))), "mouse");
 		photo("d3-sem-bone");
