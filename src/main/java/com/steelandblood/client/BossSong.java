@@ -59,6 +59,6 @@ final class BossSong extends AbstractTickableSoundInstance implements FabricSoun
 
 	@Override
 	public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary library, Identifier id, boolean repeat) {
-		return CompletableFuture.supplyAsync(() -> new SongStream(SongStream.song(), program));
+		return CompletableFuture.supplyAsync(() -> new SongStream(SongStream.song(program.file()), program));
 	}
 }

@@ -17,7 +17,8 @@ import com.steelandblood.SteelAndBlood;
 
 /**
  * Toca a música da luta pulando entre os trechos exatamente na virada do compasso.
- * A música tem 100 BPM: cada compasso dura 2,4 s e o primeiro começa em 0,055 s.
+ * A do Ferreiro tem 100 BPM: cada compasso dura 2,4 s e o primeiro começa em 0,055 s.
+ * A da Cama Andante tem 140 BPM: compassos de 1,7146 s, com o primeiro em 0,232 s.
  */
 public final class SongStream implements AudioStream {
 	/** Trecho em segundos: início e fim. */
@@ -25,7 +26,14 @@ public final class SongStream implements AudioStream {
 	}
 
 	/** Os trechos tocam em ordem; depois do último volta para "loop" (-1 = acaba). */
-	record Program(Part[] parts, int loop) {
+	record Program(String file, Part[] parts, int loop) {
+	}
+
+	/** Os três programas da música de um chefe. */
+	record Score(Program phaseOne, Program phaseTwo, Program finale) {
+		Program of(int state) {
+			return state == 1 ? phaseOne : state == 2 ? phaseTwo : finale;
+		}
 	}
 
 	private static double bar(int n) {
@@ -33,13 +41,25 @@ public final class SongStream implements AudioStream {
 	}
 
 	/** Fase 1: introdução e depois os compassos 8 a 32 em repetição. */
-	static final Program PHASE_ONE = new Program(new Part[] {
+	static final Program PHASE_ONE = new Program("ferreiro_luta", new Part[] {
 			new Part(0, bar(8)), new Part(bar(8), bar(32))}, 1);
 	/** Fase 2: pula para o refrão final; depois alterna a parte pesada e o refrão. */
-	static final Program PHASE_TWO = new Program(new Part[] {
+	static final Program PHASE_TWO = new Program("ferreiro_luta", new Part[] {
 			new Part(bar(52), bar(60)), new Part(bar(36), bar(44)), new Part(bar(52), bar(60))}, 1);
 	/** Morte: o final da música. */
-	static final Program FINALE = new Program(new Part[] {new Part(bar(60), 1000)}, -1);
+	static final Program FINALE = new Program("ferreiro_luta", new Part[] {new Part(bar(60), 1000)}, -1);
+
+	private static double box(double n) {
+		return 0.232 + 1.71464 * n;
+	}
+
+	static final Score FERREIRO = new Score(PHASE_ONE, PHASE_TWO, FINALE);
+	/** A caixinha de música quebrada: os trechos se encontram em compassos quase iguais, por isso a emenda não aparece. */
+	static final Score CAMA = new Score(
+			new Program("cama_luta", new Part[] {new Part(0, box(12)), new Part(box(12), box(36))}, 1),
+			new Program("cama_luta", new Part[] {
+					new Part(box(38), box(56)), new Part(box(68), box(76)), new Part(box(40), box(56))}, 1),
+			new Program("cama_luta", new Part[] {new Part(box(86), 1000)}, -1));
 
 	/** A música aberta na memória (amostras intercaladas). */
 	record Song(short[] samples, int channels, float rate) {
@@ -49,14 +69,16 @@ public final class SongStream implements AudioStream {
 	}
 
 	private static Song cache;
+	/** Só a música da última luta fica aberta. */
+	private static String cached;
 
-	static synchronized Song song() {
-		if (cache != null) {
+	static synchronized Song song(String file) {
+		if (file.equals(cached)) {
 			return cache;
 		}
 
 		try (InputStream in = Minecraft.getInstance().getResourceManager()
-				.open(SteelAndBlood.id("sounds/music/ferreiro_luta.ogg"));
+				.open(SteelAndBlood.id("sounds/music/" + file + ".ogg"));
 				JOrbisAudioStream ogg = new JOrbisAudioStream(in)) {
 			AudioFormat format = ogg.getFormat();
 			Samples samples = new Samples();
@@ -66,6 +88,7 @@ public final class SongStream implements AudioStream {
 			}
 
 			cache = new Song(Arrays.copyOf(samples.data, samples.size), format.getChannels(), format.getSampleRate());
+			cached = file;
 			return cache;
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);

@@ -117,6 +117,11 @@ public class BedClientTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
 	}
 
+	private void song(int want, String what) {
+		int state = context.computeOnClient(c -> com.steelandblood.client.BossMusic.state());
+		check(what, state == want, "trecho " + state);
+	}
+
 	private void photo(String name) {
 		context.takeScreenshot(name);
 		log("foto " + name);
@@ -274,6 +279,7 @@ public class BedClientTest implements FabricClientGameTest {
 		check("a cena começa ao chegar perto", context.computeOnClient(c -> BossCutscene.active()), "câmera");
 		context.waitTicks(46);
 		photo("c02-olhos");
+		song(1, "a caixinha de música toca na cena");
 		context.waitTicks(48);
 		photo("c03-maos");
 		context.waitTicks(40);
@@ -289,6 +295,8 @@ public class BedClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> boss(s).setPassive(true));
 		settle();
 		server.runOnServer(s -> boss(s).setHealth(600));
+		double length = context.computeOnClient(c -> com.steelandblood.client.BossMusic.checkSong(true));
+		check("a música da cama abre e os laços não param", length > 157 && length < 159, "duração " + length);
 		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 600, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
 	}
 
@@ -414,6 +422,7 @@ public class BedClientTest implements FabricClientGameTest {
 		context.waitTicks(16);
 		photo("c10-rugido2");
 		check("segunda fase", server.computeOnServer(s -> boss(s).isSecondPhase()), "fase");
+		song(2, "a música muda na segunda fase");
 		settle();
 
 		stage(5.2);
@@ -580,6 +589,7 @@ public class BedClientTest implements FabricClientGameTest {
 		check("cena da morte", context.computeOnClient(c -> BossCutscene.active()), "câmera");
 		context.waitTicks(38);
 		photo("c17-porta");
+		song(3, "na morte toca o final da música");
 		context.waitTicks(12);
 		photo("c17b-fogo");
 		context.waitTicks(16);

@@ -5,11 +5,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import com.steelandblood.entity.FerreiroEntity;
+import com.steelandblood.entity.WalkingBedEntity;
 
 /** Decide qual parte da música tocar, olhando o estado do chefe. */
 public final class BossMusic {
 	private static BossSong playing;
 	private static int state;
+	private static SongStream.Score score;
+	private static SongStream.Score wantedScore;
 
 	private BossMusic() {
 	}
@@ -20,10 +23,11 @@ public final class BossMusic {
 	}
 
 	/** Para os testes: duração da música aberta pelo jogo, em segundos. */
-	public static double checkSong() {
-		SongStream.Song song = SongStream.song();
+	public static double checkSong(boolean bed) {
+		SongStream.Score score = bed ? SongStream.CAMA : SongStream.FERREIRO;
+		SongStream.Song song = SongStream.song(score.phaseOne().file());
 
-		for (SongStream.Program program : new SongStream.Program[] {SongStream.PHASE_ONE, SongStream.PHASE_TWO}) {
+		for (SongStream.Program program : new SongStream.Program[] {score.phaseOne(), score.phaseTwo()}) {
 			SongStream stream = new SongStream(song, program);
 
 			// 4 minutos seguidos: os dois laços precisam continuar entregando som
@@ -50,7 +54,7 @@ public final class BossMusic {
 
 		int wanted = client.player.isAlive() ? wanted(client) : 0;
 
-		if (wanted != state) {
+		if (wanted != state || wanted != 0 && wantedScore != score) {
 			// o final toca até acabar, mesmo depois que o corpo some
 			boolean keep = state == 3 && wanted == 0 && client.player.isAlive();
 
@@ -60,8 +64,8 @@ public final class BossMusic {
 			}
 
 			if (wanted != 0) {
-				playing = new BossSong(wanted == 1 ? SongStream.PHASE_ONE
-						: wanted == 2 ? SongStream.PHASE_TWO : SongStream.FINALE);
+				score = wantedScore;
+				playing = new BossSong(score.of(wanted));
 				client.getSoundManager().play(playing);
 			}
 
@@ -79,12 +83,16 @@ public final class BossMusic {
 		double nearest = 48;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
-			if (entity instanceof FerreiroEntity boss && boss.song() > 0) {
-				double distance = client.player.position().distanceTo(Vec3.atBottomCenterOf(boss.anchor()));
+			int song = entity instanceof FerreiroEntity boss ? boss.song() : entity instanceof WalkingBedEntity bed ? bed.song() : 0;
+
+			if (song > 0) {
+				Vec3 home = Vec3.atBottomCenterOf(entity instanceof FerreiroEntity boss ? boss.anchor() : ((WalkingBedEntity) entity).anchor());
+				double distance = client.player.position().distanceTo(home);
 
 				if (distance < nearest) {
 					nearest = distance;
-					wanted = boss.song();
+					wanted = song;
+					wantedScore = entity instanceof FerreiroEntity ? SongStream.FERREIRO : SongStream.CAMA;
 				}
 			}
 		}

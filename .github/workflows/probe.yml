@@ -5,6 +5,10 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        lista: ['Castelo', 'Bed Kingdom Ajustes', 'Ferreiro Cave Moldureiro Bigorna', 'Lake', 'Guarda Papa Chuva Marujo']
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -12,7 +16,14 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: ./gradlew build
+      - run: |
+          python3 - "${{ matrix.lista }}" <<'PY'
+          import json, sys
+          p = 'src/gametest/resources/fabric.mod.json'; d = json.load(open(p))
+          d['entrypoints']['fabric-client-gametest'] = ['com.steelandblood.test.%sClientTest' % n for n in sys.argv[1].split()]
+          json.dump(d, open(p, 'w'))
+          PY
+          for i in 1 2 3; do ./gradlew build && break; sleep 45; done
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 pulseaudio >/dev/null
           pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink >/dev/null
