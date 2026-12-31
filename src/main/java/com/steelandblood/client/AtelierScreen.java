@@ -118,8 +118,9 @@ abstract class AtelierScreen extends Screen {
 		int x0 = tailRight ? x - wide : x;
 
 		for (int i = 0; i < 6; i++) {
-			int at = tailRight ? x - 12 + i * 2 : x + 11 - i * 2;
-			graphics.fill(left + at - 5 + i / 2, top + y + 14 + i, left + at + 6 - i / 2, top + y + 15 + i, BROWN);
+			// o rabicho sai do lado, na altura do meio do balão
+			int at = tailRight ? x - 1 + i : x - i;
+			graphics.fill(left + at, top + y + 5 + i / 2, left + at + 1, top + y + 11 - i / 2, BROWN);
 		}
 
 		panel(graphics, x0, y, x0 + wide, y + 15, 0xFFFCF4DE, BROWN);

@@ -30,6 +30,8 @@ import com.steelandblood.world.Atelier;
 public class AtelieClientTest implements FabricClientGameTest {
 	private static final BlockPos HOUSE = new BlockPos(260, 66, 617);
 
+	private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+
 	private final List<String> failures = new ArrayList<>();
 	private ClientGameTestContext context;
 	private TestServerContext server;
@@ -138,7 +140,7 @@ public class AtelieClientTest implements FabricClientGameTest {
 	private void clickAt(double x, double y) {
 		cursor(x, y);
 		context.waitTicks(1);
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(LEFT);
 		context.waitTicks(2);
 	}
 
@@ -158,9 +160,9 @@ public class AtelieClientTest implements FabricClientGameTest {
 		tp(HOUSE.getX() + 25, 78, HOUSE.getZ() + 30, 138, 20);
 		context.waitTicks(240);
 		photo("a1-casa");
-		tp(HOUSE.getX() - 12, 74, HOUSE.getZ() + 24, -140, 14);
+		tp(HOUSE.getX() + 8.5, 70, HOUSE.getZ() + 25, 180, 2);
 		context.waitTicks(60);
-		photo("a2-casa-esquerda");
+		photo("a2-de-frente");
 		int count = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.TAILOR, t -> true).size());
 		check("os três moram na casa", count == 3, "achados " + count);
 		tp(HOUSE.getX() + 8.5, 68.5, HOUSE.getZ() + 9.6, 180, 16);
@@ -180,21 +182,25 @@ public class AtelieClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var level = player(s).level();
 			level.getEntities(ModEntities.TAILOR, t -> true).forEach(net.minecraft.world.entity.Entity::discard);
-			BlockPos.betweenClosed(HOUSE.offset(1, 0, 1), HOUSE.offset(15, 4, 10)).forEach(pos ->
-					level.setBlock(pos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2));
+			BlockPos.betweenClosed(HOUSE.offset(0, 0, 0), HOUSE.offset(16, 12, 11)).forEach(pos ->
+					level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
 			com.steelandblood.world.MapPatch.forget(level);
 		});
-		int left = 1;
+		boolean back = false;
 
-		for (int i = 0; i < 40 && left > 0; i++) {
+		for (int i = 0; i < 40 && !back; i++) {
 			context.waitTicks(20);
-			left = server.computeOnServer(s -> com.steelandblood.world.MapPatch.pending(player(s).level()));
+			back = server.computeOnServer(s -> !player(s).level().getBlockState(HOUSE.offset(0, 1, 4)).isAir()
+					&& !player(s).level().getBlockState(HOUSE.offset(16, 1, 10)).isAir()
+					&& player(s).level().getEntities(ModEntities.TAILOR, t -> true).size() == 3);
 		}
 
 		context.waitTicks(60);
 		int again = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.TAILOR, t -> true).size());
-		check("mundo antigo ganha a casa e os três", left == 0 && again == 3 && server.computeOnServer(s -> player(s).level()
-				.getBlockState(HOUSE.offset(8, 1, 6)).isAir()), left + " pendentes e " + again);
+		check("mundo antigo ganha a casa e os três", back && again == 3, back + " e " + again);
+		tp(HOUSE.getX() + 25, 78, HOUSE.getZ() + 30, 138, 20);
+		context.waitTicks(30);
+		photo("a7-mundo-antigo");
 	}
 
 	private void talk(double x, double z, float yaw) {
@@ -217,14 +223,14 @@ public class AtelieClientTest implements FabricClientGameTest {
 		clickAt(c[0] + 20 + 3 * 33 + 15, c[1] + 135);
 		double[] at = context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).scissors(0));
 		cursor(at[0] + 4, at[1]);
-		context.getInput().holdMouse(0);
+		context.getInput().holdMouse(LEFT);
 		cut(6);
-		context.getInput().releaseMouse(0);
+		context.getInput().releaseMouse(LEFT);
 		check("sem cobertor a tesoura não corta", context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).progress()) == 0, "corte");
 		server.runCommand("give @p sab:patchwork_blanket 1");
 		context.waitTicks(6);
 		cursor(at[0] + 4, at[1]);
-		context.getInput().holdMouse(0);
+		context.getInput().holdMouse(LEFT);
 		context.waitTicks(1);
 		cut(20);
 		photo("b2-cortando");
@@ -232,17 +238,17 @@ public class AtelieClientTest implements FabricClientGameTest {
 		float before = context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).progress());
 		cursor(c[0] + 90, c[1] + 70);
 		context.waitTicks(3);
-		context.getInput().releaseMouse(0);
+		context.getInput().releaseMouse(LEFT);
 		photo("b3-saiu-da-linha");
 		float after = context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).progress());
 		check("sair da linha só para a tesoura", before > 0.1F && Math.abs(before - after) < 0.01F && blankets() == 1, before + " e " + after);
 		at = context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).scissors(0));
 		cursor(at[0] + 2, at[1]);
-		context.getInput().holdMouse(0);
+		context.getInput().holdMouse(LEFT);
 		context.waitTicks(1);
 		cut(120);
 		check("cortou tudo", context.computeOnClient(client -> ((SewingScreen) client.gui.screen()).isSewing()), "costura");
-		context.getInput().releaseMouse(0);
+		context.getInput().releaseMouse(LEFT);
 		context.waitTicks(20);
 		photo("b4-costurando");
 		context.waitTicks(40);
@@ -311,11 +317,11 @@ public class AtelieClientTest implements FabricClientGameTest {
 		cursor(at[0], at[1]);
 		context.waitTicks(4);
 		photo("d2-inventario");
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(LEFT);
 		context.waitTicks(6);
 		check("o clique tira o boné", server.computeOnServer(s -> hat(s).isEmpty() && player(s).inventoryMenu.getCarried().is(ModItems.HATS.get(8))), "mouse");
 		photo("d3-sem-bone");
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(LEFT);
 		context.waitTicks(6);
 		check("e outro clique põe de volta", server.computeOnServer(s -> hat(s).is(ModItems.HATS.get(8)) && player(s).inventoryMenu.getCarried().isEmpty()), "mouse");
 		context.setScreen(() -> null);

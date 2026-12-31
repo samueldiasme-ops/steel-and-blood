@@ -180,12 +180,12 @@ public final class SewingScreen extends AtelierScreen {
 			}
 		}
 
-		panel(graphics, 20, 154, 162, 177, 0xFF3A2214, GOLD);
+		panel(graphics, 20, 154, 128, 177, 0xFF3A2214, GOLD);
 		price(graphics, 25, 157);
 		figure(graphics, sewing > 0 ? TailorEntity.WORK : done > 22 ? TailorEntity.GIVE : TailorEntity.IDLE,
 				done > 22 && sewing == 0 ? 60 - done + partial : ticks + partial, -14, Float.NaN, 0.1F, 244, 112, 312, 180, 38, 0.86F);
 		String speech = done > 0 ? "pronto" : sewing > 0 ? "costura" : !canPay() ? "sem" : lost > 0 ? "saiu" : cut > 0 ? "curva" : "fala";
-		bubble(graphics, Component.translatable("gui.sab.carretel." + speech), 256, 122, true);
+		bubble(graphics, Component.translatable("gui.sab.carretel." + speech), 250, 158, true);
 	}
 
 	private void cloth(GuiGraphicsExtractor graphics) {
@@ -230,8 +230,8 @@ public final class SewingScreen extends AtelierScreen {
 
 		if (sewing == 0) {
 			if (cut == 0 && !held) {
-				graphics.centeredText(font, Component.translatable("gui.sab.carretel.dica1"), left + 88, top + 64, 0xFFFFFFFF);
-				graphics.centeredText(font, Component.translatable("gui.sab.carretel.dica2"), left + 88, top + 75, 0xFFFFFFFF);
+				graphics.centeredText(font, Component.translatable("gui.sab.carretel.dica1"), left + 88, top + 48, 0xFFFFFFFF);
+				graphics.centeredText(font, Component.translatable("gui.sab.carretel.dica2"), left + 88, top + 58, 0xFFFFFFFF);
 			}
 
 			shears(graphics);
