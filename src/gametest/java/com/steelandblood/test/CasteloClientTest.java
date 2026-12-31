@@ -66,6 +66,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:advance_time false");
 			server.runCommand("gamerule minecraft:send_command_feedback false");
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
+			slider();
 			temple();
 			intro();
 			henchmen();
@@ -209,6 +210,21 @@ public class CasteloClientTest implements FabricClientGameTest {
 	}
 
 	// ---------- partes
+
+	/** A barra de volume só das músicas do mod. */
+	private void slider() {
+		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, client.options)));
+		context.waitTicks(10);
+		photo("a00-barra-da-musica");
+		context.runOnClient(client -> com.steelandblood.client.MusicVolume.option().set(0.5));
+		check("a barra da música muda só a música do mod", context.computeOnClient(c -> Math.abs(com.steelandblood.client.MusicVolume.of(1) - 0.5F) < 0.01F
+				&& c.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) == 1), "volume");
+		context.runOnClient(client -> {
+			com.steelandblood.client.MusicVolume.option().set(1.0);
+			client.gui.setScreen(null);
+		});
+		context.waitTicks(5);
+	}
 
 	private void temple() {
 		server.runCommand("gamemode spectator @p");

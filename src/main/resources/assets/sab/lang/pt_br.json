@@ -409,5 +409,7 @@
   "death.attack.sab.sol": "%1$s derreteu no sol das Areias Vazias",
   "death.attack.sab.sol.player": "%1$s derreteu no sol das Areias Vazias",
   "biome.sab.areias.sol": "O sol do meio-dia queima",
-  "biome.sab.areias.brisa": "O dia voltou a andar"
+  "biome.sab.areias.brisa": "O dia voltou a andar",
+  "options.sab.music": "Música do Steel and Blood",
+  "options.sab.music.tooltip": "Só as músicas do mod. A barra Música continua valendo para as do Minecraft"
 }

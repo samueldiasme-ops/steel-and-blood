@@ -409,5 +409,7 @@
   "death.attack.sab.sol": "%1$s melted under the sun of the Empty Sands",
   "death.attack.sab.sol.player": "%1$s melted under the sun of the Empty Sands",
   "biome.sab.areias.sol": "The midday sun burns",
-  "biome.sab.areias.brisa": "The day moves again"
+  "biome.sab.areias.brisa": "The day moves again",
+  "options.sab.music": "Steel and Blood Music",
+  "options.sab.music.tooltip": "Only the music from the mod. The Music slider still controls the Minecraft tracks"
 }
