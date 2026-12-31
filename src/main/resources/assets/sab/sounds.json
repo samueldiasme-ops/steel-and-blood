@@ -1269,5 +1269,59 @@
       "sab:engrenagem/passo1",
       "sab:engrenagem/passo2"
     ]
+  },
+  "torre_nota": {
+    "subtitle": "subtitles.sab.torre_nota",
+    "sounds": [
+      "sab:torre/nota"
+    ]
+  },
+  "torre_grave": {
+    "subtitle": "subtitles.sab.torre_grave",
+    "sounds": [
+      "sab:torre/grave"
+    ]
+  },
+  "torre_manivela": {
+    "subtitle": "subtitles.sab.torre_manivela",
+    "sounds": [
+      "sab:torre/manivela"
+    ]
+  },
+  "torre_fim": {
+    "subtitle": "subtitles.sab.torre_fim",
+    "sounds": [
+      "sab:torre/fim"
+    ]
+  },
+  "torre_lencol": {
+    "subtitle": "subtitles.sab.torre_lencol",
+    "sounds": [
+      "sab:torre/lencol"
+    ]
+  },
+  "torre_cerca": {
+    "subtitle": "subtitles.sab.torre_cerca",
+    "sounds": [
+      "sab:torre/cerca"
+    ]
+  },
+  "torre_mola": {
+    "subtitle": "subtitles.sab.torre_mola",
+    "sounds": [
+      "sab:torre/mola"
+    ]
+  },
+  "torre_abajur": {
+    "subtitle": "subtitles.sab.torre_abajur",
+    "sounds": [
+      "sab:torre/abajur"
+    ]
+  },
+  "torre_escorrega": {
+    "subtitle": "subtitles.sab.torre_escorrega",
+    "sounds": [
+      "sab:torre/escorrega"
+    ]
   }
 }

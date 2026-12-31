@@ -71,6 +71,11 @@ public final class BedArena {
 	}
 
 	public static void lowerCrib(ServerLevel level, BlockPos anchor) {
+		// enquanto ninguém tocou a canção da torre, o berço continua fechado
+		if (ToyTower.isShut(level, anchor)) {
+			return;
+		}
+
 		fill(level, anchor, false);
 	}
 
@@ -111,6 +116,38 @@ public final class BedArena {
 			level.playSound(null, anchor, up ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN,
 					SoundSource.BLOCKS, 3.0F, 0.6F);
 		}
+	}
+
+	/** A cerca afunda no chão, uma fileira de cada vez. Devolve se já sumiu. */
+	static boolean sink(ServerLevel level, BlockPos anchor, int step) {
+		if (step >= HEIGHT) {
+			return true;
+		}
+
+		int left = HEIGHT - 1 - step;
+
+		for (int dx = -REACH; dx <= REACH; dx++) {
+			for (int dz = -REACH; dz <= REACH; dz++) {
+				if (!onRing(dx, dz)) {
+					continue;
+				}
+
+				for (int y = 0; y < HEIGHT; y++) {
+					BlockPos pos = anchor.offset(dx, y, dz);
+					BlockState now = level.getBlockState(pos);
+
+					if (now.isAir() || now.is(Blocks.STRIPPED_BIRCH_WOOD) || now.is(Blocks.BIRCH_FENCE)) {
+						level.setBlock(pos, y < left ? crib(dx, dz, y + step + 1) : Blocks.AIR.defaultBlockState(), FLAGS);
+					}
+				}
+
+				if ((dx + dz) % 3 == 0) {
+					level.sendParticles(ParticleTypes.POOF, anchor.getX() + dx + 0.5, anchor.getY() + 0.2, anchor.getZ() + dz + 0.5, 1, 0.2, 0.1, 0.2, 0.02);
+				}
+			}
+		}
+
+		return step == HEIGHT - 1;
 	}
 
 	/** Usado para conferir se a grade está de pé. */

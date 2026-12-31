@@ -59,6 +59,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("engrenagem"), cog);
 		EntityRendererProvider<com.steelandblood.entity.CogMachineEntity> machine = CogMachineRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("maquina_do_portao"), machine);
+		EntityRendererProvider<com.steelandblood.entity.ToyEntity> toy = ToyRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("peca_do_mobile"), toy);
 		HudElementRegistry.addLast(SteelAndBlood.id("engrenagem"), CogLayer::hud);
 		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
@@ -77,5 +79,6 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(ToyRide::tick);
 	}
 }

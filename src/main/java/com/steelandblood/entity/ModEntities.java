@@ -279,6 +279,19 @@ public final class ModEntities {
 					.noLootTable()
 					.build(COG_MACHINE_KEY));
 
+	private static final ResourceKey<EntityType<?>> TOY_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("peca_do_mobile"));
+
+	public static final EntityType<ToyEntity> TOY = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			TOY_KEY, EntityType.Builder.<ToyEntity>of(ToyEntity::new, MobCategory.MISC)
+					.sized(1.0F, 0.5F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(100)
+					.noSave()
+					.noLootTable()
+					.build(TOY_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -463,6 +476,15 @@ public final class ModEntities {
 	public static final SoundEvent HENCHMAN_STUCK = register("capanga_entala");
 	public static final SoundEvent HENCHMAN_HURT = register("capanga_dor");
 	public static final SoundEvent HENCHMAN_DEATH = register("capanga_morte");
+	public static final SoundEvent TOY_NOTE = register("torre_nota");
+	public static final SoundEvent TOY_BASS = register("torre_grave");
+	public static final SoundEvent TOY_CRANK = register("torre_manivela");
+	public static final SoundEvent TOY_DONE = register("torre_fim");
+	public static final SoundEvent TOY_SHEET = register("torre_lencol");
+	public static final SoundEvent TOY_CRIB = register("torre_cerca");
+	public static final SoundEvent TOY_SPRING = register("torre_mola");
+	public static final SoundEvent TOY_LAMP = register("torre_abajur");
+	public static final SoundEvent TOY_SLIDE = register("torre_escorrega");
 	public static final SoundEvent COG_LIFT = register("engrenagem_pega");
 	public static final SoundEvent COG_DROP = register("engrenagem_solta");
 	public static final SoundEvent COG_FIT = register("engrenagem_encaixa");

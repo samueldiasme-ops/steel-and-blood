@@ -34,6 +34,8 @@ public class ShadowHandsEntity extends Entity {
 	/** Quem ela persegue para arrastar; nulo na poça comum. */
 	private ServerPlayer prey;
 	private Vec3 caughtAt = Vec3.ZERO;
+	/** Quem caiu da torre de brinquedos: as mãos só o levam de volta, sem o chefe. */
+	private ServerPlayer captive;
 
 	public ShadowHandsEntity(EntityType<? extends ShadowHandsEntity> type, Level level) {
 		super(type, level);
@@ -42,6 +44,10 @@ public class ShadowHandsEntity extends Entity {
 
 	void setBoss(WalkingBedEntity boss) {
 		this.boss = boss;
+	}
+
+	public void setCaptive(ServerPlayer player) {
+		captive = player;
 	}
 
 	void chase(ServerPlayer player) {
@@ -69,6 +75,10 @@ public class ShadowHandsEntity extends Entity {
 			return;
 		}
 
+		if (captive != null && tickCount < WARNING && captive.isAlive() && captive.level() == level) {
+			setPos(captive.getX(), getY(), captive.getZ());
+		}
+
 		if (tickCount < WARNING) {
 			level.sendParticles(ParticleTypes.WITCH, getX(), getY() + 0.1, getZ(), 2, 0.6, 0.02, 0.6, 0);
 		} else if (tickCount == WARNING) {
@@ -79,7 +89,7 @@ public class ShadowHandsEntity extends Entity {
 			dragTick(level);
 		}
 
-		if (tickCount == WARNING + HOLD || boss == null || boss.isRemoved()) {
+		if (tickCount == WARNING + HOLD || captive == null && (boss == null || boss.isRemoved())) {
 			ejectPassengers();
 		}
 
@@ -130,6 +140,11 @@ public class ShadowHandsEntity extends Entity {
 		level.playSound(null, getX(), getY(), getZ(), ModEntities.BED_HAND, SoundSource.HOSTILE, 1.6F,
 				0.9F + random.nextFloat() * 0.2F);
 		level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 14, 0.5, 0.2, 0.5, 0.05);
+
+		if (captive != null && captive.isAlive() && captive.level() == level) {
+			entityData.set(GRAB, true);
+			captive.startRiding(this, true, false);
+		}
 
 		if (boss == null) {
 			return;

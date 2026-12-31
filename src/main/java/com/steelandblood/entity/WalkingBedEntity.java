@@ -1086,6 +1086,10 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	}
 
 	private void introduce(ServerLevel level, ServerPlayer finder) {
+		if (com.steelandblood.world.ToyTower.isAsleep(level, anchor())) {
+			return;
+		}
+
 		introduced = true;
 
 		if (seen) {
