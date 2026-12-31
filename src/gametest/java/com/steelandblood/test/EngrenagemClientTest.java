@@ -126,6 +126,10 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.options.setCameraType(on ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
 	}
 
+	private Vec3 where() {
+		return server.computeOnServer(s -> player(s).position());
+	}
+
 	/** Olha de um ponto para outro. */
 	private void look(Vec3 feet, Vec3 target) {
 		Vec3 way = target.subtract(feet.add(0, 1.62, 0));
