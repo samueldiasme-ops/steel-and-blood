@@ -877,5 +877,342 @@
     "sounds": [
       "sab:bigorninha/morte"
     ]
+  },
+  "castelo_passo": {
+    "subtitle": "subtitles.sab.castelo_passo",
+    "sounds": [
+      "sab:castelo/passo1",
+      "sab:castelo/passo2"
+    ]
+  },
+  "castelo_riso": {
+    "subtitle": "subtitles.sab.castelo_riso",
+    "sounds": [
+      "sab:castelo/curta",
+      "sab:castelo/malvada"
+    ]
+  },
+  "castelo_gargalhada": {
+    "subtitle": "subtitles.sab.castelo_gargalhada",
+    "sounds": [
+      "sab:castelo/gargalhada"
+    ]
+  },
+  "castelo_deboche": {
+    "subtitle": "subtitles.sab.castelo_deboche",
+    "sounds": [
+      "sab:castelo/deboche"
+    ]
+  },
+  "castelo_resmungo": {
+    "subtitle": "subtitles.sab.castelo_resmungo",
+    "sounds": [
+      "sab:castelo/resmungo"
+    ]
+  },
+  "castelo_espirro": {
+    "subtitle": "subtitles.sab.castelo_espirro",
+    "sounds": [
+      "sab:castelo/espirro"
+    ]
+  },
+  "castelo_lamento": {
+    "subtitle": "subtitles.sab.castelo_lamento",
+    "sounds": [
+      "sab:castelo/lamento"
+    ]
+  },
+  "castelo_cantiga": {
+    "subtitle": "subtitles.sab.castelo_cantiga",
+    "sounds": [
+      "sab:castelo/cantiga"
+    ]
+  },
+  "castelo_rugido": {
+    "subtitle": "subtitles.sab.castelo_rugido",
+    "sounds": [
+      "sab:castelo/rugido"
+    ]
+  },
+  "castelo_rugido_forte": {
+    "subtitle": "subtitles.sab.castelo_rugido_forte",
+    "sounds": [
+      "sab:castelo/rugido2"
+    ]
+  },
+  "castelo_pancada": {
+    "subtitle": "subtitles.sab.castelo_pancada",
+    "sounds": [
+      "sab:castelo/pancada"
+    ]
+  },
+  "castelo_redoma": {
+    "subtitle": "subtitles.sab.castelo_redoma",
+    "sounds": [
+      "sab:castelo/redoma"
+    ]
+  },
+  "castelo_zero": {
+    "subtitle": "subtitles.sab.castelo_zero",
+    "sounds": [
+      "sab:castelo/zero"
+    ]
+  },
+  "castelo_redoma_cai": {
+    "subtitle": "subtitles.sab.castelo_redoma_cai",
+    "sounds": [
+      "sab:castelo/cairedoma"
+    ]
+  },
+  "castelo_dor": {
+    "subtitle": "subtitles.sab.castelo_dor",
+    "sounds": [
+      "sab:castelo/golpe"
+    ]
+  },
+  "castelo_joga": {
+    "subtitle": "subtitles.sab.castelo_joga",
+    "sounds": [
+      "sab:castelo/joga"
+    ]
+  },
+  "castelo_balde": {
+    "subtitle": "subtitles.sab.castelo_balde",
+    "sounds": [
+      "sab:castelo/desceu"
+    ]
+  },
+  "castelo_preso": {
+    "subtitle": "subtitles.sab.castelo_preso",
+    "sounds": [
+      "sab:castelo/preso"
+    ]
+  },
+  "castelo_balde_quebra": {
+    "subtitle": "subtitles.sab.castelo_balde_quebra",
+    "sounds": [
+      "sab:castelo/quebrabalde"
+    ]
+  },
+  "castelo_cospe": {
+    "subtitle": "subtitles.sab.castelo_cospe",
+    "sounds": [
+      "sab:castelo/cospe"
+    ]
+  },
+  "castelo_torre_cai": {
+    "subtitle": "subtitles.sab.castelo_torre_cai",
+    "sounds": [
+      "sab:castelo/torrecai"
+    ]
+  },
+  "castelo_suga": {
+    "subtitle": "subtitles.sab.castelo_suga",
+    "sounds": [
+      "sab:castelo/suga"
+    ]
+  },
+  "castelo_boca": {
+    "subtitle": "subtitles.sab.castelo_boca",
+    "sounds": [
+      "sab:castelo/boca"
+    ]
+  },
+  "castelo_morde": {
+    "subtitle": "subtitles.sab.castelo_morde",
+    "sounds": [
+      "sab:castelo/morde"
+    ]
+  },
+  "castelo_desmonta": {
+    "subtitle": "subtitles.sab.castelo_desmonta",
+    "sounds": [
+      "sab:castelo/desmonta"
+    ]
+  },
+  "castelo_avalanche": {
+    "subtitle": "subtitles.sab.castelo_avalanche",
+    "sounds": [
+      "sab:castelo/avalanche"
+    ]
+  },
+  "castelo_surge": {
+    "subtitle": "subtitles.sab.castelo_surge",
+    "sounds": [
+      "sab:castelo/nasce"
+    ]
+  },
+  "castelo_terremoto": {
+    "subtitle": "subtitles.sab.castelo_terremoto",
+    "sounds": [
+      "sab:castelo/terremoto"
+    ]
+  },
+  "castelo_zum": {
+    "subtitle": "subtitles.sab.castelo_zum",
+    "sounds": [
+      "sab:castelo/zum",
+      "sab:castelo/zum2"
+    ]
+  },
+  "castelo_rebate": {
+    "subtitle": "subtitles.sab.castelo_rebate",
+    "sounds": [
+      "sab:castelo/rebate0"
+    ]
+  },
+  "castelo_pa": {
+    "subtitle": "subtitles.sab.castelo_pa",
+    "sounds": [
+      "sab:castelo/pa0",
+      "sab:castelo/pa1"
+    ]
+  },
+  "castelo_torre": {
+    "subtitle": "subtitles.sab.castelo_torre",
+    "sounds": [
+      "sab:castelo/torre"
+    ]
+  },
+  "castelo_ourico_voa": {
+    "subtitle": "subtitles.sab.castelo_ourico_voa",
+    "sounds": [
+      "sab:castelo/ouricovoa"
+    ]
+  },
+  "castelo_ourico": {
+    "subtitle": "subtitles.sab.castelo_ourico",
+    "sounds": [
+      "sab:castelo/ourico"
+    ]
+  },
+  "castelo_engole": {
+    "subtitle": "subtitles.sab.castelo_engole",
+    "sounds": [
+      "sab:castelo/engole"
+    ]
+  },
+  "castelo_racha": {
+    "subtitle": "subtitles.sab.castelo_racha",
+    "sounds": [
+      "sab:castelo/treme"
+    ]
+  },
+  "castelo_explode": {
+    "subtitle": "subtitles.sab.castelo_explode",
+    "sounds": [
+      "sab:castelo/explode"
+    ]
+  },
+  "capanga_surge": {
+    "subtitle": "subtitles.sab.capanga_surge",
+    "sounds": [
+      "sab:capanga/levanta"
+    ]
+  },
+  "capanga_coro": {
+    "subtitle": "subtitles.sab.capanga_coro",
+    "sounds": [
+      "sab:capanga/coro"
+    ]
+  },
+  "capanga_lanca": {
+    "subtitle": "subtitles.sab.capanga_lanca",
+    "sounds": [
+      "sab:capanga/lanca"
+    ]
+  },
+  "capanga_fisga": {
+    "subtitle": "subtitles.sab.capanga_fisga",
+    "sounds": [
+      "sab:capanga/fisga"
+    ]
+  },
+  "capanga_cava": {
+    "subtitle": "subtitles.sab.capanga_cava",
+    "sounds": [
+      "sab:capanga/cava"
+    ]
+  },
+  "capanga_sai": {
+    "subtitle": "subtitles.sab.capanga_sai",
+    "sounds": [
+      "sab:capanga/sai"
+    ]
+  },
+  "capanga_ancinhada": {
+    "subtitle": "subtitles.sab.capanga_ancinhada",
+    "sounds": [
+      "sab:capanga/ancinhada"
+    ]
+  },
+  "capanga_bloqueia": {
+    "subtitle": "subtitles.sab.capanga_bloqueia",
+    "sounds": [
+      "sab:capanga/bloqueia"
+    ]
+  },
+  "capanga_espeta": {
+    "subtitle": "subtitles.sab.capanga_espeta",
+    "sounds": [
+      "sab:capanga/espeta"
+    ]
+  },
+  "capanga_berro": {
+    "subtitle": "subtitles.sab.capanga_berro",
+    "sounds": [
+      "sab:capanga/berro"
+    ]
+  },
+  "capanga_entala": {
+    "subtitle": "subtitles.sab.capanga_entala",
+    "sounds": [
+      "sab:capanga/entala"
+    ]
+  },
+  "capanga_dor": {
+    "subtitle": "subtitles.sab.capanga_dor",
+    "sounds": [
+      "sab:capanga/dort",
+      "sab:capanga/dorc"
+    ]
+  },
+  "capanga_morte": {
+    "subtitle": "subtitles.sab.capanga_morte",
+    "sounds": [
+      "sab:capanga/morret",
+      "sab:capanga/morrea",
+      "sab:capanga/morrec"
+    ]
+  },
+  "templo_espelho": {
+    "subtitle": "subtitles.sab.templo_espelho",
+    "sounds": [
+      "sab:templo/espelho"
+    ]
+  },
+  "templo_selo": {
+    "subtitle": "subtitles.sab.templo_selo",
+    "sounds": [
+      "sab:templo/selo"
+    ]
+  },
+  "templo_apaga": {
+    "subtitle": "subtitles.sab.templo_apaga",
+    "sounds": [
+      "sab:templo/apaga"
+    ]
+  },
+  "templo_porta": {
+    "subtitle": "subtitles.sab.templo_porta",
+    "sounds": [
+      "sab:templo/porta"
+    ]
+  },
+  "templo_rajada": {
+    "subtitle": "subtitles.sab.templo_rajada",
+    "sounds": [
+      "sab:templo/rajada"
+    ]
   }
 }

@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance;
 import com.steelandblood.entity.ModEntities;
 
 /** Um "disco" tocando um programa da música; sai suave quando outro entra. */
-final class BossSong extends AbstractTickableSoundInstance implements FabricSoundInstance {
+final class BossSong extends AbstractTickableSoundInstance implements FabricSoundInstance, MusicVolume.Song {
 	/** Um pouco abaixo do máximo, para os golpes continuarem audíveis. */
 	private static final float LEVEL = 0.6F;
 
@@ -59,6 +59,6 @@ final class BossSong extends AbstractTickableSoundInstance implements FabricSoun
 
 	@Override
 	public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary library, Identifier id, boolean repeat) {
-		return CompletableFuture.supplyAsync(() -> new SongStream(SongStream.song(), program));
+		return CompletableFuture.supplyAsync(() -> new SongStream(SongStream.song(program.file()), program));
 	}
 }

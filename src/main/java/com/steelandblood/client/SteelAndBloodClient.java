@@ -43,12 +43,23 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tiro_do_lago"), shot);
 		EntityRendererProvider<com.steelandblood.entity.PlankEntity> plank = LakeProps.Plank::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tabua"), plank);
+		EntityRendererProvider<com.steelandblood.entity.CastleEntity> castle = CastleRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("castelo_esquecido"), castle);
+		EntityRendererProvider<com.steelandblood.entity.HenchmanEntity> henchman = HenchmanRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("capanga"), henchman);
+		EntityRendererProvider<com.steelandblood.entity.BeachBallEntity> ball = CastleProps.Ball::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("bola_de_praia"), ball);
+		EntityRendererProvider<com.steelandblood.entity.CastlePropEntity> prop = CastleProps.Prop::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("coisa_do_castelo"), prop);
+		EntityRendererProvider<com.steelandblood.entity.LightTempleEntity> temple = LightTempleRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("templo_da_luz"), temple);
 		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
 		MeiCall.initialize();
 		Sunrise.initialize();
 		StormSky.initialize();
+		NoonSky.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 	}

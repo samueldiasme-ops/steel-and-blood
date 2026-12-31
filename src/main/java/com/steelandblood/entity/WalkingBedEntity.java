@@ -189,6 +189,11 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		return entityData.get(COVERED);
 	}
 
+	/** Trecho da música: 0 nada, 1 fase 1 (a caixinha já toca na cena de entrada), 2 fase 2, 3 final. */
+	public int song() {
+		return anim() == BedAnim.DEATH ? 3 : anim() == BedAnim.SLEEP ? 0 : isSecondPhase() ? 2 : 1;
+	}
+
 	public boolean isSecondPhase() {
 		return entityData.get(SECOND);
 	}

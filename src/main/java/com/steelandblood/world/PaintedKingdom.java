@@ -190,11 +190,23 @@ public final class PaintedKingdom {
 			}
 		}
 
+		// o mundo pode ter fechado antes de o templo ficar pronto
+		if (temple == null && level.getGameTime() % 40 == 0 && level.isPositionEntityTicking(PaintedMap.get().point("templo"))
+				&& MapPatch.isTempleReady(level)
+				&& level.getEntities(com.steelandblood.entity.ModEntities.LIGHT_TEMPLE, entity -> true).isEmpty()) {
+			temple = level;
+		}
+
+		if (temple == level) {
+			raiseTemple(level);
+		}
+
 		MapPatch.tick(level);
 		PapaSpawner.tick(level);
 		LakeSpawner.tick(level);
 		Morning.tick(level);
 		Storm.tick(level);
+		DesertSun.tick(level);
 		BossDrawings.tick(level);
 
 		if (server.getTickCount() % 4 != 0) {
@@ -214,6 +226,31 @@ public final class PaintedKingdom {
 						2.0, 0.1, 0.01);
 			}
 		}
+	}
+
+	/** Espera o templo inteiro estar carregado para montar o tabuleiro. */
+	private static ServerLevel temple;
+
+	private static void raiseTemple(ServerLevel level) {
+		BlockPos origin = PaintedMap.get().point("templo");
+
+		for (int x = 0; x <= 48; x += 16) {
+			for (int z = 0; z <= 48; z += 16) {
+				if (level.getChunkSource().getChunkNow(origin.getX() + x >> 4, origin.getZ() + z >> 4) == null) {
+					return;
+				}
+			}
+		}
+
+		if (level.isPositionEntityTicking(origin)) {
+			temple = null;
+			LightTemple.place(level, origin, templeVariant(level));
+		}
+	}
+
+	/** Cada mundo tem o seu tabuleiro. */
+	static int templeVariant(ServerLevel level) {
+		return new Random(level.getSeed() ^ 0x1A2B).nextInt(LightPuzzle.count());
 	}
 
 	private static boolean inside(ChunkPos chunk, BlockPos pos) {
@@ -285,6 +322,14 @@ public final class PaintedKingdom {
 
 		if (inside(chunk, map.point("faroleiro"))) {
 			KeeperArena.place(level, map.point("faroleiro"));
+		}
+
+		if (inside(chunk, map.point("castelo"))) {
+			CastleArena.place(level, map.point("castelo"));
+		}
+
+		if (inside(chunk, map.point("templo"))) {
+			temple = level;
 		}
 
 		if (inside(chunk, map.point("centro"))) {

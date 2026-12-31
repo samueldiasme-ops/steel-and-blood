@@ -178,6 +178,68 @@ public final class ModEntities {
 					.noLootTable()
 					.build(PLANK_KEY));
 
+	private static final ResourceKey<EntityType<?>> CASTLE_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("castelo_esquecido"));
+
+	public static final EntityType<CastleEntity> CASTLE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			CASTLE_KEY, EntityType.Builder.<CastleEntity>of(CastleEntity::new, MobCategory.MONSTER)
+					.sized(5.2F, 9.0F)
+					.eyeHeight(6.6F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(CASTLE_KEY));
+
+	private static final ResourceKey<EntityType<?>> HENCHMAN_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("capanga"));
+
+	public static final EntityType<HenchmanEntity> HENCHMAN = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			HENCHMAN_KEY, EntityType.Builder.<HenchmanEntity>of(HenchmanEntity::new, MobCategory.MONSTER)
+					.sized(0.7F, 1.9F)
+					.eyeHeight(1.6F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(HENCHMAN_KEY));
+
+	private static final ResourceKey<EntityType<?>> BALL_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("bola_de_praia"));
+
+	public static final EntityType<BeachBallEntity> BEACH_BALL = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			BALL_KEY, EntityType.Builder.<BeachBallEntity>of(BeachBallEntity::new, MobCategory.MISC)
+					.sized(2.2F, 2.2F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(BALL_KEY));
+
+	private static final ResourceKey<EntityType<?>> CASTLE_PROP_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("coisa_do_castelo"));
+
+	public static final EntityType<CastlePropEntity> CASTLE_PROP = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			CASTLE_PROP_KEY, EntityType.Builder.<CastlePropEntity>of(CastlePropEntity::new, MobCategory.MISC)
+					.sized(2.2F, 2.4F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(20)
+					.noLootTable()
+					.build(CASTLE_PROP_KEY));
+
+	private static final ResourceKey<EntityType<?>> TEMPLE_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("templo_da_luz"));
+
+	public static final EntityType<LightTempleEntity> LIGHT_TEMPLE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			TEMPLE_KEY, EntityType.Builder.<LightTempleEntity>of(LightTempleEntity::new, MobCategory.MISC)
+					.sized(0.5F, 0.5F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(20)
+					.noLootTable()
+					.build(TEMPLE_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -312,6 +374,61 @@ public final class ModEntities {
 	public static final SoundEvent SAILOR_CLINK = register("marujo_tinido");
 	public static final SoundEvent SAILOR_HURT = register("marujo_dor");
 	public static final SoundEvent SAILOR_DEATH = register("marujo_morte");
+	public static final SoundEvent CASTLE_STEP = register("castelo_passo");
+	public static final SoundEvent CASTLE_LAUGH = register("castelo_riso");
+	public static final SoundEvent CASTLE_GUFFAW = register("castelo_gargalhada");
+	public static final SoundEvent CASTLE_MOCK = register("castelo_deboche");
+	public static final SoundEvent CASTLE_GRUMBLE = register("castelo_resmungo");
+	public static final SoundEvent CASTLE_SNEEZE = register("castelo_espirro");
+	public static final SoundEvent CASTLE_LAMENT = register("castelo_lamento");
+	public static final SoundEvent CASTLE_TUNE = register("castelo_cantiga");
+	public static final SoundEvent CASTLE_ROAR = register("castelo_rugido");
+	public static final SoundEvent CASTLE_GREAT_ROAR = register("castelo_rugido_forte");
+	public static final SoundEvent CASTLE_SLAM = register("castelo_pancada");
+	public static final SoundEvent CASTLE_SHIELD = register("castelo_redoma");
+	public static final SoundEvent CASTLE_ZERO = register("castelo_zero");
+	public static final SoundEvent CASTLE_SHIELD_DOWN = register("castelo_redoma_cai");
+	public static final SoundEvent CASTLE_HURT = register("castelo_dor");
+	public static final SoundEvent CASTLE_THROW = register("castelo_joga");
+	public static final SoundEvent CASTLE_BUCKET = register("castelo_balde");
+	public static final SoundEvent CASTLE_BUCKET_HIT = register("castelo_preso");
+	public static final SoundEvent CASTLE_BUCKET_BREAK = register("castelo_balde_quebra");
+	public static final SoundEvent CASTLE_SHOOT = register("castelo_cospe");
+	public static final SoundEvent CASTLE_TOWER_LAND = register("castelo_torre_cai");
+	public static final SoundEvent CASTLE_SUCK = register("castelo_suga");
+	public static final SoundEvent CASTLE_GATE = register("castelo_boca");
+	public static final SoundEvent CASTLE_BITE = register("castelo_morde");
+	public static final SoundEvent CASTLE_CRUMBLE = register("castelo_desmonta");
+	public static final SoundEvent CASTLE_AVALANCHE = register("castelo_avalanche");
+	public static final SoundEvent CASTLE_RISE = register("castelo_surge");
+	public static final SoundEvent CASTLE_QUAKE = register("castelo_terremoto");
+	public static final SoundEvent CASTLE_BALL_FLY = register("castelo_zum");
+	public static final SoundEvent CASTLE_REBOUND = register("castelo_rebate");
+	public static final SoundEvent CASTLE_PADDLE = register("castelo_pa");
+	public static final SoundEvent CASTLE_TOWER = register("castelo_torre");
+	public static final SoundEvent CASTLE_URCHIN_FLY = register("castelo_ourico_voa");
+	public static final SoundEvent CASTLE_URCHIN = register("castelo_ourico");
+	public static final SoundEvent CASTLE_GULP = register("castelo_engole");
+	public static final SoundEvent CASTLE_CRACK = register("castelo_racha");
+	public static final SoundEvent CASTLE_EXPLODE = register("castelo_explode");
+	public static final SoundEvent HENCHMAN_RISE = register("capanga_surge");
+	public static final SoundEvent HENCHMAN_CHORUS = register("capanga_coro");
+	public static final SoundEvent HENCHMAN_CAST = register("capanga_lanca");
+	public static final SoundEvent HENCHMAN_CATCH = register("capanga_fisga");
+	public static final SoundEvent HENCHMAN_DIG = register("capanga_cava");
+	public static final SoundEvent HENCHMAN_SURFACE = register("capanga_sai");
+	public static final SoundEvent HENCHMAN_RAKE = register("capanga_ancinhada");
+	public static final SoundEvent HENCHMAN_BLOCK = register("capanga_bloqueia");
+	public static final SoundEvent HENCHMAN_THRUST = register("capanga_espeta");
+	public static final SoundEvent HENCHMAN_FLY = register("capanga_berro");
+	public static final SoundEvent HENCHMAN_STUCK = register("capanga_entala");
+	public static final SoundEvent HENCHMAN_HURT = register("capanga_dor");
+	public static final SoundEvent HENCHMAN_DEATH = register("capanga_morte");
+	public static final SoundEvent TEMPLE_MIRROR = register("templo_espelho");
+	public static final SoundEvent TEMPLE_SEAL = register("templo_selo");
+	public static final SoundEvent TEMPLE_DARK = register("templo_apaga");
+	public static final SoundEvent TEMPLE_DOOR = register("templo_porta");
+	public static final SoundEvent TEMPLE_GUST = register("templo_rajada");
 	public static final SoundEvent BED_DOOR = register("cama_porta");
 	public static final SoundEvent BED_BUTTON = register("cama_botao");
 	public static final SoundEvent BED_SCREAM = register("cama_grito");
@@ -338,6 +455,8 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(KEEPER, KeeperEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(UMBRELLA, UmbrellaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(HENCHMAN, HenchmanEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BIGORNINHA, BigorninhaEntity.createAttributes());
 	}
 

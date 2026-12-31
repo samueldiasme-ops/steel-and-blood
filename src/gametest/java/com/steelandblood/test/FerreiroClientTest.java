@@ -60,7 +60,7 @@ public class FerreiroClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 
 			log("forja e chefe prontos");
-			double length = context.computeOnClient(client -> BossMusic.checkSong());
+			double length = context.computeOnClient(client -> BossMusic.checkSong(false));
 			check("música abre e os laços não param", length > 159 && length < 161, "duração " + length);
 			hitbox();
 			log("hitbox ok");

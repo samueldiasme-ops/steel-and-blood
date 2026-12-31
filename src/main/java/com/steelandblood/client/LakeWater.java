@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 
+import com.steelandblood.entity.CastleEntity;
 import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.PlankEntity;
 import com.steelandblood.item.LakeItems;
@@ -61,7 +62,30 @@ public final class LakeWater {
 				current(player, boss, plank != null);
 				return;
 			}
+
+			if (entity instanceof CastleEntity castle) {
+				suck(player, castle);
+				return;
+			}
 		}
+	}
+
+	/** A ponte faminta do castelo puxa quem está na frente dela e sem uma parede no caminho. */
+	private static void suck(LocalPlayer player, CastleEntity castle) {
+		if (!castle.isSucking()) {
+			return;
+		}
+
+		Vec3 way = castle.mouth().subtract(player.position()).multiply(1, 0, 1);
+		Vec3 front = castle.ahead(1, 0).subtract(castle.position()).normalize();
+		double distance = way.length();
+
+		if (distance > 24 || distance < 0.6 || way.normalize().dot(front) > -0.35 || castle.isSheltered(player)) {
+			return;
+		}
+
+		Vec3 pull = way.normalize().scale(player.onGround() ? 0.078 : 0.022);
+		player.setDeltaMovement(player.getDeltaMovement().add(pull.x, 0, pull.z));
 	}
 
 	/** Com a lanterna, quem está na água sobe até ficar de pé nela. */

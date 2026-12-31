@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BigorninhaEntity;
 import com.steelandblood.entity.BossAnim;
+import com.steelandblood.entity.CastleAnim;
+import com.steelandblood.entity.CastleEntity;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.KeeperEntity;
 import com.steelandblood.entity.OctoAnim;
@@ -37,6 +39,13 @@ final class BossHud {
 		boolean halves = true;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
+			// a arena do castelo é bem maior do que as outras
+			if (entity instanceof CastleEntity castle && castle.isAlive() && castle.anim() != CastleAnim.SLEEP
+					&& castle.distanceTo(client.player) < 62) {
+				castle(graphics, client, castle);
+				return;
+			}
+
 			if (entity.position().distanceTo(client.player.position()) >= 36) {
 				continue;
 			}
@@ -91,13 +100,52 @@ final class BossHud {
 		pets(graphics, client, party(graphics, client, boss));
 	}
 
+	/** Primeira fase: a vida em três rodadas, cinza com a redoma de pé. Segunda: uma parte para cada torre. */
+	private static void castle(GuiGraphicsExtractor graphics, Minecraft client, CastleEntity boss) {
+		int width = Math.min(240, graphics.guiWidth() - 120);
+		int left = (graphics.guiWidth() - width) / 2;
+		int top = 18;
+		graphics.centeredText(client.font, boss.getDisplayName(), graphics.guiWidth() / 2, top - 12, 0xFFFFD27A);
+		graphics.fill(left - 2, top - 2, left + width + 2, top + 8, 0xFF120C0E);
+
+		if (boss.isSecondPhase()) {
+			int[] colors = { 0xFFD8404A, 0xFF2F86D8, 0xFFF0C03A };
+
+			for (int i = 0; i < 3; i++) {
+				int from = left + width * i / 3 + (i > 0 ? 1 : 0);
+				int to = left + width * (i + 1) / 3 - (i < 2 ? 1 : 0);
+				graphics.fill(from, top, to, top + 6, boss.hasTower(i) ? colors[i] : 0xFF3A322C);
+
+				if (!boss.hasTower(i)) {
+					int middle = (from + to) / 2;
+
+					for (int k = -2; k <= 2; k++) {
+						graphics.fill(middle + k, top + 3 + k, middle + k + 1, top + 4 + k, 0xFFFFFFFF);
+						graphics.fill(middle + k, top + 3 - k, middle + k + 1, top + 4 - k, 0xFFFFFFFF);
+					}
+				}
+			}
+		} else {
+			float ratio = Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0, 1);
+			graphics.fill(left, top, left + width, top + 6, 0xFF4A3820);
+			graphics.fill(left, top, left + Math.round(width * ratio), top + 6, boss.isShielded() ? 0xFF969288 : 0xFFF0B038);
+
+			for (int i = 1; i < CastleEntity.ROUNDS; i++) {
+				int mark = left + width * i / CastleEntity.ROUNDS;
+				graphics.fill(mark - 1, top - 4, mark + 1, top + 10, 0xFFFFE9B0);
+			}
+		}
+
+		pets(graphics, client, party(graphics, client, boss));
+	}
+
 	/** Só os outros: a própria vida o jogador já vê. */
 	private static int party(GuiGraphicsExtractor graphics, Minecraft client, LivingEntity boss) {
 		Vec3 center = boss.position();
 		int y = MeiCall.below(40);
 
 		for (AbstractClientPlayer player : client.level.players()) {
-			if (player == client.player || player.isSpectator() || player.position().distanceTo(center) > 36) {
+			if (player == client.player || player.isSpectator() || player.position().distanceTo(center) > (boss instanceof CastleEntity ? 70 : 36)) {
 				continue;
 			}
 

@@ -20,6 +20,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BossAnim;
+import com.steelandblood.entity.CastleAnim;
+import com.steelandblood.entity.CastleEntity;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.FilmedBoss;
 import com.steelandblood.entity.OctoAnim;
@@ -93,6 +95,24 @@ public final class BossCutscene {
 			new float[][] { { 2, 24, 0.05F, 0 }, { 38, 8, 0.1F, 1 }, { 121, 8, 0.08F, 1 }, { 175, 10, 0.25F, 1 }, { 208, 9, 0.16F, 1 } },
 			OctoAnim.INTRO.length, OctoAnim.DEATH.length, OctoAnim.TITLE_IN, OctoAnim.TITLE_OUT, "entity.sab.polvo_do_ralo",
 			"boss.sab.polvo.place", "boss.sab.polvo.end", 214, 238, 0x30BEBE, 0x96F0E8);
+
+	private static final float[][] CASTLE_INTRO = {
+			{ 0, 26, 7, 9, 1.2F, 0 }, { 12, 24, 6, 13, 3.0F, 0 }, { 32, 18, 3, 19, 5.4F, 0 }, { 44, 14, -4, 17, 5.6F, 0 },
+			{ 84, 8, -3, 16, 5.8F, 0 }, { 100, 12, 8, 20, 5.0F, 0 } };
+	private static final float[][] FORT_INTRO = {
+			{ 0, 24, 9, 36, 5, 4 }, { 40, 18, 5, 40, 10, 4 }, { 54, 13, 2, 37, 11.5F, 4 }, { 70, 9, 2, 35, 11.5F, 4 }, { 80, 12, 8, 41, 9, 4 } };
+	private static final float[][] CASTLE_DEATH = {
+			{ 0, 14, 6, 37, 10, 4 }, { 16, 14, 7, 40, 9, 4 }, { 52, 12, 11, 34, 5, 6 }, { 74, 12, 15, 14, 1.4F, 12.9F }, { 100, 6, 13, 7.5F, 0.9F, 12.9F },
+			{ 150, -4, 12, 6.2F, 0.8F, 12.9F } };
+	private static final Film SAND = new Film(1, CASTLE_INTRO, CASTLE_DEATH,
+			new float[][] { { 0, 32, 0.08F, 0 }, { 34, 40, 0.07F, 0 } },
+			new float[][] { { 0, 14, 0.5F, 1 }, { 14, 40, 0.16F, 1 } },
+			CastleAnim.INTRO.length, CastleAnim.DEATH.length, CastleAnim.TITLE_IN, CastleAnim.TITLE_OUT, "entity.sab.castelo_esquecido",
+			"boss.sab.castelo.place", "boss.sab.castelo.end", 98, 138, 0xE0A030, 0xFFE0A0);
+	private static final Film FORTRESS = new Film(1, FORT_INTRO, CASTLE_DEATH,
+			new float[][] { { 0, 54, 0.14F, 0 }, { 54, 20, 0.2F, 1 } }, new float[][] {},
+			CastleAnim.FORT_RISE.length, CastleAnim.DEATH.length, 50, 74, "boss.sab.castelo.fortress", "boss.sab.castelo.place", null, 0, 0, 0xD8404A,
+			0xFFE0A0);
 
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
@@ -174,6 +194,10 @@ public final class BossCutscene {
 	}
 
 	private static Film film(Entity boss) {
+		if (boss instanceof CastleEntity castle) {
+			return castle.anim() == CastleAnim.FORT_RISE ? FORTRESS : SAND;
+		}
+
 		return boss instanceof WalkingBedEntity ? BEDROOM : boss instanceof OctopusEntity ? DRAIN : FORGE;
 	}
 
