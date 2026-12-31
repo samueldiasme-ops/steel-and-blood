@@ -30,8 +30,8 @@ public final class BossDrawings {
 	private static final Place[] PLACES = {
 			new Place(Boss.FERREIRO, new BlockPos(770, 27, 739), Direction.NORTH),
 			new Place(Boss.CAMA, new BlockPos(135, 69, 195), Direction.EAST),
-			new Place(Boss.POLVO, new BlockPos(701, 65, 214), Direction.WEST),
-			new Place(Boss.JAMES, new BlockPos(694, 66, 281), Direction.SOUTH),
+			new Place(Boss.POLVO, new BlockPos(701, 65, 211), Direction.WEST),
+			new Place(Boss.JAMES, new BlockPos(652, 65, 102), Direction.SOUTH),
 			new Place(Boss.CASTELO, new BlockPos(114, 72, 747), Direction.SOUTH) };
 	private static final int EVERY = 20;
 	private static final double NEAR = 48;

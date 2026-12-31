@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.phys.Vec3;
 
 import com.steelandblood.entity.ModEntities;
-import com.steelandblood.entity.ToyEntity;
+import com.steelandblood.entity.Raft;
 import com.steelandblood.world.PaintedKingdom;
 import com.steelandblood.world.ToyTower;
 
@@ -31,8 +31,8 @@ public final class ToyRide {
 		}
 
 		for (Entity entity : client.level.entitiesForRendering()) {
-			if (entity instanceof ToyEntity toy && toy.carries(player)) {
-				Vec3 drift = toy.drift();
+			if (entity instanceof Raft raft && raft.carries(player)) {
+				Vec3 drift = raft.drift();
 
 				if (drift.lengthSqr() > 0) {
 					player.move(MoverType.SELF, drift);

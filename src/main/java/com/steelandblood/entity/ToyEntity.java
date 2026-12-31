@@ -25,7 +25,7 @@ import com.steelandblood.world.ToyTower;
  * As peças do Móbile do Berço que se mexem. O lugar de cada uma sai da hora do mundo, igual no servidor e no
  * cliente; quem está em cima é levado junto pelo próprio jogo dele. Não são salvas: {@link ToyTower} as refaz.
  */
-public class ToyEntity extends Entity {
+public class ToyEntity extends Entity implements Raft {
 	/** Almofadas do carrossel, balanços, caixa-surpresa, peças do móbile e caixinha de música. */
 	public static final int CUSHION = 0;
 	public static final int SWING = 1;
@@ -178,6 +178,7 @@ public class ToyEntity extends Entity {
 	}
 
 	/** Quanto andou no último tick. */
+	@Override
 	public Vec3 drift() {
 		return spot(time()).subtract(spot(time() - 1));
 	}
@@ -187,6 +188,7 @@ public class ToyEntity extends Entity {
 	}
 
 	/** Alguém está de pé aqui em cima? */
+	@Override
 	public boolean carries(Entity rider) {
 		var box = getBoundingBox();
 		return isFloor() && Math.abs(rider.getY() - box.maxY) < 0.17 && rider.getBoundingBox().inflate(0, 0.2, 0).intersects(box);

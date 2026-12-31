@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "cracks=0": {
+   "model": "sab:block/bath_ice_0"
+  },
+  "cracks=1": {
+   "model": "sab:block/bath_ice_1"
+  },
+  "cracks=2": {
+   "model": "sab:block/bath_ice_2"
+  },
+  "cracks=3": {
+   "model": "sab:block/bath_ice_3"
+  }
+ }
+}

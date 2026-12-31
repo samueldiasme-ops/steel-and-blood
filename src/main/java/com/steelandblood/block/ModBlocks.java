@@ -70,6 +70,25 @@ public class ModBlocks {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(1).noOcclusion());
 	public static final Block THREAD_SPOOL = register("thread_spool", SewingBlock.Spool::new, wool().noOcclusion());
 
+	/** A Banheira do Patinho: azulejos, beirada de louça, sabonete, latão, tobogã, comporta, espuma, bolha acesa e gelo fino. */
+	public static final Block BATH_TILE = register("bath_tile", Block::new, tile());
+	public static final Block BATH_TILE_BLUE = register("bath_tile_blue", Block::new, tile());
+	public static final Block BATH_TILE_MINT = register("bath_tile_mint", Block::new, tile());
+	public static final Block BATH_TILE_DUCK = register("bath_tile_duck", Block::new, tile());
+	public static final Block BATH_RIM = register("bath_rim", Block::new, tile());
+	public static final Block BATH_SOAP = register("bath_soap", Block::new, tile().friction(0.98F));
+	public static final Block BATH_BRASS = register("bath_brass", RotatedPillarBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK).strength(1.5F, 6));
+	public static final Block BATH_SLIDE = register("bath_slide", Block::new, tile().friction(0.98F));
+	public static final Block BATH_SLIDE_SLAB = register("bath_slide_slab", net.minecraft.world.level.block.SlabBlock::new, tile().friction(0.98F));
+	public static final Block BATH_FOAM = register("bath_foam", Block::new, wool().strength(0.2F).noCollision().noOcclusion());
+	public static final Block BATH_BUBBLE = register("bath_bubble", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(0.2F).noCollision().noOcclusion().lightLevel(state -> 14));
+	public static final Block BATH_GATE = register("bath_gate", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(-1, 3600000).noLootTable());
+	public static final Block BATH_ICE = register("bath_ice", BathIceBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(-1, 3600000).noLootTable());
+
 	public static final Block LEAVES_ORANGE = leaves("dream_leaves_orange");
 	public static final Block LEAVES_RED = leaves("dream_leaves_red");
 	public static final Block LEAVES_BLUE = leaves("dream_leaves_blue");
@@ -77,6 +96,10 @@ public class ModBlocks {
 	public static final BlockEntityType<SwordStandBlockEntity> SWORD_STAND_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, SteelAndBlood.id("sword_stand"),
 			FabricBlockEntityTypeBuilder.create(SwordStandBlockEntity::new, SWORD_STAND).build());
+
+	private static BlockBehaviour.Properties tile() {
+		return BlockBehaviour.Properties.ofFullCopy(Blocks.QUARTZ_BLOCK).strength(1, 6);
+	}
 
 	private static BlockBehaviour.Properties wool() {
 		return BlockBehaviour.Properties.ofFullCopy(BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("white_wool")));
@@ -133,6 +156,17 @@ public class ModBlocks {
 			tab.accept(PATCHWORK_SLAB.asItem());
 			tab.accept(SEWING_MACHINE.asItem());
 			tab.accept(THREAD_SPOOL.asItem());
+			tab.accept(BATH_TILE.asItem());
+			tab.accept(BATH_TILE_BLUE.asItem());
+			tab.accept(BATH_TILE_MINT.asItem());
+			tab.accept(BATH_TILE_DUCK.asItem());
+			tab.accept(BATH_RIM.asItem());
+			tab.accept(BATH_SOAP.asItem());
+			tab.accept(BATH_BRASS.asItem());
+			tab.accept(BATH_SLIDE.asItem());
+			tab.accept(BATH_SLIDE_SLAB.asItem());
+			tab.accept(BATH_FOAM.asItem());
+			tab.accept(BATH_BUBBLE.asItem());
 			tab.accept(LEAVES_ORANGE.asItem());
 			tab.accept(LEAVES_RED.asItem());
 			tab.accept(LEAVES_BLUE.asItem());

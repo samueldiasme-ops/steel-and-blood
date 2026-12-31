@@ -149,7 +149,7 @@ public final class BossCutscene {
 	}
 
 	public static boolean active() {
-		return showing != null || ToyScene.time(0) >= 0;
+		return showing != null || ToyScene.time(0) >= 0 || BathScene.time(0) >= 0;
 	}
 
 	/** Preso nas mãos ou na boca da Cama Andante: não é montaria, então nada de vida nem de aviso para descer. */
@@ -209,6 +209,10 @@ public final class BossCutscene {
 			return ToyScene.shot(partial);
 		}
 
+		if (boss == null && BathScene.time(partial) >= 0) {
+			return BathScene.shot(partial);
+		}
+
 		if (boss == null || boss.isRemoved()) {
 			return null;
 		}
@@ -244,6 +248,30 @@ public final class BossCutscene {
 
 	private static final Film TOYS = new Film(1, null, null, null, null, 0, 0, 92, 142, "scene.sab.torre", "scene.sab.torre.place", null, 0, 0, 0x5FA8DC, 0xFFE27A);
 
+	private static final Film DUCK = new Film(1, null, null, null, null, 0, 0, 96, 158, "scene.sab.banheira", "scene.sab.banheira.place", "scene.sab.banheira.fim", 132, 186, 0xF2C24A, 0xBFE8FF);
+
+	/** As cenas da banheira: na apresentação, o nome dela; na chegada, uma frase. */
+	private static void duck(GuiGraphicsExtractor graphics) {
+		Minecraft client = Minecraft.getInstance();
+		float time = BathScene.time(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+
+		if (time < 0) {
+			return;
+		}
+
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		int bar = Math.round(height * 0.09F * Math.clamp(Math.min(time / 8, (BathScene.length() - time) / 6), 0.0F, 1.0F));
+		graphics.fill(0, 0, width, bar, 0xFF000000);
+		graphics.fill(0, height - bar, width, height, 0xFF000000);
+
+		if (BathScene.isIntro()) {
+			title(graphics, client, DUCK, time);
+		} else if (BathScene.isLanding()) {
+			ending(graphics, client, DUCK, time);
+		}
+	}
+
 	/** As cenas da torre de brinquedos: as mesmas barras e, na apresentação, o nome dela. */
 	private static void toys(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
@@ -267,6 +295,7 @@ public final class BossCutscene {
 	private static void draw(GuiGraphicsExtractor graphics) {
 		if (showing == null) {
 			toys(graphics);
+			duck(graphics);
 		}
 
 		if (!(showing instanceof FilmedBoss boss)) {

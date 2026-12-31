@@ -706,6 +706,7 @@ public class KeeperEntity extends AnimatedMob {
 
 		if (animTicks == 40 && !dropped) {
 			dropped = true;
+			KeeperArena.light(level, true);
 			// uma lanterna para cada jogador que lutou
 			scatter(level, new ItemStack(ModItems.KEEPER_LANTERN), participants, 1);
 

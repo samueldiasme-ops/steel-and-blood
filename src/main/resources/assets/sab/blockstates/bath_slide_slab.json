@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "sab:block/bath_slide_slab"
+  },
+  "type=top": {
+   "model": "sab:block/bath_slide_slab_top"
+  },
+  "type=double": {
+   "model": "sab:block/bath_slide"
+  }
+ }
+}

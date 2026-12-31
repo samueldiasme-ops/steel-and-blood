@@ -49,7 +49,9 @@ public final class MapPatch extends SavedData {
 		/** A torre de brinquedos ao lado do tapete da Cama Andante. */
 		TOYS("remendo5", "remendo_5"),
 		/** O percurso mais difícil da mesma torre. */
-		HARD("remendo6", "remendo_6");
+		HARD("remendo6", "remendo_6"),
+		/** A Banheira do Patinho, o James na ilha do farol e o Polvo sem o pier. */
+		BATH("remendo7", "remendo_7");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -61,7 +63,8 @@ public final class MapPatch extends SavedData {
 			type = new SavedDataType<>(SteelAndBlood.id(saved), () -> new MapPatch(List.of()), CODEC, null);
 		}
 	}
-	private static final BlockPos OLD_KEEPER = new BlockPos(684, 65, 231);
+	/** Onde o James já morou, da primeira casa para a última. */
+	private static final List<BlockPos> OLD_KEEPERS = List.of(new BlockPos(684, 65, 231), new BlockPos(690, 65, 263));
 	private static final BlockPos[] OLD_DRAWINGS = { new BlockPos(689, 65, 209), new BlockPos(690, 66, 249) };
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -164,6 +167,11 @@ public final class MapPatch extends SavedData {
 				&& cells(Change.HARD).keySet().stream().allMatch(chunk -> level.getDataStorage().computeIfAbsent(Change.HARD.type).done.contains(key(chunk)));
 	}
 
+	/** A banheira inteira já está neste mundo? */
+	static boolean isBathReady(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(Change.BATH.type).done.size() >= cells(Change.BATH).size();
+	}
+
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
 	public static int pending(ServerLevel level) {
 		int count = 0;
@@ -188,7 +196,7 @@ public final class MapPatch extends SavedData {
 	static void tick(ServerLevel level) {
 		if (level.getGameTime() % 20 == 0) {
 			BlockPos home = PaintedMap.get().point("faroleiro");
-			level.getEntities(ModEntities.KEEPER, keeper -> keeper.anchor().equals(OLD_KEEPER) && !home.equals(OLD_KEEPER))
+			level.getEntities(ModEntities.KEEPER, keeper -> OLD_KEEPERS.contains(keeper.anchor()) && !home.equals(keeper.anchor()))
 					.forEach(Entity::discard);
 		}
 
@@ -226,14 +234,15 @@ public final class MapPatch extends SavedData {
 
 		PaintedMap map = PaintedMap.get();
 
-		boolean middle = change == Change.LAKE ? holds(chunk, map.point("polvo")) || holds(chunk, map.point("faroleiro"))
+		boolean middle = change == Change.BATH ? holds(chunk, map.point("faroleiro"))
+				: change == Change.LAKE ? holds(chunk, map.point("polvo"))
 				: holds(chunk, map.point("castelo")) || holds(chunk, map.point("templo"));
 
 		if (!middle) {
 			return true;
 		}
 
-		int reach = change == Change.LAKE ? 1 : 3;
+		int reach = change == Change.SAND ? 3 : 1;
 
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
@@ -270,6 +279,17 @@ public final class MapPatch extends SavedData {
 			return;
 		}
 
+		if (change == Change.BATH) {
+			signs(level, map, set, chunk);
+
+			if (holds(chunk, map.point("faroleiro"))) {
+				OLD_KEEPERS.forEach(old -> BossAreas.removeCentered(level, old));
+				KeeperArena.place(level, map.point("faroleiro"));
+			}
+
+			return;
+		}
+
 		if (change == Change.SAND) {
 			signs(level, map, set, chunk);
 
@@ -298,11 +318,6 @@ public final class MapPatch extends SavedData {
 
 		if (holds(chunk, map.point("polvo"))) {
 			DrainArena.place(level, map.point("polvo"));
-		}
-
-		if (holds(chunk, map.point("faroleiro"))) {
-			BossAreas.removeCentered(level, OLD_KEEPER);
-			KeeperArena.place(level, map.point("faroleiro"));
 		}
 	}
 

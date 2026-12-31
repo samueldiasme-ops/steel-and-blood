@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "sab:block/bath_slide",
+  "top": "sab:block/bath_slide",
+  "side": "sab:block/bath_slide"
+ }
+}

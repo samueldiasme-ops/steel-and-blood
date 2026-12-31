@@ -39,11 +39,34 @@ public final class KeeperArena {
 				anchor.getX() + REACH, anchor.getY() + 20, anchor.getZ() + REACH));
 		level.getEntitiesOfClass(KeeperEntity.class, new AABB(anchor).inflate(30)).forEach(Entity::discard);
 		restore(level, anchor);
+		light(level, false);
 		KeeperEntity keeper = ModEntities.KEEPER.create(level, EntitySpawnReason.COMMAND);
 		Vec3 home = Vec3.atBottomCenterOf(anchor);
 		keeper.setAnchor(anchor);
 		keeper.snapTo(home.x, home.y, home.z, 0, 0);
 		level.addFreshEntity(keeper);
+	}
+
+	/** O farol da ilha: apagado enquanto o James vaga, aceso quando ele descansa. */
+	public static void light(ServerLevel level, boolean on) {
+		BlockState lamp = on ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.REDSTONE_LAMP.defaultBlockState();
+		boolean changed = false;
+
+		if (level.dimension() != PaintedKingdom.LEVEL) {
+			return;
+		}
+
+		for (BlockPos pos : BlockPos.betweenClosed(661, 108, 124, 676, 110, 139)) {
+			if (level.isLoaded(pos) && level.getBlockState(pos).is(on ? Blocks.REDSTONE_LAMP : Blocks.SEA_LANTERN)) {
+				level.setBlock(pos, lamp, FLAGS);
+				changed = true;
+			}
+		}
+
+		if (changed && on) {
+			level.playSound(null, 668, 109, 132, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 6.0F, 0.8F);
+			level.sendParticles(ParticleTypes.END_ROD, 668.5, 109.5, 132.5, 120, 3, 1.5, 3, 0.15);
+		}
 	}
 
 	/** Meio da pedra, no chão. */

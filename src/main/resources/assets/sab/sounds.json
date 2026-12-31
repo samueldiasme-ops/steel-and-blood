@@ -1341,5 +1341,119 @@
     "sounds": [
       "sab:torre/escorrega"
     ]
+  },
+  "banho_qua": {
+    "subtitle": "subtitles.sab.banho_qua",
+    "sounds": [
+      "sab:banho/qua"
+    ]
+  },
+  "banho_valvula": {
+    "subtitle": "subtitles.sab.banho_valvula",
+    "sounds": [
+      "sab:banho/valvula"
+    ]
+  },
+  "banho_trava": {
+    "subtitle": "subtitles.sab.banho_trava",
+    "sounds": [
+      "sab:banho/trava"
+    ]
+  },
+  "banho_enche": {
+    "subtitle": "subtitles.sab.banho_enche",
+    "sounds": [
+      "sab:banho/enche"
+    ]
+  },
+  "banho_gelo": {
+    "subtitle": "subtitles.sab.banho_gelo",
+    "sounds": [
+      "sab:banho/gelo"
+    ]
+  },
+  "banho_racha": {
+    "subtitle": "subtitles.sab.banho_racha",
+    "sounds": [
+      "sab:banho/racha"
+    ]
+  },
+  "banho_quebra": {
+    "subtitle": "subtitles.sab.banho_quebra",
+    "sounds": [
+      "sab:banho/quebra"
+    ]
+  },
+  "banho_ralo": {
+    "subtitle": "subtitles.sab.banho_ralo",
+    "sounds": [
+      "sab:banho/ralo"
+    ]
+  },
+  "banho_tampa": {
+    "subtitle": "subtitles.sab.banho_tampa",
+    "sounds": [
+      "sab:banho/tampa"
+    ]
+  },
+  "banho_splash": {
+    "subtitle": "subtitles.sab.banho_splash",
+    "sounds": [
+      "sab:banho/splash"
+    ]
+  },
+  "banho_tentaculo": {
+    "subtitle": "subtitles.sab.banho_tentaculo",
+    "sounds": [
+      "sab:banho/tentaculo"
+    ]
+  },
+  "banho_tapa": {
+    "subtitle": "subtitles.sab.banho_tapa",
+    "sounds": [
+      "sab:banho/tapa"
+    ]
+  },
+  "banho_risada": {
+    "subtitle": "subtitles.sab.banho_risada",
+    "sounds": [
+      "sab:banho/risada"
+    ]
+  },
+  "banho_comporta": {
+    "subtitle": "subtitles.sab.banho_comporta",
+    "sounds": [
+      "sab:banho/comporta"
+    ]
+  },
+  "banho_botao": {
+    "subtitle": "subtitles.sab.banho_botao",
+    "sounds": [
+      "sab:banho/botao"
+    ]
+  },
+  "banho_descida": {
+    "subtitle": "subtitles.sab.banho_descida",
+    "sounds": [
+      "sab:banho/descida"
+    ]
+  },
+  "banho_batida": {
+    "subtitle": "subtitles.sab.banho_batida",
+    "sounds": [
+      "sab:banho/batida"
+    ]
+  },
+  "banho_escapa": {
+    "subtitle": "subtitles.sab.banho_escapa",
+    "sounds": [
+      "sab:banho/escapa"
+    ]
+  },
+  "banho_fim": {
+    "subtitle": "subtitles.sab.banho_fim",
+    "sounds": [
+      "sab:banho/fim"
+    ]
   }
 }
