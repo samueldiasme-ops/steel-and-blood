@@ -283,7 +283,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 			castle(s).discard();
 			temple(s).discard();
 
-			for (BlockPos pos : BlockPos.betweenClosed(TEMPLE.offset(-10, 0, -8), TEMPLE.offset(12, 6, 12))) {
+			for (BlockPos pos : BlockPos.betweenClosed(TEMPLE.offset(0, 0, 0), TEMPLE.offset(12, 6, 12))) {
 				level.setBlock(pos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
 			}
 
