@@ -39,13 +39,13 @@ public class ToyEntity extends Entity {
 	private static final double TURN = Math.PI * 2 / 360;
 	private static final double SWAY = 3;
 	private static final double SWAY_SPEED = Math.PI * 2 / 120;
-	public static final double ARM = 8.2;
+	public static final double ARM = 7.6;
 	/** Quem para em cima de uma peça do móbile tem 1 segundo antes de ela descer. */
 	private static final int PATIENCE = 20;
 	private static final double SINK = 0.05;
 	private static final double RISE = 0.1;
 	private static final double DEEPEST = 4;
-	private static final float[] WIDE = { 3, 4, 4, 4.8F, 1.7F };
+	private static final float[] WIDE = { 3, 4, 4, 5, 1.7F };
 	private static final float[] HIGH = { 0.8F, 0.4F, 0.1F, 0.5F, 2.4F };
 
 	private static final EntityDataAccessor<BlockPos> ORIGIN = SynchedEntityData.defineId(ToyEntity.class, EntityDataSerializers.BLOCK_POS);

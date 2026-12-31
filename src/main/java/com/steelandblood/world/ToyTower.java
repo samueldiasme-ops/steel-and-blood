@@ -134,7 +134,7 @@ public final class ToyTower extends SavedData {
 		}
 
 		Vec3 way = pos.subtract(at(0.5, 0, 0.5));
-		return way.y > -3 && way.y < 60 && (Math.hypot(way.x, way.z) < 23 || way.x < 0 && way.x > -40 && Math.abs(way.z) < 4);
+		return way.y > -3 && way.y < 60 && (Math.hypot(way.x, way.z) < 26 || way.x < 0 && way.x > -40 && Math.abs(way.z) < 4);
 	}
 
 	private static void sound(ServerLevel level, Vec3 at, SoundEvent event, float volume, float pitch) {

@@ -211,8 +211,8 @@ public class TorreClientTest implements FabricClientGameTest {
 			}
 
 			// no ar, solta a tecla quando o embalo já basta
-			boolean forward = a[1] < 12 && (ground || a[0] > 0.25 + a[4] * 1.5);
-			keys(forward, forward, forward && ground && a[3] > 0);
+			boolean forward = a[1] < 12 && a[0] > (ground ? 0.2 : 0.3) + a[4] * (ground ? 1.0 : 2.2);
+			keys(forward, forward && (a[0] > 1.6 || !ground), forward && ground && a[3] > 0);
 			tick();
 
 			if (where().y < to.y - 4) {
@@ -244,8 +244,8 @@ public class TorreClientTest implements FabricClientGameTest {
 
 	private boolean first() {
 		return go("dominó 1", -12, 1, 12.5) && go("dominó 2", -8, 2, 12.5) && go("dominó 3", -4, 3, 12.5) && go("dominó 4", 0, 4, 12.5)
-				&& go("dominó 5", 4, 5, 12.3) && go("lápis amarelo", 7.5, 5, 10) && go("fim do lápis", 7.5, 5, -2.6)
-				&& go("lápis vermelho", 6.6, 6, -6.5) && go("fim do lápis vermelho", -6, 6, -6.5) && go("livro 1", -10.5, 7, -7.4)
+				&& go("dominó 5", 4, 5, 12.3) && go("borracha", 8.5, 5, 12.3) && go("fim do lápis", 8.5, 5, -2.2)
+				&& go("borracha vermelha", 8.4, 6, -6.5) && go("fim do lápis vermelho", -6, 6, -6.5) && go("livro 1", -10.5, 7, -7.4)
 				&& go("livro 2", -10.5, 8, -1) && go("livro 3", -10.5, 9, 5);
 	}
 
@@ -337,7 +337,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		for (int i = 0; i < 14; i++) {
 			aim(new Vec3(0.5, 26, 11.3));
 			high = Math.max(high, where().y);
-			keys(where().y > 24, where().y > 24, false);
+			keys(where().y > 17.2, where().y > 17.2, false);
 			tick();
 
 			if (i == 8) {
@@ -512,7 +512,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		check("caiu: volta ao último abajur", where().distanceTo(ToyTower.rest(2).subtract(O)) < 1, "em " + where());
 		check("cair tira 1 coração", health() == 18, "vida " + health());
 		server.runOnServer(s -> player(s).setHealth(1));
-		tp(O.add(-20, 20, -11), 0, 0);
+		tp(O.add(-17, 20, -12), 0, 0);
 		context.waitTicks(80);
 		check("a queda nunca mata", health() == 1, "vida " + health());
 		server.runOnServer(s -> player(s).setHealth(20));
