@@ -21,5 +21,6 @@ abstract class AvatarRendererMixin {
 			at = @At("TAIL"))
 	private void sab$hat(Avatar avatar, AvatarRenderState state, float partial, CallbackInfo info) {
 		HatLayer.wear(state, avatar instanceof Player player ? Accessory.get(player) : ItemStack.EMPTY);
+		com.steelandblood.client.CogLayer.carry(state, avatar instanceof Player player ? player : null);
 	}
 }
