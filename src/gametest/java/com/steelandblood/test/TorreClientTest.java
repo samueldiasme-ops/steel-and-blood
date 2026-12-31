@@ -72,6 +72,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
 			server.runCommand("gamerule minecraft:spawn_mobs false");
 			calls();
+			practice();
 			intro();
 			toppling();
 			views();
@@ -353,7 +354,7 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		photoTaken("c2-no-balanco");
 
-		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -1.05), 0.4);
+		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -0.7), 0.35);
 
 		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 4).x - toy(ToyEntity.SWING, 1, 18).x) > 0.8; i++) {
 			aim(toy(ToyEntity.SWING, 1, 18));
@@ -364,7 +365,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			return false;
 		}
 
-		go("recuo no balanço", t -> toy(ToyEntity.SWING, 1, t).add(0, 0, -1.05), 0.4);
+		go("recuo no balanço", t -> toy(ToyEntity.SWING, 1, t).add(0, 0, -0.7), 0.35);
 
 		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 1, 10).x + 6.6) > 0.8; i++) {
 			aim(new Vec3(-6.2, 17, 9.4));
@@ -460,6 +461,24 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		server.runCommand("effect clear @p");
 		server.runCommand("clear @p");
+	}
+
+	private void practice() {
+		server.runOnServer(s -> ToyTower.set(level(s), false));
+		tp(O.add(-14.6, 0, 9), -60, 0);
+		context.waitTicks(260);
+
+		for (int i = 0; i < 16; i++) {
+			int part = i % 2 + 2;
+			tp(ToyTower.rest(part - 1), 0, 10);
+			context.waitTicks(10 + i * 7);
+			boolean ok = part == 2 ? second() : third();
+			log("treino " + part + " " + ok);
+			keys(false, false, false);
+			context.waitTicks(ok ? 5 : 60);
+		}
+
+		throw new AssertionError("fim do treino");
 	}
 
 	private boolean isFilmed() {
