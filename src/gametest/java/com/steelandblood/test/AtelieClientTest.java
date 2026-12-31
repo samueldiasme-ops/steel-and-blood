@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -121,27 +120,6 @@ public class AtelieClientTest implements FabricClientGameTest {
 
 	private void outside(boolean on) {
 		context.runOnClient(client -> client.options.setCameraType(on ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
-	}
-
-	private Vec3 where() {
-		return context.computeOnClient(c -> c.player.position());
-	}
-
-	private int count(Item item, Vec3 at, double range) {
-		return server.computeOnServer(s -> {
-			int total = 0;
-
-			for (ItemEntity entity : player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(range))) {
-				total += entity.getItem().is(item) ? entity.getItem().getCount() : 0;
-			}
-
-			for (int i = 0; i < player(s).getInventory().getContainerSize(); i++) {
-				ItemStack stack = player(s).getInventory().getItem(i);
-				total += stack.is(item) ? stack.getCount() : 0;
-			}
-
-			return total;
-		});
 	}
 
 	private static ItemStack hat(MinecraftServer s) {
