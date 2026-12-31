@@ -15,12 +15,14 @@ import net.minecraft.sounds.SoundSource;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import com.steelandblood.SteelAndBlood;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** A barra de volume só das músicas do mod, na tela de Música e Sons. */
 public final class MusicVolume {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("steel-and-blood.properties");
 	private static final String KEY = "musica";
+	private static final Logger LOG = LoggerFactory.getLogger("sab");
 	private static OptionInstance<Double> option;
 
 	/** Músicas que obedecem a esta barra, e não à barra de música do Minecraft. */
@@ -55,7 +57,7 @@ public final class MusicVolume {
 		try (Writer out = Files.newBufferedWriter(FILE)) {
 			properties.store(out, "Steel and Blood");
 		} catch (IOException e) {
-			SteelAndBlood.LOGGER.warn("Não deu para guardar o volume da música", e);
+			LOG.warn("Não deu para guardar o volume da música", e);
 		}
 	}
 
@@ -66,7 +68,7 @@ public final class MusicVolume {
 				properties.load(in);
 				return Math.clamp(Double.parseDouble(properties.getProperty(KEY, "1")), 0.0, 1.0);
 			} catch (IOException | IllegalArgumentException e) {
-				SteelAndBlood.LOGGER.warn("Não deu para ler o volume da música", e);
+				LOG.warn("Não deu para ler o volume da música", e);
 			}
 		}
 

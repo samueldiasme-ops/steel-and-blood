@@ -213,16 +213,14 @@ public class CasteloClientTest implements FabricClientGameTest {
 
 	/** A barra de volume só das músicas do mod. */
 	private void slider() {
-		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, client.options)));
+		context.setScreen(() -> new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
 		context.waitTicks(10);
 		photo("a00-barra-da-musica");
 		context.runOnClient(client -> com.steelandblood.client.MusicVolume.option().set(0.5));
 		check("a barra da música muda só a música do mod", context.computeOnClient(c -> Math.abs(com.steelandblood.client.MusicVolume.of(1) - 0.5F) < 0.01F
 				&& c.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) == 1), "volume");
-		context.runOnClient(client -> {
-			com.steelandblood.client.MusicVolume.option().set(1.0);
-			client.gui.setScreen(null);
-		});
+		context.runOnClient(client -> com.steelandblood.client.MusicVolume.option().set(1.0));
+		context.setScreen(() -> null);
 		context.waitTicks(5);
 	}
 
