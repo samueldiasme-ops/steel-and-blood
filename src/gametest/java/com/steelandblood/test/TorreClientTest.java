@@ -121,11 +121,18 @@ public class TorreClientTest implements FabricClientGameTest {
 
 	/** Um tick, com um quadro do vídeo se estiver gravando. */
 	private void tick() {
-		// tirar a foto já passa um tick
+		context.waitTicks(1);
+
+		// a foto do sistema de testes gasta dois ticks: aqui vai o próprio quadro que o jogo acabou de desenhar
 		if (film != null) {
-			context.takeScreenshot(String.format("%s-%04d", film, frame++));
-		} else {
-			context.waitTicks(1);
+			String name = String.format("%05d_%s-%04d.png", 10000 + frame, film, frame++);
+			context.runOnClient(client -> net.minecraft.client.Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
+				try (image) {
+					image.writeToFile(client.gameDirectory.toPath().resolve("screenshots").resolve(name));
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+			}));
 		}
 	}
 
@@ -602,7 +609,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		context.waitTicks(160);
 		int toys = server.computeOnServer(s -> level(s).getEntities(ModEntities.TOY, toy -> true).size());
 		check("de volta, continua aberta e com as 13 peças", toys == 13 && server.computeOnServer(s -> ToyTower.isOpen(level(s)) && !BedArena.isCribUp(level(s), RUG)
-				&& level(s).getBlockState(BlockPos.containing(O.add(-17, 20, 0))).is(Blocks.SMOOTH_QUARTZ_STAIRS)), "peças " + toys);
+				&& level(s).getBlockState(BlockPos.containing(O.add(-16, 21, 0))).is(Blocks.SMOOTH_QUARTZ_STAIRS)), "peças " + toys);
 
 		// mundo de antes desta versão
 		server.runOnServer(s -> {
