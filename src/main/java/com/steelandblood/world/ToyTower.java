@@ -11,8 +11,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -188,7 +190,7 @@ public final class ToyTower extends SavedData {
 		BlockPos middle = slideRow(row);
 		boolean stripe = row % 4 == 3;
 		BlockState step = (stripe ? Blocks.PURPUR_STAIRS : Blocks.SMOOTH_QUARTZ_STAIRS).defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
-		BlockState hem = (stripe ? Blocks.MAGENTA_WOOL : Blocks.WHITE_WOOL).defaultBlockState();
+		BlockState hem = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(stripe ? "magenta_wool" : "white_wool")).defaultBlockState();
 		boolean changed = false;
 
 		for (int z = -2; z <= 2; z++) {
