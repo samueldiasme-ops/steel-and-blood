@@ -554,10 +554,12 @@ public class TorreClientTest implements FabricClientGameTest {
 		int now = server.computeOnServer(s -> ToyTower.turned(level(s)));
 		context.waitTicks(30);
 		check("soltou, parou", now > 40 && now < 80 && now == server.computeOnServer(s -> ToyTower.turned(level(s))), "girou " + now);
+		server.runOnServer(s -> ToyTower.set(level(s), false));
+		context.waitTicks(20);
 		film("vcancao");
 		ticks(6);
 		context.getInput().holdKey(options -> options.keyUse);
-		ticks(150);
+		ticks(100);
 		context.getInput().releaseKey(options -> options.keyUse);
 		check("ainda não abriu", !server.computeOnServer(s -> ToyTower.isOpen(level(s))), "aberta");
 		// de frente para a bailarina: aqui é o servidor que gira, para a câmera ficar livre
