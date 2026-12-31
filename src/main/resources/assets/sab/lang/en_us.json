@@ -489,5 +489,6 @@
   "message.sab.engrenagem.abriu": "Everything turns! The Blacksmith's gate is rising",
   "message.sab.engrenagem.caiu": "The cog fell!",
   "message.sab.engrenagem.caverna": "The cog cannot leave the cave",
-  "message.sab.engrenagem.reino": "Cogs only work in the Blacksmith's cave"
+  "message.sab.engrenagem.reino": "Cogs only work in the Blacksmith's cave",
+  "message.sab.engrenagem.certa1": "It fits! 1 to go"
 }

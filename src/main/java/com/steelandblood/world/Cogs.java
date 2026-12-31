@@ -344,6 +344,8 @@ public final class Cogs extends SavedData {
 
 		if (missing() == 0) {
 			opening = 0;
+		} else if (missing() == 1) {
+			tell(player, "certa1");
 		} else {
 			tell(player, "certa", missing());
 		}

@@ -489,5 +489,6 @@
   "message.sab.engrenagem.abriu": "Tudo gira! O portão do Ferreiro está subindo",
   "message.sab.engrenagem.caiu": "A engrenagem caiu!",
   "message.sab.engrenagem.caverna": "A engrenagem não sai da caverna",
-  "message.sab.engrenagem.reino": "As engrenagens só servem na caverna do Ferreiro"
+  "message.sab.engrenagem.reino": "As engrenagens só servem na caverna do Ferreiro",
+  "message.sab.engrenagem.certa1": "Encaixou! Falta 1"
 }

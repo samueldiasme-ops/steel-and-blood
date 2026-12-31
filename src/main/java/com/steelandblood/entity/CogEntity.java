@@ -85,7 +85,7 @@ public class CogEntity extends Entity {
 			if (tickCount % 100 == 60) {
 				level.playSound(null, getX(), getY(), getZ(), ModEntities.COG_TICK, SoundSource.BLOCKS, 1.3F, 1.2F - kind() * 0.12F);
 			}
-		} else if (random.nextInt(9) == 0) {
+		} else if (random.nextInt(24) == 0) {
 			level().addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, getX() + random.nextGaussian() * 0.4, getY() + 0.3 + random.nextDouble() * 1.3,
 					getZ() + random.nextGaussian() * 0.4, 0, 0.015, 0);
 		}

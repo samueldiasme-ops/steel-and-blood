@@ -59,6 +59,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
 			server.runCommand("gamerule minecraft:spawn_mobs false");
 			server.runCommand("gamerule minecraft:keep_inventory true");
+			calls();
 			rooms();
 			machine();
 			carrying();
@@ -169,6 +170,22 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 
 	// ---------- partes
 
+	/** Deixa o Moldureiro falar tudo antes, para o quadro dele não tapar as fotos. */
+	private void calls() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		tp(ROOM.x, ROOM.y, ROOM.z, 90, 0);
+		context.waitTicks(120);
+		clear();
+
+		for (int i = 0; i < 150 && (i < 6 || context.computeOnClient(client -> com.steelandblood.client.MeiCall.active())); i++) {
+			context.waitTicks(20);
+		}
+
+		server.runCommand("effect clear @p");
+		server.runCommand("clear @p");
+	}
+
 	private void rooms() {
 		server.runCommand("gamemode spectator @p");
 
@@ -182,7 +199,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 	}
 
 	private void machine() {
-		look(new Vec3(764, 41, 684), new Vec3(764, 43, 694));
+		look(new Vec3(764.5, 41, 685), new Vec3(764.5, 43, 694));
 		context.waitTicks(120);
 		clear();
 		context.waitTicks(30);
@@ -232,7 +249,21 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 		}
 
-		// de lado, com armadura completa
+		// andando de lado, o corpo vira e dá para ver o quanto ele se dobra
+		for (int kind = 0; kind < 4; kind++) {
+			tp(ROOM.x + 1, ROOM.y, ROOM.z, 90, 0);
+			give(kind);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.getInput().holdKey(options -> options.keyLeft);
+			context.waitTicks(12);
+			photo("c5" + kind + "-de-lado-" + NAMES[kind]);
+			context.getInput().releaseKey(options -> options.keyLeft);
+			outside(false);
+			server.runOnServer(s -> Cogs.reset(player(s).level()));
+			context.waitTicks(20);
+		}
+
+		// com armadura completa
 		server.runCommand("item replace entity @p armor.head with sab:umbrita_helmet");
 		server.runCommand("item replace entity @p armor.chest with minecraft:diamond_chestplate");
 		server.runCommand("item replace entity @p armor.legs with minecraft:diamond_leggings");
@@ -347,7 +378,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			check("a de " + NAMES[kind] + " encaixa", server.computeOnServer(s -> (Cogs.bits(player(s).level()) >> kind & 1) != 0) && carried() == -1, "pino " + pin);
 			server.runCommand("gamemode spectator @p");
-			look(new Vec3(764, 41, 686.5), new Vec3(764, 43, 694));
+			look(new Vec3(764.5, 41, 685), new Vec3(764.5, 43, 694));
 			context.waitTicks(pin == 4 ? 1 : 4);
 			photo("g" + pin + "-pino");
 		}
@@ -385,7 +416,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var level = player(s).level();
 			Cogs.reset(level);
-			BlockPos.betweenClosed(new BlockPos(757, 40, 694), new BlockPos(770, 46, 695)).forEach(pos ->
+			BlockPos.betweenClosed(new BlockPos(758, 40, 694), new BlockPos(764, 46, 694)).forEach(pos ->
 					level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2));
 			MapPatch.forget(level);
 		});
