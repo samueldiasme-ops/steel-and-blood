@@ -41,7 +41,7 @@ import com.steelandblood.world.KeeperArena;
 /** Lago Fundo: mapa, Faroleiro, lanterna, Polvo do Ralo, corrente, tábuas e mobs. */
 public class LakeClientTest implements FabricClientGameTest {
 	private static final BlockPos DRAIN = new BlockPos(706, 63, 184);
-	private static final BlockPos RING = new BlockPos(690, 65, 263);
+	private static final BlockPos RING = new BlockPos(666, 65, 106);
 	private static final Vec3 HOME = Vec3.atBottomCenterOf(DRAIN);
 	private static final Vec3 SAND = Vec3.atBottomCenterOf(RING);
 
@@ -66,6 +66,7 @@ public class LakeClientTest implements FabricClientGameTest {
 			server.runCommand("gamemode creative @p");
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
+			server.runCommand("execute in sab:quadro run sab banheira abrir");
 			scenery();
 			jamesCall();
 			keeper();
