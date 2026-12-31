@@ -246,7 +246,7 @@ public class TorreClientTest implements FabricClientGameTest {
 				return true;
 			}
 
-			ahead = ground ? a[0] > 2.4 ? 11 : 2 : a[6];
+			ahead = ground ? a[0] > 5 ? 24 : a[0] > 2.4 ? 11 : 2 : a[6];
 			if (name.equals("balanço 2") || name.equals("almofada")) log(String.format(Locale.ROOT, "TR %s %d me %s alvo %s chao %s beira %.0f vel %.2f gira %.0f T %.0f prev %.2f dist %.2f", name, i, where(), target.apply(0), ground, a[3], a[4], a[1], a[6], a[7], a[0]));
 			boolean aimed = a[1] < 12;
 			// no ar, freia quando o embalo já passa do meio do alvo
@@ -357,8 +357,8 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -0.7), 0.35);
 
-		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 8).x - toy(ToyEntity.SWING, 1, 26).x) > 0.8; i++) {
-			aim(toy(ToyEntity.SWING, 1, 26));
+		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 25).x - toy(ToyEntity.SWING, 1, 34).x) > 0.8; i++) {
+			aim(toy(ToyEntity.SWING, 1, 34));
 			tick();
 		}
 
