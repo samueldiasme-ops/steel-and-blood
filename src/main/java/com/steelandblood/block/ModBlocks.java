@@ -79,8 +79,7 @@ public class ModBlocks {
 			FabricBlockEntityTypeBuilder.create(SwordStandBlockEntity::new, SWORD_STAND).build());
 
 	private static BlockBehaviour.Properties wool() {
-		return BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL)
-				.mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE);
+		return BlockBehaviour.Properties.ofFullCopy(BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("white_wool")));
 	}
 
 	private static Block leaves(String name) {

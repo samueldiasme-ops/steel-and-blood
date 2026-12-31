@@ -67,7 +67,7 @@ public final class SewingScreen extends AtelierScreen {
 		cut = 0;
 		held = false;
 		done = 0;
-		sound(SoundEvents.WOOL_PLACE, 1.2F, 0.7F);
+		sound(cloth("place"), 1.2F, 0.7F);
 	}
 
 	public float progress() {
@@ -82,6 +82,10 @@ public final class SewingScreen extends AtelierScreen {
 
 	public boolean isSewing() {
 		return sewing > 0;
+	}
+
+	private static net.minecraft.sounds.SoundEvent cloth(String what) {
+		return net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.wool." + what));
 	}
 
 	private void follow(double x, double y) {
@@ -133,7 +137,7 @@ public final class SewingScreen extends AtelierScreen {
 
 		if (sewing > 0) {
 			if (sewing % 5 == 0) {
-				sound(SoundEvents.WOOL_HIT, 1.6F, 0.6F);
+				sound(cloth("hit"), 1.6F, 0.6F);
 			}
 
 			if (--sewing == 0) {
