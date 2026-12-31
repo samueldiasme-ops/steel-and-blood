@@ -69,8 +69,8 @@ public final class CogLayer<M extends HumanoidModel<AvatarRenderState>> extends 
 
 		// só a de jade tem pedras que brilham
 		if ((groups & 1 << Cogs.JADE) != 0) {
-			collector.submitCustomGeometry(pose, RenderTypes.eyes(GLOW),
-					(entry, consumer) -> model.emit(still, groups, entry, consumer, light, OverlayTexture.NO_OVERLAY, true));
+			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
+					(entry, consumer) -> model.emit(still, groups, entry, consumer, 0xF000F0, OverlayTexture.NO_OVERLAY, true));
 		}
 	}
 

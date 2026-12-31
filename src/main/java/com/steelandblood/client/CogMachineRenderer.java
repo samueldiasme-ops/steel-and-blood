@@ -112,8 +112,8 @@ public class CogMachineRenderer extends EntityRenderer<CogMachineEntity, CogMach
 				(entry, consumer) -> model.emit(still, groups, entry, consumer, light, OverlayTexture.NO_OVERLAY, false));
 
 		if (glow) {
-			collector.submitCustomGeometry(pose, RenderTypes.eyes(GLOW),
-					(entry, consumer) -> model.emit(still, groups, entry, consumer, light, OverlayTexture.NO_OVERLAY, true));
+			collector.submitCustomGeometry(pose, RenderTypes.entityCutout(GLOW),
+					(entry, consumer) -> model.emit(still, groups, entry, consumer, 0xF000F0, OverlayTexture.NO_OVERLAY, true));
 		}
 	}
 
