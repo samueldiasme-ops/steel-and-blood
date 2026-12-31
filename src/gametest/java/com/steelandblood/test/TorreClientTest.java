@@ -70,6 +70,8 @@ public class TorreClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
 			server.runCommand("gamerule minecraft:spawn_mobs false");
 			calls();
+			intro();
+			toppling();
 			views();
 			fence();
 			climb();
@@ -195,7 +197,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			player.setYRot(player.getYRot() + step);
 			player.setXRot(player.getXRot() + (14 - player.getXRot()) * 0.2F);
 			double yaw = Math.toRadians(player.getYRot());
-			Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(0.42);
+			Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(0.3);
 			boolean edge = client.level.noCollision(player, player.getBoundingBox().move(ahead.x, -0.7, ahead.z));
 			return new double[] { way.horizontalDistance(), Math.abs(turn - step), player.onGround() ? 1 : 0, edge || player.horizontalCollision ? 1 : 0,
 					player.getDeltaMovement().horizontalDistance(), way.y };
@@ -251,10 +253,10 @@ public class TorreClientTest implements FabricClientGameTest {
 	}
 
 	private boolean first() {
-		return go("dominó 1", -12, 1, 12.5) && go("dominó 2", -8, 2, 12.5) && go("dominó 3", -4, 3, 12.5) && go("dominó 4", 0, 4, 12.5)
-				&& go("dominó 5", 4, 5, 12.3) && go("borracha", 8.5, 5, 12.3) && go("fim do lápis", 8.5, 5, -2.2)
-				&& go("borracha vermelha", 8.4, 6, -6.5) && go("fim do lápis vermelho", -6, 6, -6.5) && go("livro 1", -10.5, 7, -7.4)
-				&& go("livro 2", -10.5, 8, -1) && go("livro 3", -10.5, 9, 5);
+		return go("dominó 1", -12.3, 1, 12.5) && go("dominó 2", -8, 2, 12.5) && go("dominó 3", -4, 3, 12.5) && go("dominó 4", 0, 4, 12.5)
+				&& go("dominó 5", 4, 5, 12.3) && go("borracha", 8.5, 5, 12.4) && go("lápis", 8.5, 5, 9) && go("metade do lápis", 8.5, 5, 1.3)
+				&& go("fim do lápis", 8.5, 5, -2.2) && go("borracha vermelha", 8.4, 6, -6.5) && go("metade vermelha", -2.8, 6, -7.5)
+				&& go("fim do lápis vermelho", -6.2, 6, -7.5) && go("livro 1", -10.5, 7, -8.4) && go("livro 2", -10.5, 8, -2.4) && go("livro 3", -10.5, 9, 5);
 	}
 
 	private boolean second() {
@@ -291,7 +293,7 @@ public class TorreClientTest implements FabricClientGameTest {
 				return false;
 			}
 
-			if (at.x > 6.4 && at.z > -1 && at.z < 1.8) {
+			if (at.x > 6 && at.z > -1.4 && at.z < 1.4) {
 				break;
 			}
 
@@ -299,8 +301,8 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		return go("cubo T", 13.2, 11, 2.2) && go("argola 1", 13.5, 12, -4.3) && go("argola 2", 9.5, 13, -9.3) && go("argola 3", 3.8, 14, -11.5)
-				&& go("argola 4", -2.5, 15, -11.5) && go("cubo L", -9.5, 16, -10);
+		return go("cubo T", 13.4, 11, 3.2) && go("argola 1", 13.8, 12, -4.4) && go("argola 2", 10.2, 13, -9.6) && go("argola 3", 4.2, 14, -11.5)
+				&& go("argola 4", -1.8, 15, -11.5) && go("cubo L", -9.5, 16, -10.4);
 	}
 
 	private boolean third() {
@@ -359,12 +361,12 @@ public class TorreClientTest implements FabricClientGameTest {
 
 	private boolean fourth() {
 		String[] names = { "estrela", "lua", "planeta", "estrela 2", "lua 2" };
-		go("beira da nuvem", 2.6, 26, 9.9);
+		go("beira da nuvem", 2.6, 26, 10.4);
 
 		for (int k = 0; k < 5; k++) {
 			int now = k;
 
-			if (!go(names[k], () -> toy(ToyEntity.MOBILE, now, 0), 1.3)) {
+			if (!go(names[k], () -> toy(ToyEntity.MOBILE, now, 3), 1.1)) {
 				return false;
 			}
 
@@ -373,7 +375,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			}
 		}
 
-		return go("topo", -4, 32, 2) && go("frente da manivela", 4.4, 32, 1.6);
+		return go("topo", -3.9, 32, 0.9) && go("frente da caixinha", -2, 32, 2.7) && go("quina", 3.2, 32, 2.8) && go("frente da manivela", 4.3, 32, 1.6);
 	}
 
 	private void photoTaken(String name) {
@@ -406,7 +408,7 @@ public class TorreClientTest implements FabricClientGameTest {
 	private void calls() {
 		server.runCommand("gamemode survival @p");
 		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
-		tp(O.add(-14.6, 0, 16), 180, 0);
+		tp(O.add(-34, 0, 0.5), 90, 0);
 		context.waitTicks(140);
 
 		for (int i = 0; i < 150 && (i < 6 || context.computeOnClient(client -> com.steelandblood.client.MeiCall.active())); i++) {
@@ -415,6 +417,49 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		server.runCommand("effect clear @p");
 		server.runCommand("clear @p");
+	}
+
+	private boolean isFilmed() {
+		return context.computeOnClient(client -> com.steelandblood.client.BossCutscene.active());
+	}
+
+	private void intro() {
+		tp(O.add(-24, 0, 6), -110, 0);
+		context.waitTicks(10);
+		check("longe da torre não há apresentação", !isFilmed(), "cena");
+		film("vintro");
+		ticks(4);
+		tp(O.add(-14.6, 0, 9), -60, 0);
+		ticks(20);
+		check("perto da torre começa a apresentação", isFilmed(), "nada");
+		server.runCommand("damage @p 6 minecraft:generic");
+		ticks(ToyTower.SCENE[ToyTower.INTRO] - 6);
+		film = null;
+		check("a apresentação acaba", !isFilmed(), "ainda");
+		check("ninguém se machuca assistindo", health() == 20, "vida " + health());
+		tp(O.add(-34, 0, 0.5), 90, 0);
+		context.waitTicks(20);
+		tp(O.add(-14.6, 0, 9), -60, 0);
+		context.waitTicks(20);
+		check("e só passa uma vez", !isFilmed(), "de novo");
+	}
+
+	private boolean isDomino(int index) {
+		return server.computeOnServer(s -> !level(s).getBlockState(BlockPos.containing(O.add(-13 + index * 4, 0, 12))).isAir());
+	}
+
+	/** Pisar no primeiro dominó derruba todos, um atrás do outro; depois eles se levantam. */
+	private void toppling() {
+		tp(O.add(-12, 1, 12.5), -90, 20);
+		context.waitTicks(40);
+		check("o primeiro dominó cai", !isDomino(0) && isDomino(4), "de pé");
+		camera(CameraType.THIRD_PERSON_BACK);
+		photo("a8-dominos-caindo");
+		context.waitTicks(48);
+		check("o último também", !isDomino(4), "de pé");
+		context.waitTicks(100);
+		check("todos se levantam", isDomino(0) && isDomino(1) && isDomino(2) && isDomino(3) && isDomino(4), "faltam");
+		camera(CameraType.FIRST_PERSON);
 	}
 
 	private void views() {
@@ -453,7 +498,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		photo("a7-comeco");
 		int toys = server.computeOnServer(s -> level(s).getEntities(ModEntities.TOY, toy -> true).size());
-		check("as 13 peças estão na torre", toys == 13, "achadas " + toys);
+		check("as 18 peças estão na torre", toys == 18, "achadas " + toys);
 	}
 
 	private void fence() {
@@ -547,34 +592,29 @@ public class TorreClientTest implements FabricClientGameTest {
 		});
 		photo("d0-manivela");
 		context.getInput().holdKey(options -> options.keyUse);
-		context.waitTicks(60);
+		context.waitTicks(20);
+		check("a manivela começa a cena dela", isFilmed() && server.computeOnServer(s -> ToyTower.isAwake(level(s))), "nada");
+		context.waitTicks(ToyTower.SCENE[ToyTower.WAKE] + 20);
+		check("a cena acaba e a canção continua para quem segura", !isFilmed(), "ainda");
 		photo("d1-girando");
 		context.getInput().releaseKey(options -> options.keyUse);
 		context.waitTicks(20);
 		int now = server.computeOnServer(s -> ToyTower.turned(level(s)));
 		context.waitTicks(30);
-		check("soltou, parou", now > 40 && now < 80 && now == server.computeOnServer(s -> ToyTower.turned(level(s))), "girou " + now);
+		check("soltou, parou", now > 90 && now < 140 && now == server.computeOnServer(s -> ToyTower.turned(level(s))), "girou " + now);
 		server.runOnServer(s -> ToyTower.set(level(s), false));
-		context.waitTicks(20);
+		context.waitTicks(45);
 		film("vcancao");
 		ticks(6);
 		context.getInput().holdKey(options -> options.keyUse);
-		ticks(100);
-		context.getInput().releaseKey(options -> options.keyUse);
+		ticks(200);
 		check("ainda não abriu", !server.computeOnServer(s -> ToyTower.isOpen(level(s))), "aberta");
-		// de frente para a bailarina: aqui é o servidor que gira, para a câmera ficar livre
-		server.runCommand("gamemode creative @p");
-		look(O.add(3.4, 36.2, 5.2), O.add(1.0, 36.2, -1.2));
-		server.runOnServer(s -> {
-			player(s).getAbilities().flying = true;
-			player(s).onUpdateAbilities();
-		});
 
-		for (int i = 0; i < 200 && server.computeOnServer(s -> ToyTower.turned(level(s))) < ToyTower.SONG; i++) {
-			server.runOnServer(s -> ToyTower.crank(player(s)));
+		for (int i = 0; i < 260 && server.computeOnServer(s -> ToyTower.turned(level(s))) < ToyTower.SONG; i++) {
 			tick();
 		}
 
+		context.getInput().releaseKey(options -> options.keyUse);
 		ticks(16);
 		check("a canção tocou até o fim", server.computeOnServer(s -> ToyTower.turned(level(s))) >= ToyTower.SONG, "girou");
 		camera(CameraType.FIRST_PERSON);
@@ -620,7 +660,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		look(O.add(-30, 26, 24), O.add(-18, 14, 0));
 		context.waitTicks(160);
 		int toys = server.computeOnServer(s -> level(s).getEntities(ModEntities.TOY, toy -> true).size());
-		check("de volta, continua aberta e com as 13 peças", toys == 13 && server.computeOnServer(s -> ToyTower.isOpen(level(s)) && !BedArena.isCribUp(level(s), RUG)
+		check("de volta, continua aberta e com as 18 peças", toys == 18 && server.computeOnServer(s -> ToyTower.isOpen(level(s)) && !BedArena.isCribUp(level(s), RUG)
 				&& level(s).getBlockState(BlockPos.containing(O.add(-16, 21, 0))).is(Blocks.SMOOTH_QUARTZ_STAIRS)), "peças " + toys);
 
 		// mundo de antes desta versão
