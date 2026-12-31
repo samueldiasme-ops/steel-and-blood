@@ -106,6 +106,7 @@ public final class AccessorySlot extends AbstractWidget {
 
 	@Override
 	public void onClick(MouseButtonEvent event, boolean twice) {
+		System.out.println("SABTEST clique " + java.util.Arrays.toString(Thread.currentThread().getStackTrace()).replaceAll("net.minecraft.client.", ""));
 		ClientPlayNetworking.send(new Accessory.Click());
 	}
 

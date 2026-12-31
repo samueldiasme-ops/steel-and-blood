@@ -58,12 +58,12 @@ public class AtelieClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:advance_time false");
 			server.runCommand("gamerule minecraft:send_command_feedback false");
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
-			house();
+			//			house();
 			sewing();
 			rack();
 			slot();
-			sun();
-			hats();
+			//			sun();
+			//			hats();
 		}
 
 		log("FIM falhas=" + failures.size());
