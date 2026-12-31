@@ -1,18 +1,26 @@
 package com.steelandblood.world;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +49,8 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import com.steelandblood.SteelAndBlood;
 import com.steelandblood.entity.ModEntities;
@@ -75,8 +85,34 @@ public final class ToyTower extends SavedData {
 	private static final double SPRING = 1.4;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-	private static final Codec<ToyTower> CODEC = Codec.BOOL.xmap(ToyTower::new, tower -> tower.open);
-	private static final SavedDataType<ToyTower> TYPE = new SavedDataType<>(SteelAndBlood.id("torre"), () -> new ToyTower(false), CODEC, null);
+	/** Cenas: a apresentação da torre e a caixinha acordando. */
+	public static final int INTRO = 1;
+	public static final int WAKE = 2;
+	public static final int[] SCENE = { 0, 232, 155 };
+	/** Quando, na cena, a canção começa a tocar. */
+	private static final int WAKE_SONG = 70;
+	private static final int DOMINOES = 5;
+	/** O primeiro dominó espera um pouco; depois eles caem um atrás do outro. */
+	private static final int DOMINO_FIRST = 22;
+	private static final int DOMINO_NEXT = 14;
+
+	/** Manda o jogo do jogador mostrar uma cena; 0 encerra. */
+	public record Scene(int kind) implements CustomPacketPayload {
+		public static final Type<Scene> TYPE = new Type<>(SteelAndBlood.id("cena_da_torre"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Scene> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Scene::kind, Scene::new);
+
+		@Override
+		public Type<Scene> type() {
+			return TYPE;
+		}
+	}
+
+	private static final Codec<ToyTower> FULL = RecordCodecBuilder.create(instance -> instance.group(
+			Codec.BOOL.fieldOf("open").forGetter(tower -> tower.open),
+			UUIDUtil.STRING_CODEC.listOf().fieldOf("seen").forGetter(tower -> List.copyOf(tower.seen))).apply(instance, ToyTower::new));
+	/** Na 0.10.0 só se guardava se a torre estava aberta. */
+	private static final Codec<ToyTower> CODEC = Codec.withAlternative(FULL, Codec.BOOL.xmap(open -> new ToyTower(open, List.of()), tower -> tower.open));
+	private static final SavedDataType<ToyTower> TYPE = new SavedDataType<>(SteelAndBlood.id("torre"), () -> new ToyTower(false, List.of()), CODEC, null);
 
 	/** O que se sabe de quem está subindo. */
 	private static final class Climb {
@@ -96,9 +132,18 @@ public final class ToyTower extends SavedData {
 	private boolean guarded;
 	private boolean checked;
 	private final Map<UUID, Climb> climbs = new HashMap<>();
+	/** Quem já viu a apresentação. */
+	private final Set<UUID> seen = new HashSet<>();
+	/** Quem está assistindo a uma cena, e até que hora. */
+	private final Map<UUID, Long> watching = new HashMap<>();
+	/** Hora em que a caixinha acordou, ou -1. */
+	private long woken = -1;
+	/** Hora em que alguém pisou no primeiro dominó, ou -1. */
+	private long chain = -1;
 
-	private ToyTower(boolean open) {
+	private ToyTower(boolean open, List<UUID> seen) {
 		this.open = open;
+		this.seen.addAll(seen);
 	}
 
 	private static ToyTower of(ServerLevel level) {
@@ -162,6 +207,12 @@ public final class ToyTower extends SavedData {
 			BossAreas.add(level, new BoundingBox(o.getX() - 38, o.getY() - 5, o.getZ() - 19, o.getX() + 20, o.getY() + 46, o.getZ() + 20));
 		}
 
+		if (chain < 0) {
+			for (int i = 0; i < DOMINOES; i++) {
+				domino(level, i, true);
+			}
+		}
+
 		for (int kind = 0; kind < ToyEntity.COUNT.length; kind++) {
 			for (int index = 0; index < ToyEntity.COUNT[kind]; index++) {
 				BlockPos place = BlockPos.containing(at(ToyEntity.rest(kind, index).x, 0, ToyEntity.rest(kind, index).z));
@@ -170,6 +221,14 @@ public final class ToyTower extends SavedData {
 					ToyEntity toy = ModEntities.TOY.create(level, EntitySpawnReason.STRUCTURE);
 					toy.setup(origin(), kind, index);
 					level.addFreshEntity(toy);
+				}
+
+				if (toy(level, kind, index) instanceof ToyEntity toy) {
+					if (kind == ToyEntity.MOBILE) {
+						toy.wake(open, opening < 0);
+					} else if (kind == ToyEntity.BOX && woken < 0) {
+						toy.wake(open, true);
+					}
 				}
 			}
 		}
@@ -198,7 +257,7 @@ public final class ToyTower extends SavedData {
 				boolean edge = Math.abs(z) == 2;
 
 				// a primeira peça do móbile encosta na barra do lençol
-				if (!edge && y == 1 || edge && z == 2 && row < 4) {
+				if (!edge && y == 1 || edge && row < 4) {
 					continue;
 				}
 
@@ -232,6 +291,15 @@ public final class ToyTower extends SavedData {
 			return;
 		}
 
+		if (tower.woken < 0) {
+			tower.wake(level, player);
+			return;
+		}
+
+		if (level.getGameTime() < tower.woken + SCENE[WAKE]) {
+			return;
+		}
+
 		if (level.getGameTime() - tower.lastTurn > 20) {
 			tell(player, "segure");
 		}
@@ -239,8 +307,177 @@ public final class ToyTower extends SavedData {
 		tower.lastTurn = level.getGameTime();
 	}
 
+	// ---------- cenas
+
+	private void show(ServerLevel level, ServerPlayer player, int scene) {
+		watching.put(player.getUUID(), level.getGameTime() + SCENE[scene]);
+		ServerPlayNetworking.send(player, new Scene(scene));
+	}
+
+	private boolean isWatching(ServerPlayer player) {
+		return watching.getOrDefault(player.getUUID(), 0L) > player.level().getGameTime();
+	}
+
+	/** Primeira vez de cada jogador perto da torre: a câmera dá a volta nela e para na manivela. */
+	private void present(ServerLevel level, ServerPlayer player, Vec3 way) {
+		if (open || opening >= 0 || seen.contains(player.getUUID()) || isWatching(player) || !player.onGround() || player.isPassenger()
+				|| player.isSpectator() || Math.hypot(way.x - 0.5, way.z - 0.5) > 21 || way.y > 3 || way.y < -2
+				|| !ServerPlayNetworking.canSend(player, Scene.TYPE)) {
+			return;
+		}
+
+		seen.add(player.getUUID());
+		setDirty();
+		show(level, player, INTRO);
+	}
+
+	/** Alguém puxou a manivela pela primeira vez: ela solta, a bailarina sobe e a canção começa sozinha. */
+	private void wake(ServerLevel level, ServerPlayer cranker) {
+		woken = level.getGameTime();
+		ToyEntity box = toy(level, ToyEntity.BOX, 0);
+
+		if (box != null) {
+			box.wake(true, false);
+		}
+
+		for (ServerPlayer player : level.players()) {
+			boolean near = isTower(level, player.position()) && player.getY() > at(0, 31.5, 0).y && player.onGround();
+
+			if (!player.isSpectator() && (player == cranker || near) && ServerPlayNetworking.canSend(player, Scene.TYPE)) {
+				show(level, player, WAKE);
+			}
+		}
+	}
+
+	private void wakeTick(ServerLevel level) {
+		if (woken < 0) {
+			return;
+		}
+
+		int t = (int) (level.getGameTime() - woken);
+		Vec3 crank = at(3.4, 34.2, -1.5);
+
+		if (t == 7 || t == 21) {
+			sound(level, crank, ModEntities.TOY_STUCK, 1.4F, t == 7 ? 1.1F : 0.95F);
+			level.sendParticles(ParticleTypes.CRIT, crank.x, crank.y, crank.z, 5, 0.15, 0.15, 0.15, 0.1);
+		} else if (t == 38) {
+			sound(level, crank, ModEntities.TOY_WAKE, 2.0F, 1);
+			level.sendParticles(ParticleTypes.POOF, crank.x, crank.y, crank.z, 14, 0.2, 0.3, 0.2, 0.05);
+		} else if (t == 74) {
+			Vec3 stage = at(0, 37.5, -1);
+			level.sendParticles(ParticleTypes.END_ROD, stage.x, stage.y, stage.z, 24, 0.9, 0.9, 0.5, 0.03);
+		} else if (t == SCENE[WAKE]) {
+			// quem continua segurando não perde nenhuma nota
+			lastTurn = level.getGameTime() + 14;
+
+			for (ServerPlayer player : level.players()) {
+				if (isTower(level, player.position())) {
+					tell(player, "segure");
+				}
+			}
+		}
+	}
+
+	// ---------- dominós
+
+	private static BlockState paint(boolean black) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(black ? "black_concrete" : "white_concrete")).defaultBlockState();
+	}
+
+	/** Põe ou tira os blocos de um dominó. O desenho é o mesmo do mapa. */
+	private static void domino(ServerLevel level, int index, boolean standing) {
+		BlockPos corner = origin().offset(-13 + index * 4, 0, 11);
+
+		for (int y = 0; y <= index; y++) {
+			for (int d = 0; d < 3; d++) {
+				BlockState want = standing ? paint(y < index && (y % 2 == 0) == (d == 1)) : Blocks.AIR.defaultBlockState();
+
+				for (int x = 0; x < 2; x++) {
+					BlockPos pos = corner.offset(x, y, d);
+
+					if (level.getBlockState(pos) != want) {
+						level.setBlock(pos, want, FLAGS);
+					}
+				}
+			}
+		}
+	}
+
+	private void dominoes(ServerLevel level) {
+		if (chain < 0) {
+			if (!open && level.players().stream().anyMatch(player -> !player.isSpectator() && player.onGround() && isOnDomino(player, 0))) {
+				chain = level.getGameTime();
+				sound(level, at(-12, 1, 12.5), ModEntities.TOY_DOMINO, 0.8F, 1.3F);
+			}
+
+			return;
+		}
+
+		int t = (int) (level.getGameTime() - chain);
+
+		for (int i = 0; i < DOMINOES; i++) {
+			int fall = DOMINO_FIRST + i * DOMINO_NEXT;
+			ToyEntity piece = toy(level, ToyEntity.DOMINO, i);
+
+			if (t == fall) {
+				domino(level, i, false);
+
+				if (piece != null) {
+					piece.topple(true);
+				}
+			} else if (t == fall + 9) {
+				sound(level, at(-10 + i * 4, 1, 12.5), ModEntities.TOY_DOMINO, 1.6F, 1.15F - i * 0.08F);
+				Vec3 dust = at(-9.5 + i * 4, 0.2, 12.5);
+				level.sendParticles(ParticleTypes.POOF, dust.x, dust.y, dust.z, 5, 0.5, 0.1, 1, 0.02);
+			} else if (t == fall + ToyEntity.DOMINO_DOWN) {
+				// quem estiver no lugar vai para cima dele
+				Vec3 middle = at(-12 + i * 4, 0, 12.5);
+
+				for (ServerPlayer player : level.players()) {
+					Vec3 way = player.position().subtract(middle);
+
+					if (!player.isSpectator() && Math.abs(way.x) < 1.35 && Math.abs(way.z) < 1.85 && way.y > -0.5 && way.y < i + 1) {
+						player.teleportTo(player.getX(), middle.y, middle.z + 2.4);
+					}
+				}
+
+				domino(level, i, true);
+
+				if (piece != null) {
+					piece.topple(false);
+				}
+			}
+		}
+
+		if (t > DOMINO_FIRST + DOMINOES * DOMINO_NEXT + ToyEntity.DOMINO_DOWN) {
+			chain = -1;
+		}
+	}
+
+	private static boolean isOnDomino(ServerPlayer player, int index) {
+		Vec3 way = player.position().subtract(at(-12 + index * 4, index + 1, 12.5));
+		return Math.abs(way.x) < 1.3 && Math.abs(way.z) < 1.8 && Math.abs(way.y) < 0.1;
+	}
+
+	/** Toca nas caixas de som do jogo de quem assiste a mesma melodia, uma nota por vez. */
+	public static float noteAt(int tick, int eighth) {
+		int when = 0;
+
+		for (int[] note : TUNE) {
+			if (when == tick) {
+				return (float) Math.pow(2, note[0] / 12.0);
+			}
+
+			when += note[1] * eighth;
+		}
+
+		return 0;
+	}
+
 	private void music(ServerLevel level) {
-		boolean turning = !open && opening < 0 && level.getGameTime() - lastTurn <= 5;
+		long awake = woken < 0 ? -1 : level.getGameTime() - woken;
+		boolean alone = awake >= WAKE_SONG && awake < SCENE[WAKE];
+		boolean turning = !open && opening < 0 && (alone || level.getGameTime() - lastTurn <= 5);
 		ToyEntity box = toy(level, ToyEntity.BOX, 0);
 
 		if (box != null) {
@@ -257,15 +494,11 @@ public final class ToyTower extends SavedData {
 			sound(level, at(3.5, 34, -1.5), ModEntities.TOY_CRANK, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		}
 
-		int when = 0;
+		float note = noteAt(turned, EIGHTH);
 
-		for (int[] note : TUNE) {
-			if (when == turned) {
-				sound(level, from, ModEntities.TOY_NOTE, 3.0F, (float) Math.pow(2, note[0] / 12.0));
-				level.sendParticles(ParticleTypes.NOTE, from.x + level.getRandom().nextGaussian(), from.y + 3.6, from.z + 1.8, 1, 0.8, 0.3, 0.6, 1);
-			}
-
-			when += note[1] * EIGHTH;
+		if (note > 0) {
+			sound(level, from, ModEntities.TOY_NOTE, 3.0F, note);
+			level.sendParticles(ParticleTypes.NOTE, from.x + level.getRandom().nextGaussian(), from.y + 3.6, from.z + 1.8, 1, 0.8, 0.3, 0.6, 1);
 		}
 
 		int beat = turned - 2 * EIGHTH;
@@ -296,6 +529,12 @@ public final class ToyTower extends SavedData {
 			open = true;
 			setDirty();
 			sound(level, at(-10, 28, 0.5), ModEntities.TOY_SHEET, 3.0F, 1);
+
+			for (int i = 0; i < ToyEntity.COUNT[ToyEntity.MOBILE]; i++) {
+				if (toy(level, ToyEntity.MOBILE, i) instanceof ToyEntity piece) {
+					piece.wake(true, false);
+				}
+			}
 
 			for (ServerPlayer player : level.players()) {
 				if (isTower(level, player.position()) || player.position().distanceTo(Vec3.atCenterOf(PaintedMap.get().point("cama"))) < 50) {
@@ -390,6 +629,7 @@ public final class ToyTower extends SavedData {
 			return;
 		}
 
+		present(level, player, player.position().subtract(at(0, 0, 0)));
 		double y = player.getY() - origin().getY();
 		climb.peak = Math.max(climb.peak, player.getY());
 
@@ -511,6 +751,8 @@ public final class ToyTower extends SavedData {
 			tower.follow(level, player);
 		}
 
+		tower.wakeTick(level);
+		tower.dominoes(level);
 		tower.music(level);
 		tower.unfold(level);
 
@@ -530,6 +772,9 @@ public final class ToyTower extends SavedData {
 		tower.turned = 0;
 		tower.opening = -1;
 		tower.climbs.clear();
+		tower.woken = -1;
+		tower.chain = -1;
+		level.getEntities(ModEntities.TOY, toy -> true).forEach(Entity::discard);
 		tower.setDirty();
 
 		for (int row = 0; row < SLIDE; row++) {
@@ -549,6 +794,16 @@ public final class ToyTower extends SavedData {
 		}
 	}
 
+	/** Esquece quem já viu a apresentação. */
+	public static void forgetScenes(ServerLevel level) {
+		of(level).seen.clear();
+		of(level).setDirty();
+	}
+
+	public static boolean isAwake(ServerLevel level) {
+		return of(level).woken >= 0;
+	}
+
 	public static boolean isOpen(ServerLevel level) {
 		return of(level).open;
 	}
@@ -563,10 +818,12 @@ public final class ToyTower extends SavedData {
 	}
 
 	public static void initialize() {
+		PayloadTypeRegistry.clientboundPlay().register(Scene.TYPE, Scene.CODEC);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("sab")
 						.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 						.then(Commands.literal("torre").executes(context -> {
+							forgetScenes(context.getSource().getServer().getLevel(PaintedKingdom.LEVEL));
 							set(context.getSource().getServer().getLevel(PaintedKingdom.LEVEL), false);
 							return 1;
 						}).then(Commands.literal("abrir").executes(context -> {
@@ -576,7 +833,8 @@ public final class ToyTower extends SavedData {
 
 		// quem cai da torre é pego pelas mãos: a queda em si não machuca
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-				!(entity instanceof ServerPlayer && source.is(DamageTypeTags.IS_FALL) && isTower(entity.level(), entity.position())));
+				!(entity instanceof ServerPlayer player && isTower(entity.level(), entity.position())
+						&& (source.is(DamageTypeTags.IS_FALL) || of(player.level()).isWatching(player))));
 
 		// clicar num abajur aceso leva de volta ao chão
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

@@ -484,6 +484,9 @@ public final class ModEntities {
 	public static final SoundEvent TOY_CRIB = register("torre_cerca");
 	public static final SoundEvent TOY_SPRING = register("torre_mola");
 	public static final SoundEvent TOY_LAMP = register("torre_abajur");
+	public static final SoundEvent TOY_DOMINO = register("torre_domino");
+	public static final SoundEvent TOY_STUCK = register("torre_range");
+	public static final SoundEvent TOY_WAKE = register("torre_acorda");
 	public static final SoundEvent TOY_SLIDE = register("torre_escorrega");
 	public static final SoundEvent COG_LIFT = register("engrenagem_pega");
 	public static final SoundEvent COG_DROP = register("engrenagem_solta");

@@ -80,5 +80,6 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(ToyRide::tick);
+		ToyScene.initialize();
 	}
 }

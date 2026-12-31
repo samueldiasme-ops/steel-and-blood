@@ -509,5 +509,10 @@
   "message.sab.torre.voltou": "The hands brought you back to the night light",
   "message.sab.torre.comeco": "The hands brought you back to the start",
   "message.sab.torre.topo": "Hold the button on the music box crank",
-  "message.sab.torre.desceu": "You climbed down the tower"
+  "message.sab.torre.desceu": "You climbed down the tower",
+  "subtitles.sab.torre_domino": "Domino topples",
+  "subtitles.sab.torre_range": "Stuck crank",
+  "subtitles.sab.torre_acorda": "Music box wakes",
+  "scene.sab.torre": "The Crib Mobile",
+  "scene.sab.torre.place": "Turn the crank at the top"
 }

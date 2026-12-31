@@ -1318,6 +1318,24 @@
       "sab:torre/abajur"
     ]
   },
+  "torre_domino": {
+    "subtitle": "subtitles.sab.torre_domino",
+    "sounds": [
+      "sab:torre/domino"
+    ]
+  },
+  "torre_range": {
+    "subtitle": "subtitles.sab.torre_range",
+    "sounds": [
+      "sab:torre/range"
+    ]
+  },
+  "torre_acorda": {
+    "subtitle": "subtitles.sab.torre_acorda",
+    "sounds": [
+      "sab:torre/acorda"
+    ]
+  },
   "torre_escorrega": {
     "subtitle": "subtitles.sab.torre_escorrega",
     "sounds": [
