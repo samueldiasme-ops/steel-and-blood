@@ -422,7 +422,7 @@
   "item.sab.neck_cap": "Neck Flap Cap",
   "item.sab.propeller_cap": "Propeller Cap",
   "item.sab.duck_cap": "Duck Cap",
-  "tooltip.sab.hat": "Accessory: blocks the sun and keeps your helmet on",
+  "tooltip.sab.hat": "Accessory: blocks the sun",
   "container.sab.acessorio": "Accessory",
   "container.sab.acessorio.dica": "Hat or cap",
   "block.sab.patchwork": "Patchwork Block",

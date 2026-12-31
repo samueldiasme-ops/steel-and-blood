@@ -318,9 +318,8 @@ public class AtelieClientTest implements FabricClientGameTest {
 		context.waitTicks(4);
 		photo("d2-inventario");
 		context.runOnClient(client -> {
-			double mx = client.mouseHandler.xpos() / client.getWindow().getGuiScale();
-			double my = client.mouseHandler.ypos() / client.getWindow().getGuiScale();
-			log("mouse " + mx + " " + my + " " + client.getLastInputType());
+			double mx = at[0];
+			double my = at[1];
 			client.gui.screen().children().stream().filter(child -> child.isMouseOver(mx, my)).forEach(child -> log("embaixo " + child.getClass().getName()));
 		});
 		context.getInput().pressMouse(LEFT);
