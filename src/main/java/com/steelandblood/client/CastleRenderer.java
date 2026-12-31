@@ -255,7 +255,7 @@ public class CastleRenderer extends EntityRenderer<CastleEntity, CastleRenderer.
 			middle = middle.add(head.scale(1.0 / state.heads.size()));
 		}
 
-		Vec3 center = middle.add(0, 2.1, 0);
+		Vec3 center = middle.add(0, 1.7, 0);
 		float grown = Math.min(1, Math.min(state.speaking / 4, (78 - state.speaking) / 4));
 
 		if (grown <= 0) {
@@ -283,9 +283,9 @@ public class CastleRenderer extends EntityRenderer<CastleEntity, CastleRenderer.
 			for (Vector3f tip : tips) {
 				float root = Math.clamp(tip.x * 0.6F, -Math.max(0, half - 0.3F), Math.max(0, half - 0.3F));
 				Vector3f end = new Vector3f(tip.x, tip.y + 0.12F, tip.z);
-				Flat.triangle(consumer, entry, new Vector3f(root - 0.26F, -tall, 0), new Vector3f(root + 0.26F, -tall, 0), end, 0xFF2A1A0E);
+				Flat.triangle(consumer, entry, new Vector3f(root + 0.26F, -tall, 0), new Vector3f(root - 0.26F, -tall, 0), end, 0xFF2A1A0E);
 				Vector3f inner = new Vector3f(root + (end.x - root) * 0.82F, -tall + (end.y + tall) * 0.82F, end.z * 0.82F + 0.02F);
-				Flat.triangle(consumer, entry, new Vector3f(root - 0.17F, -tall + 0.02F, 0.02F), new Vector3f(root + 0.17F, -tall + 0.02F, 0.02F),
+				Flat.triangle(consumer, entry, new Vector3f(root + 0.17F, -tall + 0.02F, 0.02F), new Vector3f(root - 0.17F, -tall + 0.02F, 0.02F),
 						inner, 0xFFFCF4DE);
 			}
 		});

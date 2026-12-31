@@ -175,7 +175,7 @@ public final class DesertSun extends SavedData {
 		for (ServerPlayer player : level.players()) {
 			if (isBurning(player) && !com.steelandblood.entity.CastleEntity.isWatching(player)) {
 				// o sol não pode servir de escudo: quem apanhou agora continua apanhando igual
-				int before = player.invulnerableTime;
+				int before = player.getInvulnerableTime();
 				player.hurtServer(level, level.damageSources().source(BURN), DAMAGE);
 				player.setInvulnerableTime(before);
 			}
