@@ -581,7 +581,12 @@ public class LakeClientTest implements FabricClientGameTest {
 
 		check("usa golpes variados", used.size() >= 5, used.toString());
 		server.runOnServer(s -> octo(s).setPassive(true));
-		context.waitTicks(120);
+
+		// o último golpe ainda está no ar: o jogador não pode morrer aqui, senão o resto do teste perde o polvo
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(10);
+			restore();
+		}
 	}
 
 	private int water() {

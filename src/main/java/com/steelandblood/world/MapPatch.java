@@ -41,7 +41,9 @@ public final class MapPatch extends SavedData {
 		/** Lago e caverna do Ferreiro. */
 		LAKE("remendo", "remendo_1"),
 		/** Arena do Castelo Esquecido e Templo da Luz. */
-		SAND("remendo2", "remendo_2");
+		SAND("remendo2", "remendo_2"),
+		/** A casa de telhado de cobertor, antes do deserto. */
+		HOUSE("remendo3", "remendo_3");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -125,6 +127,24 @@ public final class MapPatch extends SavedData {
 		return level.getDataStorage().computeIfAbsent(Change.SAND.type).done.contains(key(chunk));
 	}
 
+	/** A casa do ateliê já está de pé neste mundo? */
+	static boolean isHouseReady(ServerLevel level) {
+		MapPatch patch = level.getDataStorage().computeIfAbsent(Change.HOUSE.type);
+		ChunkPos corner = ChunkPos.containing(PaintedMap.get().point("atelie"));
+
+		for (int dx = 0; dx <= 1; dx++) {
+			for (int dz = 0; dz <= 1; dz++) {
+				ChunkPos chunk = new ChunkPos(corner.x() + dx, corner.z() + dz);
+
+				if (cells(Change.HOUSE).containsKey(chunk) && !patch.done.contains(key(chunk))) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
 	public static int pending(ServerLevel level) {
 		int count = 0;
@@ -181,6 +201,10 @@ public final class MapPatch extends SavedData {
 
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
 	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
+		if (change == Change.HOUSE) {
+			return true;
+		}
+
 		PaintedMap map = PaintedMap.get();
 
 		boolean middle = change == Change.LAKE ? holds(chunk, map.point("polvo")) || holds(chunk, map.point("faroleiro"))
@@ -220,6 +244,11 @@ public final class MapPatch extends SavedData {
 			if (level.getBlockState(pos) != state) {
 				level.setBlock(pos, state, FLAGS);
 			}
+		}
+
+		if (change == Change.HOUSE) {
+			signs(level, map, set, chunk);
+			return;
 		}
 
 		if (change == Change.SAND) {

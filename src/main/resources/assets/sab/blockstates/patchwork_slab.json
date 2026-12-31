@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "sab:block/patchwork_slab_0"
+   },
+   {
+    "model": "sab:block/patchwork_slab_1"
+   },
+   {
+    "model": "sab:block/patchwork_slab_2"
+   },
+   {
+    "model": "sab:block/patchwork_slab_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "sab:block/patchwork_slab_top_0"
+   },
+   {
+    "model": "sab:block/patchwork_slab_top_1"
+   },
+   {
+    "model": "sab:block/patchwork_slab_top_2"
+   },
+   {
+    "model": "sab:block/patchwork_slab_top_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "sab:block/patchwork_0"
+   },
+   {
+    "model": "sab:block/patchwork_1"
+   },
+   {
+    "model": "sab:block/patchwork_2"
+   },
+   {
+    "model": "sab:block/patchwork_3"
+   }
+  ]
+ }
+}

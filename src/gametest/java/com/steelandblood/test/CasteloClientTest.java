@@ -66,6 +66,8 @@ public class CasteloClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:advance_time false");
 			server.runCommand("gamerule minecraft:send_command_feedback false");
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
+			// de chapéu: aqui o que se confere é a luta, não o sol
+			server.runOnServer(srv -> com.steelandblood.item.Accessory.set(player(srv), new ItemStack(ModItems.HATS.get(8))));
 			slider();
 			temple();
 			intro();

@@ -143,7 +143,24 @@ public class ModItems {
 		return item;
 	}
 
+	/** Os cinco chapéus do Cabideiro e, depois, os cinco bonés do Seu Carretel. */
+	public static final List<HatItem> HATS = hats("straw_hat", "explorer_hat", "parasol_hat", "bucket_hat", "patchwork_hat",
+			"patchwork_cap", "tape_cap", "neck_cap", "propeller_cap", "duck_cap");
+
+	private static List<HatItem> hats(String... names) {
+		java.util.ArrayList<HatItem> list = new java.util.ArrayList<>();
+
+		for (String name : names) {
+			int model = list.size();
+			list.add((HatItem) register(name, properties -> new HatItem(properties, model),
+					new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("hat"))));
+		}
+
+		return List.copyOf(list);
+	}
+
 	public static void initialize() {
+		Accessory.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
 				.register(tab -> {
 					tab.accept(FORGE_EYE);
@@ -162,6 +179,7 @@ public class ModItems {
 			tab.accept(ONIRITA_PICKAXE);
 			tab.accept(UMBRITA_PICKAXE);
 			tab.accept(PATCHWORK_BLANKET);
+			HATS.forEach(tab::accept);
 			tab.accept(KEEPER_LANTERN);
 			tab.accept(DRAIN_CHAIN);
 			tab.accept(STORM_UMBRELLA);

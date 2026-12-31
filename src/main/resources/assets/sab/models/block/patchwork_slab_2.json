@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "sab:block/patchwork_2",
+  "top": "sab:block/patchwork_2",
+  "side": "sab:block/patchwork_2"
+ }
+}

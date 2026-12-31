@@ -30,6 +30,8 @@ public final class MeiCalls {
 	public static final String DELIVERY = "entrega";
 	/** Depois do Castelo Esquecido: quem é a criança do sonho. */
 	public static final String CONFESSION = "explica";
+	/** Perto das Areias Vazias sem chapéu: onde arrumar um. */
+	public static final String SUN = "sol";
 	/** Marca no jogador que já ouviu a chamada da entrada. */
 	private static final String HEARD = "sab_mei_entrada";
 	private static final String HEARD_JAMES = "sab_mei_james";
@@ -77,7 +79,7 @@ public final class MeiCalls {
 	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> commands() {
 		var mei = Commands.literal("mei");
 
-		for (String name : new String[] { ENTRANCE, VICTORY, JAMES, MEETING, DELIVERY, CONFESSION }) {
+		for (String name : new String[] { ENTRANCE, VICTORY, JAMES, MEETING, DELIVERY, CONFESSION, SUN }) {
 			mei.then(Commands.literal(name).executes(context -> {
 				call(context.getSource().getPlayerOrException(), name);
 				return 1;

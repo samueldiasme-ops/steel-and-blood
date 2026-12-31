@@ -191,6 +191,19 @@ public final class ModEntities {
 					.noLootTable()
 					.build(CASTLE_KEY));
 
+	private static final ResourceKey<EntityType<?>> TAILOR_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("atelie"));
+
+	/** Dona Linha, Seu Carretel e o Cabideiro. */
+	public static final EntityType<TailorEntity> TAILOR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			TAILOR_KEY, EntityType.Builder.<TailorEntity>of(TailorEntity::new, MobCategory.MISC)
+					.sized(0.95F, 1.95F)
+					.eyeHeight(1.5F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.noLootTable()
+					.build(TAILOR_KEY));
+
 	private static final ResourceKey<EntityType<?>> HENCHMAN_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("capanga"));
 
@@ -456,6 +469,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(UMBRELLA, UmbrellaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(TAILOR, TailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(HENCHMAN, HenchmanEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BIGORNINHA, BigorninhaEntity.createAttributes());
 	}

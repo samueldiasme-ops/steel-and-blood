@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "sab:block/patchwork_1",
+  "top": "sab:block/patchwork_1",
+  "side": "sab:block/patchwork_1"
+ }
+}
