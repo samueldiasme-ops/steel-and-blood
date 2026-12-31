@@ -47,6 +47,7 @@ public class KingdomClientTest implements FabricClientGameTest {
 			long begun = System.currentTimeMillis();
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
+			server.runCommand("sab torre abrir");
 			log("entrou em " + (System.currentTimeMillis() - begun) + " ms");
 			check("está no reino", server.computeOnServer(s -> player(s).level().dimension() == PaintedKingdom.LEVEL), "dimensão");
 			server.runCommand("time set noon");

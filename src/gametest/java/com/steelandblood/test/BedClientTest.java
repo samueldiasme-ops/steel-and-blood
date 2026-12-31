@@ -64,6 +64,7 @@ public class BedClientTest implements FabricClientGameTest {
 			server.runCommand("gamemode creative @p");
 			server.runCommand("execute as @p run sab quadro");
 			context.waitTicks(60);
+			server.runCommand("sab torre abrir");
 			tp(112.5, 74, 197, 180, 18);
 			context.waitTicks(200);
 			drops();

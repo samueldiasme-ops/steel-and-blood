@@ -434,6 +434,15 @@ public class TorreClientTest implements FabricClientGameTest {
 		look(O.add(-2, 20, 19), O.add(-6, 17.5, 10));
 		context.waitTicks(20);
 		photo("a4-caixa");
+		look(O.add(3, 21, 17), O.add(-6, 19.5, 10));
+		context.waitTicks(10);
+		film("vmola");
+		ticks(10);
+		server.runOnServer(s -> level(s).getEntities(ModEntities.TOY, toy -> toy.kind() == ToyEntity.CLOWN).get(0).launch());
+		ticks(16);
+		photo("a4b-palhaco");
+		ticks(66);
+		film = null;
 		look(O.add(12, 35, 14), O.add(0, 31, 0));
 		context.waitTicks(20);
 		photo("a5-movel");
@@ -501,6 +510,7 @@ public class TorreClientTest implements FabricClientGameTest {
 	}
 
 	private void falling() {
+		server.runOnServer(s -> ToyTower.set(level(s), false));
 		tp(ToyTower.rest(2), 0, 10);
 		context.waitTicks(20);
 		server.runOnServer(s -> player(s).setHealth(20));
@@ -552,7 +562,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		check("ainda não abriu", !server.computeOnServer(s -> ToyTower.isOpen(level(s))), "aberta");
 		// de frente para a bailarina: aqui é o servidor que gira, para a câmera ficar livre
 		server.runCommand("gamemode creative @p");
-		look(O.add(4.6, 35.6, 7), O.add(0.6, 36.4, -1.2));
+		look(O.add(3.4, 36.2, 5.2), O.add(1.0, 36.2, -1.2));
 		server.runOnServer(s -> {
 			player(s).getAbilities().flying = true;
 			player(s).onUpdateAbilities();
@@ -569,7 +579,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		look(O.add(-14, 38, 26), O.add(-22, 15, 0));
 		ticks(60);
-		look(new Vec3(146, 86, 200), new Vec3(118, 70, 174));
+		look(new Vec3(138, 94, 196), new Vec3(117, 69, 174));
 		ticks(50);
 		film = null;
 		context.waitTicks(10);
