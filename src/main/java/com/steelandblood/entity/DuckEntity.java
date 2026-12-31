@@ -12,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -34,8 +35,6 @@ public class DuckEntity extends Entity {
 	private static final EntityDataAccessor<Boolean> FLAPS = SynchedEntityData.defineId(DuckEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(DuckEntity.class, EntityDataSerializers.BOOLEAN);
 
-	private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
-
 	public DuckEntity(EntityType<? extends DuckEntity> type, Level level) {
 		super(type, level);
 		noPhysics = true;
@@ -50,8 +49,8 @@ public class DuckEntity extends Entity {
 	}
 
 	@Override
-	public InterpolationHandler getInterpolation() {
-		return interpolation;
+	protected InterpolationHandler createInterpolationHandler() {
+		return LinearInterpolationHandler.create(this, 3);
 	}
 
 	@Override
@@ -59,7 +58,7 @@ public class DuckEntity extends Entity {
 		setOldPosAndRot();
 
 		if (level().isClientSide()) {
-			interpolation.interpolate();
+			getInterpolation().interpolate();
 		}
 	}
 

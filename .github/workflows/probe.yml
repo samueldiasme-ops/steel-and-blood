@@ -5,25 +5,15 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: |
-          set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          echo "=== INICIO"
-          p net.minecraft.world.entity.InterpolationHandler
-          p net.minecraft.world.entity.vehicle.boat.AbstractBoat "nterpol|lerp"
-          p net.minecraft.world.entity.Entity "nterpol|getViewXRot|getViewYRot|positionRider|getDismount|shouldBeSaved|startRiding|setXRot"
-          for c in $(unzip -l $JAR | grep -oE "net/minecraft/world/entity/[A-Za-z]*Interpol[A-Za-z$]*" ); do p $(echo $c | tr / .); done
-          javap -p -c -classpath "$CP" net.minecraft.world.entity.vehicle.boat.AbstractBoat | grep -B2 -A6 "nterpolation" | head -60
-          p net.minecraft.world.entity.player.Input
-          p net.minecraft.server.level.ServerPlayer "Input"
-          p net.minecraft.world.level.block.LightBlock "static"
-          echo "=== FIM"
+      - shell: bash {0}
+        run: |
+          ./gradlew build > b.log 2>&1; r=$?
+          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
+          exit $r
