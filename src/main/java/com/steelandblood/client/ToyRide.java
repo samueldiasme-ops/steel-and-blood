@@ -51,14 +51,14 @@ public final class ToyRide {
 		}
 
 		Vec3 way = player.position().subtract(Vec3.atLowerCornerOf(ToyTower.origin()));
-		int row = (int) Math.floor(-6 - way.x);
+		int row = (int) Math.floor(-5 - way.x);
 
 		if (row < 0 || row >= ToyTower.SLIDE || way.z < -1.1 || way.z > 2.1) {
 			return;
 		}
 
-		BlockPos step = ToyTower.origin().offset(-7 - row, 31 - row, 0);
-		double over = way.y - (way.x + 38);
+		BlockPos step = ToyTower.origin().offset(-6 - row, 31 - row, 0);
+		double over = way.y - (way.x + 37);
 
 		if (over < -0.6 || over > 0.9 || !(client.level.getBlockState(step).getBlock() instanceof StairBlock)) {
 			return;

@@ -182,7 +182,7 @@ public final class ToyTower extends SavedData {
 	}
 
 	private static BlockPos slideRow(int row) {
-		return origin().offset(-7 - row, 31 - row, 0);
+		return origin().offset(-6 - row, 31 - row, 0);
 	}
 
 	/** Um degrau do lençol. */

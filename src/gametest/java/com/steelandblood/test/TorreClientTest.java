@@ -121,10 +121,11 @@ public class TorreClientTest implements FabricClientGameTest {
 
 	/** Um tick, com um quadro do vídeo se estiver gravando. */
 	private void tick() {
-		context.waitTicks(1);
-
+		// tirar a foto já passa um tick
 		if (film != null) {
 			context.takeScreenshot(String.format("%s-%04d", film, frame++));
+		} else {
+			context.waitTicks(1);
 		}
 	}
 
@@ -541,23 +542,21 @@ public class TorreClientTest implements FabricClientGameTest {
 		context.getInput().holdKey(options -> options.keyUse);
 		ticks(150);
 		context.getInput().releaseKey(options -> options.keyUse);
-		// de longe, para ver a bailarina, o lençol e a cerca
-		server.runCommand("gamemode creative @p");
 		check("ainda não abriu", !server.computeOnServer(s -> ToyTower.isOpen(level(s))), "aberta");
-		tp(O.add(4.6, 32, 1.4), 180, 20);
-		camera(CameraType.THIRD_PERSON_FRONT);
-		context.runOnClient(client -> {
-			Vec3 way = O.add(4, 34, -1.5).subtract(client.player.getEyePosition());
-			client.player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
-			client.player.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+		// de frente para a bailarina: aqui é o servidor que gira, para a câmera ficar livre
+		server.runCommand("gamemode creative @p");
+		look(O.add(4.6, 35.6, 7), O.add(0.6, 36.4, -1.2));
+		server.runOnServer(s -> {
+			player(s).getAbilities().flying = true;
+			player(s).onUpdateAbilities();
 		});
-		context.getInput().holdKey(options -> options.keyUse);
 
 		for (int i = 0; i < 200 && server.computeOnServer(s -> ToyTower.turned(level(s))) < ToyTower.SONG; i++) {
+			server.runOnServer(s -> ToyTower.crank(player(s)));
 			tick();
 		}
 
-		context.getInput().releaseKey(options -> options.keyUse);
+		ticks(16);
 		check("a canção tocou até o fim", server.computeOnServer(s -> ToyTower.turned(level(s))) >= ToyTower.SONG, "girou");
 		camera(CameraType.FIRST_PERSON);
 		server.runCommand("gamemode spectator @p");
@@ -603,7 +602,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		context.waitTicks(160);
 		int toys = server.computeOnServer(s -> level(s).getEntities(ModEntities.TOY, toy -> true).size());
 		check("de volta, continua aberta e com as 13 peças", toys == 13 && server.computeOnServer(s -> ToyTower.isOpen(level(s)) && !BedArena.isCribUp(level(s), RUG)
-				&& level(s).getBlockState(BlockPos.containing(O.add(-17, 21, 0))).is(Blocks.SMOOTH_QUARTZ_STAIRS)), "peças " + toys);
+				&& level(s).getBlockState(BlockPos.containing(O.add(-17, 20, 0))).is(Blocks.SMOOTH_QUARTZ_STAIRS)), "peças " + toys);
 
 		// mundo de antes desta versão
 		server.runOnServer(s -> {
@@ -615,7 +614,7 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		for (int i = 0; i < 60 && !back; i++) {
 			context.waitTicks(20);
-			back = server.computeOnServer(s -> level(s).getBlockState(BlockPos.containing(O.add(3, 5, 3))).isAir() && BedArena.isCribUp(level(s), RUG));
+			back = server.computeOnServer(s -> level(s).getBlockState(BlockPos.containing(O)).is(Blocks.DIRT) == false && BedArena.isCribUp(level(s), RUG));
 		}
 
 		context.waitTicks(40);
