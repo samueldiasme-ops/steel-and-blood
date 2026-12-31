@@ -260,7 +260,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.getInput().pressKey(options -> options.keyAttack);
 		context.waitTicks(4);
-		float pig = server.computeOnServer(s -> player(s).level().getEntities(net.minecraft.world.entity.EntityType.PIG, p -> true).get(0).getHealth());
+		float pig = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, player(s).getBoundingBox().inflate(8)).get(0).getHealth());
 		check("não dá para atacar carregando", pig == 10, "vida do porco " + pig);
 		photo("d1-sem-atacar");
 		server.runCommand("kill @e[type=pig]");
