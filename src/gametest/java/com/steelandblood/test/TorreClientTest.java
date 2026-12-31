@@ -295,14 +295,14 @@ public class TorreClientTest implements FabricClientGameTest {
 	}
 
 	private boolean second() {
-		go("beira do livro", -9.9, 9, 4.2);
+		go("beira do livro", -10.2, 9, 3.6);
 		int seat = -1;
 
 		for (int i = 0; i < 200 && seat < 0; i++) {
 			for (int c = 0; c < 4; c++) {
 				Vec3 soon = toy(ToyEntity.CUSHION, c, 13);
 
-				if (soon.x < -5.3 && soon.z < 3.1 && soon.z > 1.2) {
+				if (soon.x < -4.9 && soon.z < 3.6 && soon.z > 1.9) {
 					seat = c;
 				}
 			}
@@ -356,8 +356,8 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -0.7), 0.35);
 
-		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 4).x - toy(ToyEntity.SWING, 1, 18).x) > 0.8; i++) {
-			aim(toy(ToyEntity.SWING, 1, 18));
+		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 8).x - toy(ToyEntity.SWING, 1, 26).x) > 0.8; i++) {
+			aim(toy(ToyEntity.SWING, 1, 26));
 			tick();
 		}
 
