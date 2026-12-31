@@ -207,6 +207,7 @@ public final class PaintedKingdom {
 		Morning.tick(level);
 		Storm.tick(level);
 		DesertSun.tick(level);
+		Atelier.tick(level);
 		BossDrawings.tick(level);
 
 		if (server.getTickCount() % 4 != 0) {

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "sab:block/sewing_machine"
+  },
+  "facing=east": {
+   "model": "sab:block/sewing_machine",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "sab:block/sewing_machine",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "sab:block/sewing_machine",
+   "y": 270
+  }
+ }
+}

@@ -29,7 +29,6 @@ import net.minecraft.world.attribute.EnvironmentAttributeLayer;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -83,6 +82,7 @@ public final class DesertSun extends SavedData {
 		PayloadTypeRegistry.clientboundPlay().register(Noon.TYPE, Noon.CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel level = server.getLevel(PaintedKingdom.LEVEL);
+			NEAR.clear();
 			calm = level != null && level.getDataStorage().computeIfAbsent(TYPE).set;
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell(handler.getPlayer(), false));
@@ -157,22 +157,53 @@ public final class DesertSun extends SavedData {
 
 	// ---------- queimar
 
+	/** Está de chapéu ou boné no espaço de acessório? */
+	public static boolean isCovered(ServerPlayer player) {
+		return com.steelandblood.item.Accessory.get(player).is(HATS);
+	}
+
+	/** Quem está perto do deserto, e quando foi avisado pela última vez. */
+	private static final java.util.Map<java.util.UUID, Long> NEAR = new java.util.HashMap<>();
+	private static final long QUIET = 20 * 60;
+
+	/** O Moldureiro avisa quem chega sem nada na cabeça, um pouco antes da areia. */
+	private static void warn(ServerLevel level, ServerPlayer player) {
+		boolean near = share(player.position()) > 0;
+		Long before = NEAR.get(player.getUUID());
+
+		if (!near) {
+			// guarda a hora do aviso, mas já conta como saída
+			if (before != null && before > 0) {
+				NEAR.put(player.getUUID(), -before);
+			}
+
+			return;
+		}
+
+		if (before != null && (before > 0 || level.getGameTime() + before < QUIET) || player.isSpectator() || !player.isAlive() || isCovered(player)) {
+			return;
+		}
+
+		NEAR.put(player.getUUID(), Math.max(1, level.getGameTime()));
+		MeiCalls.call(player, MeiCalls.SUN);
+	}
+
 	/** O sol pega neste jogador agora? Na sombra e de chapéu, não. */
 	public static boolean isBurning(ServerPlayer player) {
 		BlockPos head = BlockPos.containing(player.getEyePosition());
 		return !calm && player.isAlive() && !player.isCreative() && !player.isSpectator()
 				&& PaintedMap.get().isDesert(head.getX(), head.getZ()) && player.level().canSeeSky(head)
-				&& !player.getItemBySlot(EquipmentSlot.HEAD).is(HATS);
+				&& !isCovered(player);
 	}
 
 	static void tick(ServerLevel level) {
-		// enquanto o chapéu e o boné não existem no jogo, o sol só aparece no céu
-		if (calm || level.getGameTime() % 20 != 9
-				|| level.registryAccess().lookupOrThrow(Registries.ITEM).get(HATS).isEmpty()) {
+		if (calm || level.getGameTime() % 20 != 9) {
 			return;
 		}
 
 		for (ServerPlayer player : level.players()) {
+			warn(level, player);
+
 			if (isBurning(player) && !com.steelandblood.entity.CastleEntity.isWatching(player)) {
 				// o sol não pode servir de escudo: quem apanhou agora continua apanhando igual
 				int before = player.getInvulnerableTime();

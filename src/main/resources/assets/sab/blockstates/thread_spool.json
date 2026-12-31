@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "sab:block/thread_spool_0"
+   },
+   {
+    "model": "sab:block/thread_spool_1"
+   },
+   {
+    "model": "sab:block/thread_spool_2"
+   },
+   {
+    "model": "sab:block/thread_spool_3"
+   },
+   {
+    "model": "sab:block/thread_spool_4"
+   }
+  ]
+ }
+}

@@ -356,3 +356,6 @@ castelo 70 72 736
 templo 122 72 747
 placa 159 72 741|TEMPLO DA LUZ|Acenda os tres|selos de uma vez|
 placa 134 72 671|O castelo|dorme atras|do templo|
+atelie 260 66 617
+placa 274 67 640|ATELIE|Bones e chapeus|contra o sol|Leve um cobertor
+placa 226 73 656|O sol queima!|Volte 40 passos|e fale com|o Carretel

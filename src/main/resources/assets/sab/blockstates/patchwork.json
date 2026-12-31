@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "sab:block/patchwork_0"
+   },
+   {
+    "model": "sab:block/patchwork_1"
+   },
+   {
+    "model": "sab:block/patchwork_2"
+   },
+   {
+    "model": "sab:block/patchwork_3"
+   }
+  ]
+ }
+}

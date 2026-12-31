@@ -5,54 +5,15 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: |
-          set +e
-          for i in 1 2 3; do ./gradlew compileJava -q >/dev/null 2>&1 && break; sleep 30; done
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          echo "=== INICIO"
-          p net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-          p 'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder'
-          p net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-          p net.fabricmc.fabric.api.attachment.v1.AttachmentTarget
-          for j in $(find ~/.gradle -name 'fabric-rendering-v1*.jar' -o -name 'fabric-screen-api*.jar' | grep -v sources | sort -u); do echo "== $j"; unzip -l $j | grep class | awk '{print $4}' | grep -v impl | head -150; done
-          p net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
-          p 'net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback$RegistrationHelper'
-          p net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
-          p net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState
-          p net.fabricmc.fabric.api.client.screen.v1.Screens
-          p net.minecraft.client.renderer.entity.player.AvatarRenderer
-          p net.minecraft.client.renderer.entity.state.HumanoidRenderState
-          p net.minecraft.client.renderer.entity.state.LivingEntityRenderState
-          p net.minecraft.client.renderer.entity.state.AvatarRenderState
-          p net.minecraft.client.renderer.entity.layers.RenderLayer
-          p net.minecraft.client.renderer.entity.layers.CustomHeadLayer
-          p net.minecraft.client.model.HumanoidModel "head|translate"
-          p net.minecraft.client.model.geom.ModelPart "translate|public"
-          p net.minecraft.client.renderer.entity.LivingEntityRenderer
-          p net.minecraft.client.renderer.entity.EntityRenderer
-          p net.minecraft.client.renderer.entity.EntityRenderDispatcher
-          p net.minecraft.client.gui.screens.inventory.InventoryScreen
-          p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen "Pos|image|protected|public" 80
-          p net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen "Pos|image|protected|public|selectedTab" 80
-          p net.minecraft.client.gui.screens.Screen "" 120
-          p net.minecraft.client.gui.components.AbstractWidget "" 80
-          p net.minecraft.client.gui.GuiGraphicsExtractor "" 140
-          p net.minecraft.client.gui.render.pip.GuiEntityRenderer
-          p net.minecraft.client.input.MouseButtonEvent
-          p net.minecraft.client.input.KeyEvent
-          p net.minecraft.world.inventory.AbstractContainerMenu "arried|broadcast|synch|remote"
-          p net.minecraft.world.item.ItemStack "CODEC|static" 40
-          p net.minecraft.world.level.block.Blocks "WOOL|CARPET|CANDLE|STAIRS|SLAB" 80
-          p net.minecraft.world.level.block.StairBlock "public|protected"
-          p net.minecraft.world.level.block.SlabBlock "public|protected" 20
-          javap -p -c -classpath "$CP" net.minecraft.client.gui.screens.inventory.InventoryScreen | grep -A90 "renderEntityInInventory\|extractEntityInInventory" | grep -E "public|private|invoke|ldc|field" | head -90
-          javap -p -c -classpath "$CP" net.minecraft.client.renderer.entity.LivingEntityRenderer | grep -A80 " extractRenderState(" | grep -E "invoke|field" | head -70
-          echo "=== FIM"
+      - shell: bash {0}
+        run: |
+          for i in 1 2 3; do ./gradlew dependencies >/dev/null 2>&1 && break; sleep 40; done; ./gradlew build > b.log 2>&1; r=$?
+          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
+          exit $r

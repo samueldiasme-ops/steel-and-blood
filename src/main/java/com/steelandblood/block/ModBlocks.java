@@ -61,6 +61,15 @@ public class ModBlocks {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK).strength(-1, 3600000).noLootTable());
 	public static final Block GILDED_WOOD = register("gilded_wood", Block::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).strength(-1, 3600000).noLootTable());
+	/** Ateliê: cobertor em bloco, escada e laje, máquina de costura e carretel de linha. */
+	public static final Block PATCHWORK = register("patchwork", Block::new, wool());
+	public static final Block PATCHWORK_STAIRS = register("patchwork_stairs",
+			properties -> new PatchworkStairsBlock(PATCHWORK.defaultBlockState(), properties), wool());
+	public static final Block PATCHWORK_SLAB = register("patchwork_slab", net.minecraft.world.level.block.SlabBlock::new, wool());
+	public static final Block SEWING_MACHINE = register("sewing_machine", SewingBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(1).noOcclusion());
+	public static final Block THREAD_SPOOL = register("thread_spool", SewingBlock.Spool::new, wool().noOcclusion());
+
 	public static final Block LEAVES_ORANGE = leaves("dream_leaves_orange");
 	public static final Block LEAVES_RED = leaves("dream_leaves_red");
 	public static final Block LEAVES_BLUE = leaves("dream_leaves_blue");
@@ -68,6 +77,11 @@ public class ModBlocks {
 	public static final BlockEntityType<SwordStandBlockEntity> SWORD_STAND_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, SteelAndBlood.id("sword_stand"),
 			FabricBlockEntityTypeBuilder.create(SwordStandBlockEntity::new, SWORD_STAND).build());
+
+	private static BlockBehaviour.Properties wool() {
+		return BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL)
+				.mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE);
+	}
 
 	private static Block leaves(String name) {
 		return register(name, Block::new,
@@ -115,6 +129,11 @@ public class ModBlocks {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
 			tab.accept(GILDED_FRAME.asItem());
 			tab.accept(GILDED_WOOD.asItem());
+			tab.accept(PATCHWORK.asItem());
+			tab.accept(PATCHWORK_STAIRS.asItem());
+			tab.accept(PATCHWORK_SLAB.asItem());
+			tab.accept(SEWING_MACHINE.asItem());
+			tab.accept(THREAD_SPOOL.asItem());
 			tab.accept(LEAVES_ORANGE.asItem());
 			tab.accept(LEAVES_RED.asItem());
 			tab.accept(LEAVES_BLUE.asItem());

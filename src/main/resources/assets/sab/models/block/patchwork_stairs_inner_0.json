@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "sab:block/patchwork_0",
+  "top": "sab:block/patchwork_0",
+  "side": "sab:block/patchwork_0"
+ }
+}

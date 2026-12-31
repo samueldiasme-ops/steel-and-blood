@@ -45,6 +45,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tabua"), plank);
 		EntityRendererProvider<com.steelandblood.entity.CastleEntity> castle = CastleRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("castelo_esquecido"), castle);
+		EntityRendererProvider<com.steelandblood.entity.TailorEntity> tailor = TailorRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("atelie"), tailor);
 		EntityRendererProvider<com.steelandblood.entity.HenchmanEntity> henchman = HenchmanRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("capanga"), henchman);
 		EntityRendererProvider<com.steelandblood.entity.BeachBallEntity> ball = CastleProps.Ball::new;
@@ -60,6 +62,13 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Sunrise.initialize();
 		StormSky.initialize();
 		NoonSky.initialize();
+		AccessorySlot.initialize();
+		AtelierScreen.initialize();
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+				helper.register(new HatLayer<>(avatar));
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 	}

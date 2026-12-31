@@ -48,6 +48,7 @@ public class SteelAndBlood implements ModInitializer {
 		Morning.initialize();
 		Storm.initialize();
 		DesertSun.initialize();
+		com.steelandblood.world.Atelier.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
