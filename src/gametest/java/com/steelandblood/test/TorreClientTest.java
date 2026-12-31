@@ -145,6 +145,7 @@ public class TorreClientTest implements FabricClientGameTest {
 	}
 
 	private void film(String name) {
+		context.runOnClient(client -> new java.io.File(client.gameDirectory, "screenshots").mkdirs());
 		film = name;
 		frame = 0;
 	}
