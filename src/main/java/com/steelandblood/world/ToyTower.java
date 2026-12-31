@@ -794,6 +794,11 @@ public final class ToyTower extends SavedData {
 		}
 	}
 
+	/** Só para os testes: um mundo salvo na 0.10.0, em que se guardava só um sim ou não. */
+	public static boolean readsOldSave() {
+		return CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.nbt.ByteTag.valueOf(true)).result().map(tower -> tower.open).orElse(false);
+	}
+
 	/** Esquece quem já viu a apresentação. */
 	public static void forgetScenes(ServerLevel level) {
 		of(level).seen.clear();

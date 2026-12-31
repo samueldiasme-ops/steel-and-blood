@@ -698,6 +698,7 @@ public class TorreClientTest implements FabricClientGameTest {
 	}
 
 	private void after() {
+		check("mundo da 0.10.0 com a torre aberta continua aberto", ToyTower.readsOldSave(), "fechado");
 		server.runCommand("gamemode spectator @p");
 		tp(new Vec3(390, 90, 690), 0, 0);
 		context.waitTicks(200);
