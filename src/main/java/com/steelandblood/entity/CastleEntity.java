@@ -507,6 +507,20 @@ public class CastleEntity extends AnimatedMob implements FilmedBoss {
 		return !hit.contains(player.getUUID()) && hit.add(player.getUUID()) && damage(level, player, ATTACK, amount);
 	}
 
+	/** Quem já apanhou desta chuva de torres, e quando. */
+	private final java.util.Map<UUID, Long> crushed = new java.util.HashMap<>();
+
+	/** Cada chuva de torres machuca o mesmo jogador uma vez só. */
+	void crush(ServerLevel level, ServerPlayer player, float amount) {
+		long now = level.getGameTime();
+		Long before = crushed.get(player.getUUID());
+
+		if (before == null || now - before > 60) {
+			crushed.put(player.getUUID(), now);
+			hurt(level, player, amount);
+		}
+	}
+
 	void hurt(ServerLevel level, ServerPlayer player, float amount) {
 		damage(level, player, ATTACK, amount);
 	}

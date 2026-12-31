@@ -470,7 +470,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		photo("d06-chuva-de-torres");
 		context.waitTicks(40);
 		photo("d07-torres-no-chao");
-		check("a torre tira 4 corações", health() <= 12, "vida " + health());
+		check("a torre tira 4 corações", health() == 12, "vida " + health());
 		context.waitTicks(60);
 
 		stage(13, 0);

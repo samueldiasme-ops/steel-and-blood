@@ -191,7 +191,7 @@ public class CastlePropEntity extends Entity {
 
 			if (kind() == TOWER) {
 				if (distance <= TOWER_RADIUS && player.getY() < getY() + 2.5) {
-					castle.hurt(level, player, damage);
+					castle.crush(level, player, damage);
 				}
 			} else if (held == null && distance <= 1.7 && player.getY() < getY() + 2) {
 				held = player.getUUID();
