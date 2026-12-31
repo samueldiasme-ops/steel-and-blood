@@ -359,3 +359,9 @@ placa 134 72 671|O castelo|dorme atras|do templo|
 atelie 260 66 617
 placa 274 67 640|ATELIE|Bones e chapeus|contra o sol|Leve um cobertor
 placa 226 73 656|O sol queima!|Volte 40 passos|e fale com|o Carretel
+maquina 768 40 694
+engrenagem 584 54 610 0
+engrenagem 689 58 565 1
+engrenagem 735 53 565 2
+engrenagem 698 47 650 3
+placa 773 41 693|MAQUINA|Faltam pecas.|Procure nas salas|da caverna

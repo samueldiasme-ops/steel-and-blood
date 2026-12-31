@@ -147,6 +147,20 @@ public class ModItems {
 	public static final List<HatItem> HATS = hats("straw_hat", "explorer_hat", "parasol_hat", "bucket_hat", "patchwork_hat",
 			"patchwork_cap", "tape_cap", "neck_cap", "propeller_cap", "duck_cap");
 
+	/** As quatro engrenagens do portão do Ferreiro: ferro, jade, cobre e latão. */
+	public static final List<Item> COGS = cogs("iron_cog", "jade_cog", "copper_cog", "brass_cog");
+
+	private static List<Item> cogs(String... names) {
+		java.util.ArrayList<Item> list = new java.util.ArrayList<>();
+
+		for (String name : names) {
+			int kind = list.size();
+			list.add(register(name, properties -> new CogItem(properties, kind), new Item.Properties().stacksTo(1)));
+		}
+
+		return List.copyOf(list);
+	}
+
 	private static List<HatItem> hats(String... names) {
 		java.util.ArrayList<HatItem> list = new java.util.ArrayList<>();
 
@@ -180,6 +194,7 @@ public class ModItems {
 			tab.accept(UMBRITA_PICKAXE);
 			tab.accept(PATCHWORK_BLANKET);
 			HATS.forEach(tab::accept);
+			COGS.forEach(tab::accept);
 			tab.accept(KEEPER_LANTERN);
 			tab.accept(DRAIN_CHAIN);
 			tab.accept(STORM_UMBRELLA);

@@ -55,6 +55,11 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("coisa_do_castelo"), prop);
 		EntityRendererProvider<com.steelandblood.entity.LightTempleEntity> temple = LightTempleRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("templo_da_luz"), temple);
+		EntityRendererProvider<com.steelandblood.entity.CogEntity> cog = CogRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("engrenagem"), cog);
+		EntityRendererProvider<com.steelandblood.entity.CogMachineEntity> machine = CogMachineRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("maquina_do_portao"), machine);
+		HudElementRegistry.addLast(SteelAndBlood.id("engrenagem"), CogLayer::hud);
 		HudElementRegistry.addFirst(SteelAndBlood.id("bed_veil"), BedVeil::draw);
 		HudElementRegistry.addLast(SteelAndBlood.id("boss_hud"), BossHud::draw);
 		BossCutscene.initialize();
@@ -67,6 +72,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new HatLayer<>(avatar));
+				helper.register(new CogLayer<>(avatar));
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);

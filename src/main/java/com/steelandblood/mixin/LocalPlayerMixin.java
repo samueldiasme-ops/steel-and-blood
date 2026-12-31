@@ -18,4 +18,12 @@ abstract class LocalPlayerMixin {
 			info.setReturnValue(false);
 		}
 	}
+
+	/** Com as duas engrenagens maiores nas costas não dá para correr. */
+	@Inject(method = "isSprintingPossible", at = @At("HEAD"), cancellable = true)
+	private void sab$heavy(boolean flying, CallbackInfoReturnable<Boolean> info) {
+		if (com.steelandblood.world.Cogs.carried((LocalPlayer) (Object) this) >= com.steelandblood.world.Cogs.COPPER) {
+			info.setReturnValue(false);
+		}
+	}
 }

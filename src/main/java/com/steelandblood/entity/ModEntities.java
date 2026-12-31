@@ -253,6 +253,32 @@ public final class ModEntities {
 					.noLootTable()
 					.build(TEMPLE_KEY));
 
+	private static final ResourceKey<EntityType<?>> COG_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("engrenagem"));
+
+	public static final EntityType<CogEntity> COG = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			COG_KEY, EntityType.Builder.<CogEntity>of(CogEntity::new, MobCategory.MISC)
+					.sized(1.3F, 1.5F)
+					.fireImmune()
+					.clientTrackingRange(6)
+					.updateInterval(20)
+					.noSave()
+					.noLootTable()
+					.build(COG_KEY));
+
+	private static final ResourceKey<EntityType<?>> COG_MACHINE_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("maquina_do_portao"));
+
+	public static final EntityType<CogMachineEntity> COG_MACHINE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			COG_MACHINE_KEY, EntityType.Builder.<CogMachineEntity>of(CogMachineEntity::new, MobCategory.MISC)
+					.sized(0.5F, 0.5F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(20)
+					.noSave()
+					.noLootTable()
+					.build(COG_MACHINE_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -437,6 +463,15 @@ public final class ModEntities {
 	public static final SoundEvent HENCHMAN_STUCK = register("capanga_entala");
 	public static final SoundEvent HENCHMAN_HURT = register("capanga_dor");
 	public static final SoundEvent HENCHMAN_DEATH = register("capanga_morte");
+	public static final SoundEvent COG_LIFT = register("engrenagem_pega");
+	public static final SoundEvent COG_DROP = register("engrenagem_solta");
+	public static final SoundEvent COG_FIT = register("engrenagem_encaixa");
+	public static final SoundEvent COG_JAM = register("engrenagem_trava");
+	public static final SoundEvent COG_SPIT = register("engrenagem_cospe");
+	public static final SoundEvent COG_TURN = register("engrenagem_gira");
+	public static final SoundEvent COG_GATE = register("engrenagem_portao");
+	public static final SoundEvent COG_TICK = register("engrenagem_tique");
+	public static final SoundEvent COG_STEP = register("engrenagem_passo");
 	public static final SoundEvent TEMPLE_MIRROR = register("templo_espelho");
 	public static final SoundEvent TEMPLE_SEAL = register("templo_selo");
 	public static final SoundEvent TEMPLE_DARK = register("templo_apaga");

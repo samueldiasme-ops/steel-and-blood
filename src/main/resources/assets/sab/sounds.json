@@ -1214,5 +1214,60 @@
     "sounds": [
       "sab:templo/rajada"
     ]
+  },
+  "engrenagem_pega": {
+    "subtitle": "subtitles.sab.engrenagem_pega",
+    "sounds": [
+      "sab:engrenagem/pega"
+    ]
+  },
+  "engrenagem_solta": {
+    "subtitle": "subtitles.sab.engrenagem_solta",
+    "sounds": [
+      "sab:engrenagem/solta"
+    ]
+  },
+  "engrenagem_encaixa": {
+    "subtitle": "subtitles.sab.engrenagem_encaixa",
+    "sounds": [
+      "sab:engrenagem/encaixa"
+    ]
+  },
+  "engrenagem_trava": {
+    "subtitle": "subtitles.sab.engrenagem_trava",
+    "sounds": [
+      "sab:engrenagem/trava"
+    ]
+  },
+  "engrenagem_cospe": {
+    "subtitle": "subtitles.sab.engrenagem_cospe",
+    "sounds": [
+      "sab:engrenagem/cospe"
+    ]
+  },
+  "engrenagem_gira": {
+    "subtitle": "subtitles.sab.engrenagem_gira",
+    "sounds": [
+      "sab:engrenagem/gira"
+    ]
+  },
+  "engrenagem_portao": {
+    "subtitle": "subtitles.sab.engrenagem_portao",
+    "sounds": [
+      "sab:engrenagem/portao"
+    ]
+  },
+  "engrenagem_tique": {
+    "subtitle": "subtitles.sab.engrenagem_tique",
+    "sounds": [
+      "sab:engrenagem/tique"
+    ]
+  },
+  "engrenagem_passo": {
+    "subtitle": "subtitles.sab.engrenagem_passo",
+    "sounds": [
+      "sab:engrenagem/passo1",
+      "sab:engrenagem/passo2"
+    ]
   }
 }

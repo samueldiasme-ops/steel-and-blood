@@ -43,7 +43,9 @@ public final class MapPatch extends SavedData {
 		/** Arena do Castelo Esquecido e Templo da Luz. */
 		SAND("remendo2", "remendo_2"),
 		/** A casa de telhado de cobertor, antes do deserto. */
-		HOUSE("remendo3", "remendo_3");
+		HOUSE("remendo3", "remendo_3"),
+		/** A máquina do portão do Ferreiro e os apoios das engrenagens. */
+		COGS("remendo4", "remendo_4");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -145,6 +147,12 @@ public final class MapPatch extends SavedData {
 		return true;
 	}
 
+	/** Este pedaço da caverna já tem a máquina ou o apoio da engrenagem? */
+	static boolean isCogReady(ServerLevel level, BlockPos pos) {
+		ChunkPos chunk = ChunkPos.containing(pos);
+		return !cells(Change.COGS).containsKey(chunk) || level.getDataStorage().computeIfAbsent(Change.COGS.type).done.contains(key(chunk));
+	}
+
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
 	public static int pending(ServerLevel level) {
 		int count = 0;
@@ -201,7 +209,7 @@ public final class MapPatch extends SavedData {
 
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
 	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
-		if (change == Change.HOUSE) {
+		if (change == Change.HOUSE || change == Change.COGS) {
 			return true;
 		}
 
@@ -246,7 +254,7 @@ public final class MapPatch extends SavedData {
 			}
 		}
 
-		if (change == Change.HOUSE) {
+		if (change == Change.HOUSE || change == Change.COGS) {
 			signs(level, map, set, chunk);
 			return;
 		}
