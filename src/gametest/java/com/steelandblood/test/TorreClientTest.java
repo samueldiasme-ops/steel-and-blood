@@ -434,7 +434,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		look(O.add(-2, 20, 19), O.add(-6, 17.5, 10));
 		context.waitTicks(20);
 		photo("a4-caixa");
-		look(O.add(3, 21, 17), O.add(-6, 19.5, 10));
+		look(O.add(-0.6, 20.4, 3.4), O.add(-6, 19.4, 10));
 		context.waitTicks(10);
 		film("vmola");
 		ticks(10);
@@ -624,7 +624,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		// mundo de antes desta versão
 		server.runOnServer(s -> {
 			ToyTower.set(level(s), false);
-			BlockPos.betweenClosed(BlockPos.containing(O.add(-3, 0, -3)), BlockPos.containing(O.add(3, 31, 3))).forEach(pos -> level(s).setBlock(pos, Blocks.DIRT.defaultBlockState(), 2));
+			BlockPos.betweenClosed(BlockPos.containing(O.add(-1, 0, -1)), BlockPos.containing(O.add(1, 30, 1))).forEach(pos -> level(s).setBlock(pos, Blocks.DIRT.defaultBlockState(), 2));
 			MapPatch.forget(level(s));
 		});
 		boolean back = false;
