@@ -62,7 +62,6 @@ public final class Accessory {
 
 		ItemStack held = menu.getCarried();
 		ItemStack worn = get(player).copy();
-		System.out.println("SABTEST servidor " + held + " " + worn);
 
 		if (!held.isEmpty() && !(held.getItem() instanceof HatItem) || held.isEmpty() && worn.isEmpty()) {
 			return;

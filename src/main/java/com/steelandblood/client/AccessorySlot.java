@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 
 import com.steelandblood.SteelAndBlood;
@@ -42,13 +43,16 @@ public final class AccessorySlot extends AbstractWidget {
 	static void initialize() {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof InventoryScreen inventory) {
-				Screens.getWidgets(screen).add(0, new AccessorySlot(inventory, 76, 7));
+				Screens.getWidgets(screen).add(new AccessorySlot(inventory, 76, 7));
 			} else if (screen instanceof CreativeModeInventoryScreen creative) {
-				Screens.getWidgets(screen).add(0, new AccessorySlot(creative, 126, 19));
+				Screens.getWidgets(screen).add(new AccessorySlot(creative, 126, 19));
 			}
 
 			if (screen instanceof AbstractContainerScreen<?> container) {
 				ScreenEvents.beforeExtract(screen).register((shown, graphics) -> follow(container));
+				// no inventário, o grupo da armadura e da outra mão cobre este canto e ficaria com o clique
+				ScreenMouseEvents.allowMouseClick(screen).register((shown, event) -> Screens.getWidgets(shown).stream()
+						.noneMatch(widget -> widget instanceof AccessorySlot slot && slot.take(event)));
 			}
 		});
 	}
@@ -104,9 +108,18 @@ public final class AccessorySlot extends AbstractWidget {
 		}
 	}
 
+	private boolean take(MouseButtonEvent event) {
+		boolean mine = active && event.isLeftMouse() && event.x() >= getX() && event.x() < getX() + 18 && event.y() >= getY() && event.y() < getY() + 18;
+
+		if (mine) {
+			onClick(event, false);
+		}
+
+		return mine;
+	}
+
 	@Override
 	public void onClick(MouseButtonEvent event, boolean twice) {
-		System.out.println("SABTEST clique " + java.util.Arrays.toString(Thread.currentThread().getStackTrace()).replaceAll("net.minecraft.client.", ""));
 		ClientPlayNetworking.send(new Accessory.Click());
 	}
 
