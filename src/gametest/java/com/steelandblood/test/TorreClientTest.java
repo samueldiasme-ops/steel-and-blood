@@ -264,6 +264,11 @@ public class TorreClientTest implements FabricClientGameTest {
 		return false;
 	}
 
+	/** Recua até a beira de trás, para pegar embalo. */
+	private boolean back(double x, double y, double z) {
+		return go("recuo", t -> new Vec3(x, y, z), 0.22);
+	}
+
 	private boolean go(String name, double x, double y, double z) {
 		return go(name, t -> new Vec3(x, y, z), 0.45);
 	}
@@ -285,7 +290,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		return go("dominó 1", -12.3, 1, 12.5) && go("dominó 2", -8, 2, 12.5) && go("dominó 3", -4, 3, 12.5) && go("dominó 4", 0, 4, 12.5)
 				&& go("dominó 5", 4, 5, 12.3) && go("borracha", 8.5, 5, 12.4) && go("lápis", 8.5, 5, 9) && go("metade do lápis", 8.5, 5, 1.3)
 				&& go("fim do lápis", 8.5, 5, -2.2) && go("borracha vermelha", 8.4, 6, -6.5) && go("metade vermelha", -2.8, 6, -7.5)
-				&& go("fim do lápis vermelho", -6.2, 6, -7.5) && go("livro 1", -10.5, 7, -8.4) && go("livro 2", -10.5, 8, -2.4) && go("livro 3", -10.5, 9, 5);
+				&& go("fim do lápis vermelho", -6.2, 6, -7.5) && go("livro 1", -10.5, 7, -8.4) && go("livro 2", -10.5, 8, -2.4) && back(-10.5, 8, -3) && go("livro 3", -10.5, 9, 5);
 	}
 
 	private boolean second() {
@@ -330,8 +335,8 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		return go("cubo T", 13.4, 11, 3.2) && go("argola 1", 12.8, 12, -3.5) && go("argola 2", 9, 13, -8.6) && go("argola 3", 3.1, 14, -11.4)
-				&& go("argola 4", -1.9, 15, -11.5) && go("cubo L", -9.5, 16, -10.4);
+		return go("cubo T", 13.4, 11, 3.2) && go("argola 1", 12.8, 12, -3.5) && go("argola 2", 9, 13, -8.6) && back(10, 13, -8.8) && go("argola 3", 2.8, 14, -11.4)
+				&& go("argola 4", -2.2, 15, -11.5) && back(-0.95, 15, -11.5) && go("cubo L", -9.5, 16, -10.4);
 	}
 
 	private boolean third() {
@@ -348,6 +353,8 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		photoTaken("c2-no-balanco");
 
+		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -1.4), 0.35);
+
 		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 8).x - toy(ToyEntity.SWING, 1, 8).x) > 1; i++) {
 			aim(toy(ToyEntity.SWING, 1, 8));
 			tick();
@@ -356,6 +363,8 @@ public class TorreClientTest implements FabricClientGameTest {
 		if (!go("balanço 2", t -> toy(ToyEntity.SWING, 1, t), 0.7)) {
 			return false;
 		}
+
+		go("recuo no balanço", t -> toy(ToyEntity.SWING, 1, t).add(0, 0, -1.4), 0.35);
 
 		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 1, 10).x + 6.6) > 0.8; i++) {
 			aim(new Vec3(-6.2, 17, 9.4));
@@ -391,6 +400,11 @@ public class TorreClientTest implements FabricClientGameTest {
 	private boolean fourth() {
 		String[] names = { "estrela", "lua", "planeta", "estrela 2", "lua 2" };
 		go("beira da nuvem", 2.6, 26, 10.4);
+
+		for (int i = 0; i < 220 && toy(ToyEntity.MOBILE, 0, 14).z < 5.2; i++) {
+			aim(toy(ToyEntity.MOBILE, 0, 14));
+			tick();
+		}
 
 		for (int k = 0; k < 5; k++) {
 			int now = k;

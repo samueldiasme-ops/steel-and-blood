@@ -149,7 +149,7 @@ public class ToyEntity extends Entity {
 	public static Vec3 rest(int kind, int index) {
 		return switch (kind) {
 			case CUSHION -> new Vec3(0.5, 10, 0.5);
-			case SWING -> index == 0 ? new Vec3(-9.5, 16, -3.5) : new Vec3(-9.5, 17, 2.5);
+			case SWING -> index == 0 ? new Vec3(-9.5, 16, -3.5) : new Vec3(-9.5, 17, 2.2);
 			case CLOWN -> new Vec3(-6, 17, 10);
 			case MOBILE -> {
 				double angle = Math.toRadians(34 - index * STEP);
