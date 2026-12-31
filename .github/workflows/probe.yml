@@ -12,5 +12,8 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: ./gradlew build > b.log 2>&1; r=$?; grep -E 'error:|warning: \[|BUILD|\^|java:' b.log | head -300; exit $r
-        shell: bash {0}
+      - shell: bash {0}
+        run: |
+          ./gradlew build > b.log 2>&1; r=$?
+          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
+          exit $r
