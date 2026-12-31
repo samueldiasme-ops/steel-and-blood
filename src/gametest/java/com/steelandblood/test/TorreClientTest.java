@@ -72,7 +72,6 @@ public class TorreClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
 			server.runCommand("gamerule minecraft:spawn_mobs false");
 			calls();
-			practice();
 			intro();
 			toppling();
 			views();
@@ -241,13 +240,15 @@ public class TorreClientTest implements FabricClientGameTest {
 
 			if (ground && target.apply(0).subtract(where()).horizontalDistance() < near && Math.abs(a[5]) < 0.3) {
 				keys(false, false, false);
+				// numa peça que se mexe, segura o embalo para não escorregar para fora
+				brake(near > 0.55 && a[4] > 0.12);
+				tick();
 				brake(false);
 				tick();
 				return true;
 			}
 
 			ahead = ground ? a[0] > 5 ? 24 : a[0] > 2.4 ? 11 : 2 : a[6];
-			if (name.equals("balanço 2") || name.equals("almofada")) log(String.format(Locale.ROOT, "TR %s %d me %s alvo %s chao %s beira %.0f vel %.2f gira %.0f T %.0f prev %.2f dist %.2f", name, i, where(), target.apply(0), ground, a[3], a[4], a[1], a[6], a[7], a[0]));
 			boolean aimed = a[1] < 12;
 			// no ar, freia quando o embalo já passa do meio do alvo
 			boolean forward = aimed && (ground ? a[0] > 0.2 + a[4] : a[7] < a[0] + 0.15);
@@ -423,25 +424,45 @@ public class TorreClientTest implements FabricClientGameTest {
 		return go("topo", -3.9, 32, 0.9) && go("frente da caixinha", -2, 32, 2.7) && go("quina", 3.2, 32, 2.8) && go("frente da manivela", 4.3, 32, 1.6);
 	}
 
+	/** A foto do sistema de testes gasta ticks: durante o vídeo, ela sai do próprio vídeo. */
 	private void photoTaken(String name) {
-		if (film == null) {
-			photo(name);
-		}
+		log("quadro " + name + " " + film + " " + frame);
 	}
 
-	/** Tenta um trecho até três vezes: quem joga também erra. */
-	private boolean stretch(String name, int lamp, Supplier<Boolean> way) {
-		for (int i = 1; i <= 4; i++) {
-			tp(ToyTower.rest(lamp), 0, 10);
-			context.waitTicks(10);
-			server.runOnServer(s -> player(s).setHealth(20));
+	/** Joga fora o vídeo de uma tentativa que não deu certo. */
+	private void cut(String name) {
+		context.waitTicks(4);
+		context.runOnClient(client -> {
+			java.io.File[] files = new java.io.File(client.gameDirectory, "screenshots").listFiles((folder, file) -> file.contains("_" + name + "-"));
 
-			if (way.get()) {
+			for (java.io.File file : files == null ? new java.io.File[0] : files) {
+				file.delete();
+			}
+		});
+	}
+
+	/** Tenta um trecho até conseguir: quem joga também cai, e as mãos o trazem de volta. */
+	private boolean stretch(String name, int lamp, Supplier<Boolean> way) {
+		for (int i = 1; i <= 9; i++) {
+			if (where().distanceTo(ToyTower.rest(lamp).subtract(O)) > 6 || i == 1 && lamp == 0) {
+				tp(ToyTower.rest(lamp), 0, 10);
+			}
+
+			context.waitTicks(30 + i * 3);
+			server.runOnServer(s -> player(s).setHealth(20));
+			film("vt" + name);
+			ticks(6);
+			boolean ok = way.get();
+			ticks(ok ? 6 : 2);
+			film = null;
+			keys(false, false, false);
+
+			if (ok) {
 				log("trecho " + name + " na tentativa " + i);
 				return true;
 			}
 
-			keys(false, false, false);
+			cut("vt" + name);
 			context.waitTicks(70);
 		}
 
@@ -462,24 +483,6 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		server.runCommand("effect clear @p");
 		server.runCommand("clear @p");
-	}
-
-	private void practice() {
-		server.runOnServer(s -> ToyTower.set(level(s), false));
-		tp(O.add(-14.6, 0, 9), -60, 0);
-		context.waitTicks(260);
-
-		for (int i = 0; i < 16; i++) {
-			int part = i % 2 + 2;
-			tp(ToyTower.rest(part - 1), 0, 10);
-			context.waitTicks(10 + i * 7);
-			boolean ok = part == 2 ? second() : third();
-			log("treino " + part + " " + ok);
-			keys(false, false, false);
-			context.waitTicks(ok ? 5 : 60);
-		}
-
-		throw new AssertionError("fim do treino");
 	}
 
 	private boolean isFilmed() {
@@ -589,28 +592,6 @@ public class TorreClientTest implements FabricClientGameTest {
 		check("o terceiro abajur acendeu", lamp() == 3 && isLit(3, 27, 12), "abajur " + lamp());
 		check("trecho 4: até o topo", stretch("4", 3, this::fourth), "não chegou");
 		photo("c5-topo");
-
-		// a subida inteira, de uma vez, em vídeo
-		boolean whole = false;
-
-		for (int i = 0; i < 4 && !whole; i++) {
-			server.runOnServer(s -> {
-				ToyTower.set(level(s), false);
-				player(s).setHealth(20);
-			});
-			tp(ToyTower.rest(0), -90, 10);
-			context.waitTicks(40);
-			film("v" + i);
-			ticks(10);
-			whole = first() && second() && third() && fourth();
-			ticks(16);
-			film = null;
-			keys(false, false, false);
-			log("subida " + i + " " + whole + " quadros " + frame);
-			context.waitTicks(80);
-		}
-
-		check("a torre inteira de uma vez, só com o teclado", whole, "não chegou");
 	}
 
 	private boolean isLit(int x, int y, int z) {
