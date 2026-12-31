@@ -51,9 +51,10 @@ public class TorreClientTest implements FabricClientGameTest {
 			client.options.renderDistance().set(6);
 			client.options.fov().set(70);
 			client.options.gamma().set(1.0);
-			client.getSoundManager().addListener((sound, events, range) -> {
+			client.getSoundManager().addListener((sound, events, range, silent) -> {
 				if (film != null) {
-					log("SOM " + film + " " + frame + " " + sound.getIdentifier());
+					double far = sound.isRelative() || client.player == null ? 0 : client.gameRenderer.mainCamera().position().distanceTo(new Vec3(sound.getX(), sound.getY(), sound.getZ()));
+					log(String.format(Locale.ROOT, "SOM %s %d %s %.3f %.2f %.1f %.1f", film, frame, sound.getIdentifier(), sound.getPitch(), sound.getVolume(), far, range));
 				}
 			});
 		});
@@ -410,7 +411,6 @@ public class TorreClientTest implements FabricClientGameTest {
 
 	private void views() {
 		server.runCommand("gamemode spectator @p");
-		context.runOnClient(client -> client.options.hideGui = true);
 		look(O.add(26, 22, 30), O.add(0, 17, 0));
 		context.waitTicks(120);
 		photo("a0-torre-de-frente");
@@ -448,7 +448,6 @@ public class TorreClientTest implements FabricClientGameTest {
 		tp(new Vec3(120, 69, 176), 0, 0);
 		context.waitTicks(50);
 		check("quem aparece lá dentro sai", where().x > -39, "em " + where());
-		context.runOnClient(client -> client.options.hideGui = false);
 	}
 
 	private void climb() {
@@ -562,13 +561,11 @@ public class TorreClientTest implements FabricClientGameTest {
 		check("a canção tocou até o fim", server.computeOnServer(s -> ToyTower.turned(level(s))) >= ToyTower.SONG, "girou");
 		camera(CameraType.FIRST_PERSON);
 		server.runCommand("gamemode spectator @p");
-		context.runOnClient(client -> client.options.hideGui = true);
 		look(O.add(-14, 38, 26), O.add(-22, 15, 0));
 		ticks(60);
 		look(new Vec3(146, 86, 200), new Vec3(118, 70, 174));
 		ticks(50);
 		film = null;
-		context.runOnClient(client -> client.options.hideGui = false);
 		context.waitTicks(10);
 		photo("d2-berco-aberto");
 		check("a cerca desceu", !server.computeOnServer(s -> BedArena.isCribUp(level(s), RUG)) && server.computeOnServer(s -> level(s).getBlockState(RUG.offset(23, 0, 0)).isAir()), "de pé");
