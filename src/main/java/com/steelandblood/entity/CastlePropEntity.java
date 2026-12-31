@@ -209,7 +209,7 @@ public class CastlePropEntity extends Entity {
 		}
 
 		level.playSound(null, getX(), getY(), getZ(), ModEntities.CASTLE_BUCKET_BREAK, SoundSource.HOSTILE, 2.0F, 1.0F);
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_CONCRETE.defaultBlockState()), getX(), getY() + 1, getZ(),
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("red_concrete")).defaultBlockState()), getX(), getY() + 1, getZ(),
 				110, 0.7, 0.7, 0.7, 0.25);
 		held = null;
 		discard();

@@ -146,7 +146,7 @@ public class BeachBallEntity extends Entity {
 		level.playSound(null, getX(), getY(), getZ(), spiky ? ModEntities.CASTLE_URCHIN : ModEntities.CASTLE_ZERO, SoundSource.HOSTILE, 3.0F,
 				spiky ? 1.0F : 0.6F);
 		level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), spiky ? 4 : 1, 0.8, 0.3, 0.8, 0);
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, (spiky ? Blocks.PURPLE_CONCRETE : Blocks.SAND).defaultBlockState()),
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, (spiky ? net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("purple_concrete")) : Blocks.SAND).defaultBlockState()),
 				getX(), getY() + 0.3, getZ(), 90, 1.4, 0.4, 1.4, 0.3);
 
 		if (spiky) {

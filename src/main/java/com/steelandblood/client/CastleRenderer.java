@@ -274,7 +274,7 @@ public class CastleRenderer extends EntityRenderer<CastleEntity, CastleRenderer.
 
 		pose.pushPose();
 		pose.translate(center);
-		pose.mulPose(camera.orientation);
+		pose.mulPose(new org.joml.Matrix4f().rotation(camera.orientation));
 		Flat.solid(pose, collector, (entry, consumer) -> {
 			float edge = 0.07F;
 			Flat.rect(consumer, entry, -half - edge, -tall - edge, half + edge, tall + edge, 0, 0xFF2A1A0E);

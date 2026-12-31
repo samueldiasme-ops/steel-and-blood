@@ -121,7 +121,7 @@ public class HenchmanRenderer extends EntityRenderer<HenchmanEntity, HenchmanRen
 		Font font = getFont();
 		pose.pushPose();
 		pose.translate(0, state.kind == HenchmanEntity.HOOK ? 2.55 : 2.5, 0);
-		pose.mulPose(camera.orientation);
+		pose.mulPose(new org.joml.Matrix4f().rotation(camera.orientation));
 		float health = state.health;
 		Flat.solid(pose, collector, (entry, consumer) -> {
 			Flat.rect(consumer, entry, -0.54, -0.07, 0.54, 0.07, 0, 0xFF140C0A);

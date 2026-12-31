@@ -22,7 +22,7 @@ import com.steelandblood.entity.ModEntities;
 /** O Templo da Luz, no caminho do Castelo Esquecido: monta os pedestais do tabuleiro sorteado e abre a porta no fim. */
 public final class LightTemple {
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-	private static final Block[] BASES = { Blocks.ORANGE_CONCRETE, Blocks.CYAN_CONCRETE, Blocks.PURPLE_CONCRETE };
+	private static final Block[] BASES = { net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("orange_concrete")), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("cyan_concrete")), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("purple_concrete")) };
 	private static final int DOOR_HEIGHT = 7;
 
 	private LightTemple() {
