@@ -19,7 +19,8 @@
       "com.steelandblood.test.MarujoClientTest",
       "com.steelandblood.test.BigornaClientTest",
       "com.steelandblood.test.CasteloClientTest",
-      "com.steelandblood.test.AtelieClientTest"
+      "com.steelandblood.test.AtelieClientTest",
+      "com.steelandblood.test.EngrenagemClientTest"
     ]
   }
 }

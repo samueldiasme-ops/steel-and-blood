@@ -5,7 +5,6 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.HumanoidModel;
@@ -150,7 +149,7 @@ public final class CogLayer<M extends HumanoidModel<AvatarRenderState>> extends 
 	}
 
 	/** Ícone do que está nas costas, ao lado da barra de itens. */
-	static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	static void hud(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
 
 		if (client.player == null || BossCutscene.active()) {
