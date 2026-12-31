@@ -1173,16 +1173,16 @@
   "capanga_dor": {
     "subtitle": "subtitles.sab.capanga_dor",
     "sounds": [
-      "sab:capanga/dorT",
-      "sab:capanga/dorC"
+      "sab:capanga/dort",
+      "sab:capanga/dorc"
     ]
   },
   "capanga_morte": {
     "subtitle": "subtitles.sab.capanga_morte",
     "sounds": [
-      "sab:capanga/morreT",
-      "sab:capanga/morreA",
-      "sab:capanga/morreC"
+      "sab:capanga/morret",
+      "sab:capanga/morrea",
+      "sab:capanga/morrec"
     ]
   },
   "templo_espelho": {

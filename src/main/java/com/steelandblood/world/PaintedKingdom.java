@@ -199,6 +199,7 @@ public final class PaintedKingdom {
 		LakeSpawner.tick(level);
 		Morning.tick(level);
 		Storm.tick(level);
+		DesertSun.tick(level);
 		BossDrawings.tick(level);
 
 		if (server.getTickCount() % 4 != 0) {

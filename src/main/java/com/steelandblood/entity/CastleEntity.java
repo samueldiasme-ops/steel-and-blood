@@ -1417,6 +1417,7 @@ public class CastleEntity extends AnimatedMob implements FilmedBoss {
 			reward(level);
 			CastleArena.wall(level, anchor(), false);
 			CastleArena.openGate(level, anchor());
+			com.steelandblood.world.DesertSun.set(level, true);
 
 			for (ServerPlayer player : level.players()) {
 				if (player.position().distanceTo(home()) < 60 && !player.isSpectator()) {

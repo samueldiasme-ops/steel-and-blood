@@ -281,7 +281,7 @@ public class CastleRenderer extends EntityRenderer<CastleEntity, CastleRenderer.
 			Flat.rect(consumer, entry, -half, -tall, half, tall, 0.01, 0xFFFCF4DE);
 
 			for (Vector3f tip : tips) {
-				float root = Math.clamp(tip.x * 0.6F, -half + 0.3F, half - 0.3F);
+				float root = Math.clamp(tip.x * 0.6F, -Math.max(0, half - 0.3F), Math.max(0, half - 0.3F));
 				Vector3f end = new Vector3f(tip.x, tip.y + 0.12F, tip.z);
 				Flat.triangle(consumer, entry, new Vector3f(root - 0.26F, -tall, 0), new Vector3f(root + 0.26F, -tall, 0), end, 0xFF2A1A0E);
 				Vector3f inner = new Vector3f(root + (end.x - root) * 0.82F, -tall + (end.y + tall) * 0.82F, end.z * 0.82F + 0.02F);

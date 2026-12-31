@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
+import com.steelandblood.world.DesertSun;
 import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
 import com.steelandblood.world.ForgeCave;
@@ -46,6 +47,7 @@ public class SteelAndBlood implements ModInitializer {
 		com.steelandblood.world.PainterVillage.initialize();
 		Morning.initialize();
 		Storm.initialize();
+		DesertSun.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player

@@ -171,6 +171,13 @@ final class PaintedMap {
 
 	private static final int LAKE = 4;
 
+	/** Posição das Areias Vazias na lista de biomas da dimensão. */
+	private static final int DESERT = 3;
+
+	boolean isDesert(int x, int z) {
+		return biome(x >> 2, z >> 2) == DESERT;
+	}
+
 	boolean isLake(int x, int z) {
 		return biome(x >> 2, z >> 2) == LAKE;
 	}

@@ -405,5 +405,9 @@
   "mei.sab.explica.8": "I grew up. I thought dreams were for children, took the eraser and rubbed out the whole city.",
   "mei.sab.explica.9": "You can erase a drawing. Not the longing.",
   "mei.sab.explica.10": "I still have to tell you who rules the fears. But that I will tell at the Peaks, once I find the courage.",
-  "mei.sab.explica.11": "Leave the little castle standing, please. This time, I will come back."
+  "mei.sab.explica.11": "Leave the little castle standing, please. This time, I will come back.",
+  "death.attack.sab.sol": "%1$s melted under the sun of the Empty Sands",
+  "death.attack.sab.sol.player": "%1$s melted under the sun of the Empty Sands",
+  "biome.sab.areias.sol": "The midday sun burns",
+  "biome.sab.areias.brisa": "The day moves again"
 }

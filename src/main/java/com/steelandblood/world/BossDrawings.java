@@ -155,7 +155,10 @@ public final class BossDrawings {
 				Storm.gather(level);
 			}
 			case JAMES -> KeeperArena.place(level, arena);
-			case CASTELO -> CastleArena.place(level, arena);
+			case CASTELO -> {
+				CastleArena.place(level, arena);
+				DesertSun.set(level, false);
+			}
 		}
 
 		level.setBlock(pos, state.setValue(BossDrawingBlock.FULL, false), Block.UPDATE_ALL);

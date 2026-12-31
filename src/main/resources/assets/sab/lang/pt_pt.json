@@ -405,5 +405,9 @@
   "mei.sab.explica.8": "Eu cresci. Achei que sonho era coisa de criança, peguei a borracha e apaguei a cidade inteira.",
   "mei.sab.explica.9": "Só que dá para apagar um desenho. Saudade, não.",
   "mei.sab.explica.10": "Ainda falta contar quem manda nos medos. Mas isso eu conto nos Picos, quando criar coragem.",
-  "mei.sab.explica.11": "Deixe o castelinho de pé, por favor. Desta vez, eu volto."
+  "mei.sab.explica.11": "Deixe o castelinho de pé, por favor. Desta vez, eu volto.",
+  "death.attack.sab.sol": "%1$s derreteu no sol das Areias Vazias",
+  "death.attack.sab.sol.player": "%1$s derreteu no sol das Areias Vazias",
+  "biome.sab.areias.sol": "O sol do meio-dia queima",
+  "biome.sab.areias.brisa": "O dia voltou a andar"
 }
