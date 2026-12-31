@@ -42,9 +42,9 @@ public final class AccessorySlot extends AbstractWidget {
 	static void initialize() {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof InventoryScreen inventory) {
-				Screens.getWidgets(screen).add(new AccessorySlot(inventory, 76, 7));
+				Screens.getWidgets(screen).add(0, new AccessorySlot(inventory, 76, 7));
 			} else if (screen instanceof CreativeModeInventoryScreen creative) {
-				Screens.getWidgets(screen).add(new AccessorySlot(creative, 126, 19));
+				Screens.getWidgets(screen).add(0, new AccessorySlot(creative, 126, 19));
 			}
 
 			if (screen instanceof AbstractContainerScreen<?> container) {

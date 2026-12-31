@@ -317,6 +317,12 @@ public class AtelieClientTest implements FabricClientGameTest {
 		cursor(at[0], at[1]);
 		context.waitTicks(4);
 		photo("d2-inventario");
+		context.runOnClient(client -> {
+			double mx = client.mouseHandler.xpos() / client.getWindow().getGuiScale();
+			double my = client.mouseHandler.ypos() / client.getWindow().getGuiScale();
+			log("mouse " + mx + " " + my + " " + client.getLastInputType());
+			client.gui.screen().children().stream().filter(child -> child.isMouseOver(mx, my)).forEach(child -> log("embaixo " + child.getClass().getName()));
+		});
 		context.getInput().pressMouse(LEFT);
 		context.waitTicks(6);
 		check("o clique tira o boné", server.computeOnServer(s -> hat(s).isEmpty() && player(s).inventoryMenu.getCarried().is(ModItems.HATS.get(8))), "mouse");
@@ -352,7 +358,8 @@ public class AtelieClientTest implements FabricClientGameTest {
 		check("e antes da areia ainda não queima", health() == 20, "vida " + health());
 		context.waitTicks(90);
 		photo("e1-aviso");
-		tp(200, 74, 690, 90, -4);
+		int ground = server.computeOnServer(s -> player(s).level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 200, 690));
+		tp(200, ground, 690, 90, -4);
 		context.waitTicks(60);
 		restore();
 		context.waitTicks(100);
@@ -394,7 +401,17 @@ public class AtelieClientTest implements FabricClientGameTest {
 		});
 		context.getInput().pressKey(options -> options.keyInventory);
 		context.waitTicks(10);
+		double[] corner = context.computeOnClient(client -> new double[] { (client.getWindow().getGuiScaledWidth() - 195) / 2,
+				(client.getWindow().getGuiScaledHeight() - 136) / 2 });
+		clickAt(corner[0] + 182, corner[1] + 145);
+		context.waitTicks(4);
+		cursor(corner[0] + 20, corner[1] - 40);
+		context.waitTicks(4);
 		photo("g1-criativo");
+		clickAt(corner[0] + 135, corner[1] + 28);
+		context.waitTicks(4);
+		check("no criativo o clique devolve o chapéu para a bolsa", server.computeOnServer(s -> hat(s).isEmpty()
+				&& player(s).getInventory().contains(new ItemStack(ModItems.HATS.get(9)))), "criativo");
 		context.setScreen(() -> null);
 	}
 }
