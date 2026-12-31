@@ -509,5 +509,10 @@
   "message.sab.torre.voltou": "As mãos trouxeram você de volta ao abajur",
   "message.sab.torre.comeco": "As mãos trouxeram você de volta ao começo",
   "message.sab.torre.topo": "Segure o botão na manivela da caixinha de música",
-  "message.sab.torre.desceu": "Você desceu da torre"
+  "message.sab.torre.desceu": "Você desceu da torre",
+  "subtitles.sab.torre_domino": "Dominó tomba",
+  "subtitles.sab.torre_range": "Manivela emperrada",
+  "subtitles.sab.torre_acorda": "Caixinha de música acorda",
+  "scene.sab.torre": "O Móbile do Berço",
+  "scene.sab.torre.place": "Gire a manivela no topo"
 }

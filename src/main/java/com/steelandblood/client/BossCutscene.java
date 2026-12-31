@@ -149,7 +149,7 @@ public final class BossCutscene {
 	}
 
 	public static boolean active() {
-		return showing != null;
+		return showing != null || ToyScene.time(0) >= 0;
 	}
 
 	/** Preso nas mãos ou na boca da Cama Andante: não é montaria, então nada de vida nem de aviso para descer. */
@@ -205,6 +205,10 @@ public final class BossCutscene {
 	public static Shot shot(float partial) {
 		Entity boss = showing;
 
+		if (boss == null && ToyScene.time(partial) >= 0) {
+			return ToyScene.shot(partial);
+		}
+
 		if (boss == null || boss.isRemoved()) {
 			return null;
 		}
@@ -238,7 +242,33 @@ public final class BossCutscene {
 		return new Vec3(Math.sin(time * 5.3), Math.sin(time * 6.7 + 1), Math.sin(time * 4.9 + 2)).scale(power);
 	}
 
+	private static final Film TOYS = new Film(1, null, null, null, null, 0, 0, 92, 142, "scene.sab.torre", "scene.sab.torre.place", null, 0, 0, 0x5FA8DC, 0xFFE27A);
+
+	/** As cenas da torre de brinquedos: as mesmas barras e, na apresentação, o nome dela. */
+	private static void toys(GuiGraphicsExtractor graphics) {
+		Minecraft client = Minecraft.getInstance();
+		float time = ToyScene.time(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+
+		if (time < 0) {
+			return;
+		}
+
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		int bar = Math.round(height * 0.09F * Math.clamp(Math.min(time / 8, (ToyScene.length() - time) / 6), 0.0F, 1.0F));
+		graphics.fill(0, 0, width, bar, 0xFF000000);
+		graphics.fill(0, height - bar, width, height, 0xFF000000);
+
+		if (ToyScene.isIntro()) {
+			title(graphics, client, TOYS, time);
+		}
+	}
+
 	private static void draw(GuiGraphicsExtractor graphics) {
+		if (showing == null) {
+			toys(graphics);
+		}
+
 		if (!(showing instanceof FilmedBoss boss)) {
 			return;
 		}

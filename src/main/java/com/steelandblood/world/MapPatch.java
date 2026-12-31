@@ -47,7 +47,9 @@ public final class MapPatch extends SavedData {
 		/** A máquina do portão do Ferreiro e os apoios das engrenagens. */
 		COGS("remendo4", "remendo_4"),
 		/** A torre de brinquedos ao lado do tapete da Cama Andante. */
-		TOYS("remendo5", "remendo_5");
+		TOYS("remendo5", "remendo_5"),
+		/** O percurso mais difícil da mesma torre. */
+		HARD("remendo6", "remendo_6");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -157,7 +159,9 @@ public final class MapPatch extends SavedData {
 
 	/** A torre de brinquedos já está inteira neste mundo? */
 	static boolean isTowerReady(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(Change.TOYS.type).done.contains(key(ChunkPos.containing(ToyTower.origin())));
+		long middle = key(ChunkPos.containing(ToyTower.origin()));
+		return level.getDataStorage().computeIfAbsent(Change.TOYS.type).done.contains(middle)
+				&& cells(Change.HARD).keySet().stream().allMatch(chunk -> level.getDataStorage().computeIfAbsent(Change.HARD.type).done.contains(key(chunk)));
 	}
 
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
@@ -216,7 +220,7 @@ public final class MapPatch extends SavedData {
 
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
 	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
-		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS) {
+		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD) {
 			return true;
 		}
 
@@ -261,7 +265,7 @@ public final class MapPatch extends SavedData {
 			}
 		}
 
-		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS) {
+		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD) {
 			signs(level, map, set, chunk);
 			return;
 		}
