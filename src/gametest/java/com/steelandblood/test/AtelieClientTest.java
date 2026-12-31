@@ -372,6 +372,16 @@ public class AtelieClientTest implements FabricClientGameTest {
 		restore();
 		context.waitTicks(80);
 		check("na sombra não queima", health() == 20, "vida " + health());
+		server.runOnServer(s -> player(s).level().removeBlock(player(s).blockPosition().above(4), false));
+		server.runCommand("execute as @p at @s run sab brisa");
+		restore();
+		context.waitTicks(80);
+		check("com o chefe derrotado, sem chapéu, não queima", health() == 20, "vida " + health());
+		photo("e3-brisa");
+		server.runCommand("execute as @p at @s run sab sol");
+		restore();
+		context.waitTicks(60);
+		check("chefe chamado de volta, o sol volta", health() < 20, "vida " + health());
 	}
 
 	private void hats() {
