@@ -10,11 +10,13 @@ import net.minecraft.server.level.ServerPlayer;
 import com.steelandblood.world.BossAreas;
 import com.steelandblood.world.ForgeArena;
 import com.steelandblood.world.ForgeCave;
+import com.steelandblood.world.LightTemple;
 import com.steelandblood.world.MeiCalls;
 import com.steelandblood.world.Morning;
 import com.steelandblood.world.Storm;
 import com.steelandblood.world.PaintedKingdom;
 import com.steelandblood.block.ModBlocks;
+import com.steelandblood.entity.CastleEntity;
 import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.entity.OctopusEntity;
@@ -39,6 +41,7 @@ public class SteelAndBlood implements ModInitializer {
 		BossAreas.initialize();
 		MeiCalls.initialize();
 		PaintedKingdom.initialize();
+		LightTemple.initialize();
 		com.steelandblood.world.DreamPaintings.initialize();
 		com.steelandblood.world.PainterVillage.initialize();
 		Morning.initialize();
@@ -47,6 +50,6 @@ public class SteelAndBlood implements ModInitializer {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
 						&& (FerreiroEntity.isWatching(player) || WalkingBedEntity.isWatching(player)
-								|| OctopusEntity.isWatching(player))));
+								|| OctopusEntity.isWatching(player) || CastleEntity.isWatching(player))));
 	}
 }

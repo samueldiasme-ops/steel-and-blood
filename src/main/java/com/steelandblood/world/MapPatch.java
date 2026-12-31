@@ -35,14 +35,27 @@ import com.steelandblood.entity.ModEntities;
  */
 public final class MapPatch extends SavedData {
 	private static final Codec<MapPatch> CODEC = Codec.LONG.listOf().xmap(MapPatch::new, patch -> new ArrayList<>(patch.done));
-	private static final SavedDataType<MapPatch> TYPE =
-			new SavedDataType<>(SteelAndBlood.id("remendo_1"), () -> new MapPatch(List.of()), CODEC, null);
+
+	/** Uma mudança no mapa: o arquivo com os blocos dela e o que cada mundo já refez. */
+	private enum Change {
+		/** Lago e caverna do Ferreiro. */
+		LAKE("remendo", "remendo_1"),
+		/** Arena do Castelo Esquecido e Templo da Luz. */
+		SAND("remendo2", "remendo_2");
+
+		private final String file;
+		private final SavedDataType<MapPatch> type;
+		/** Blocos que mudaram em cada chunk: y * 256 + z * 16 + x. */
+		private Map<ChunkPos, BitSet> cells;
+
+		Change(String file, String saved) {
+			this.file = file;
+			type = new SavedDataType<>(SteelAndBlood.id(saved), () -> new MapPatch(List.of()), CODEC, null);
+		}
+	}
 	private static final BlockPos OLD_KEEPER = new BlockPos(684, 65, 231);
 	private static final BlockPos[] OLD_DRAWINGS = { new BlockPos(689, 65, 209), new BlockPos(690, 66, 249) };
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-
-	/** Blocos que mudaram em cada chunk: y * 256 + z * 16 + x. */
-	private static Map<ChunkPos, BitSet> cells;
 
 	private final LongOpenHashSet done;
 
@@ -50,11 +63,11 @@ public final class MapPatch extends SavedData {
 		this.done = new LongOpenHashSet(done);
 	}
 
-	private static Map<ChunkPos, BitSet> cells() {
-		if (cells == null) {
+	private static Map<ChunkPos, BitSet> cells(Change change) {
+		if (change.cells == null) {
 			Map<ChunkPos, BitSet> map = new LinkedHashMap<>();
 
-			try (InputStream raw = MapPatch.class.getResourceAsStream("/sab_mapa/remendo.bin.gz");
+			try (InputStream raw = MapPatch.class.getResourceAsStream("/sab_mapa/" + change.file + ".bin.gz");
 					DataInputStream in = new DataInputStream(new GZIPInputStream(raw))) {
 				for (int n = in.readInt(); n > 0; n--) {
 					ChunkPos chunk = new ChunkPos(in.readShort(), in.readShort());
@@ -74,10 +87,10 @@ public final class MapPatch extends SavedData {
 				throw new UncheckedIOException(e);
 			}
 
-			cells = map;
+			change.cells = map;
 		}
 
-		return cells;
+		return change.cells;
 	}
 
 	private static long key(ChunkPos chunk) {
@@ -87,28 +100,40 @@ public final class MapPatch extends SavedData {
 	static void initialize() {
 		// chunk que nasce agora já vem certo do mapa
 		ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
-			if (level.dimension() == PaintedKingdom.LEVEL && cells().containsKey(chunk.getPos())) {
-				mark(level, chunk.getPos());
+			if (level.dimension() == PaintedKingdom.LEVEL) {
+				for (Change change : Change.values()) {
+					if (cells(change).containsKey(chunk.getPos())) {
+						mark(level, change, chunk.getPos());
+					}
+				}
 			}
 		});
 	}
 
-	/** Só para os testes: finge que este mundo é de antes da mudança. */
+	/** Só para os testes: finge que este mundo é de antes das mudanças. */
 	public static void forget(ServerLevel level) {
-		MapPatch patch = level.getDataStorage().computeIfAbsent(TYPE);
-		patch.done.clear();
-		patch.setDirty();
+		for (Change change : Change.values()) {
+			MapPatch patch = level.getDataStorage().computeIfAbsent(change.type);
+			patch.done.clear();
+			patch.setDirty();
+		}
 	}
 
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
 	public static int pending(ServerLevel level) {
-		MapPatch patch = level.getDataStorage().computeIfAbsent(TYPE);
-		return (int) cells().keySet().stream().filter(chunk -> !patch.done.contains(key(chunk))
-				&& level.isPositionEntityTicking(chunk.getMiddleBlockPosition(64))).count();
+		int count = 0;
+
+		for (Change change : Change.values()) {
+			MapPatch patch = level.getDataStorage().computeIfAbsent(change.type);
+			count += (int) cells(change).keySet().stream().filter(chunk -> !patch.done.contains(key(chunk))
+					&& level.isPositionEntityTicking(chunk.getMiddleBlockPosition(64))).count();
+		}
+
+		return count;
 	}
 
-	private static void mark(ServerLevel level, ChunkPos chunk) {
-		MapPatch patch = level.getDataStorage().computeIfAbsent(TYPE);
+	private static void mark(ServerLevel level, Change change, ChunkPos chunk) {
+		MapPatch patch = level.getDataStorage().computeIfAbsent(change.type);
 
 		if (patch.done.add(key(chunk))) {
 			patch.setDirty();
@@ -116,24 +141,30 @@ public final class MapPatch extends SavedData {
 	}
 
 	static void tick(ServerLevel level) {
-		MapPatch patch = level.getDataStorage().computeIfAbsent(TYPE);
-
 		if (level.getGameTime() % 20 == 0) {
 			BlockPos home = PaintedMap.get().point("faroleiro");
 			level.getEntities(ModEntities.KEEPER, keeper -> keeper.anchor().equals(OLD_KEEPER) && !home.equals(OLD_KEEPER))
 					.forEach(Entity::discard);
 		}
 
-		if (patch.done.size() >= cells().size() || level.getGameTime() % 2 != 0) {
+		if (level.getGameTime() % 2 != 0) {
 			return;
 		}
 
-		for (ChunkPos chunk : cells().keySet()) {
-			if (!patch.done.contains(key(chunk)) && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null
-					&& patch.isTurn(level, chunk)) {
-				repaint(level, chunk);
-				mark(level, chunk);
-				return;
+		for (Change change : Change.values()) {
+			MapPatch patch = level.getDataStorage().computeIfAbsent(change.type);
+
+			if (patch.done.size() >= cells(change).size()) {
+				continue;
+			}
+
+			for (ChunkPos chunk : cells(change).keySet()) {
+				if (!patch.done.contains(key(chunk)) && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null
+						&& patch.isTurn(level, change, chunk)) {
+					repaint(level, change, chunk);
+					mark(level, change, chunk);
+					return;
+				}
 			}
 		}
 	}
@@ -143,18 +174,24 @@ public final class MapPatch extends SavedData {
 	}
 
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
-	private boolean isTurn(ServerLevel level, ChunkPos chunk) {
+	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
 		PaintedMap map = PaintedMap.get();
 
-		if (!holds(chunk, map.point("polvo")) && !holds(chunk, map.point("faroleiro"))) {
+		boolean middle = change == Change.LAKE ? holds(chunk, map.point("polvo")) || holds(chunk, map.point("faroleiro"))
+				: holds(chunk, map.point("castelo")) || holds(chunk, map.point("templo"));
+
+		if (!middle) {
 			return true;
 		}
 
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
+		int reach = change == Change.LAKE ? 1 : 3;
+
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
 				ChunkPos near = new ChunkPos(chunk.x() + dx, chunk.z() + dz);
 
-				if ((dx != 0 || dz != 0) && cells().containsKey(near) && !done.contains(key(near))) {
+				if ((dx != 0 || dz != 0) && cells(change).containsKey(near) && !done.contains(key(near))
+						&& !holds(near, map.point("templo"))) {
 					return false;
 				}
 			}
@@ -163,8 +200,8 @@ public final class MapPatch extends SavedData {
 		return level.isPositionEntityTicking(chunk.getMiddleBlockPosition(64));
 	}
 
-	private static void repaint(ServerLevel level, ChunkPos chunk) {
-		BitSet set = cells().get(chunk);
+	private static void repaint(ServerLevel level, Change change, ChunkPos chunk) {
+		BitSet set = cells(change).get(chunk);
 		BlockState[] fresh = new BlockState[PaintedMap.HEIGHT * 256];
 		PaintedMap map = PaintedMap.get();
 		map.paint(chunk.x(), chunk.z(), level.getSeed(), (x, y, z, state) -> fresh[y << 8 | z << 4 | x] = state);
@@ -179,6 +216,20 @@ public final class MapPatch extends SavedData {
 			}
 		}
 
+		if (change == Change.SAND) {
+			signs(level, map, set, chunk);
+
+			if (holds(chunk, map.point("castelo"))) {
+				CastleArena.place(level, map.point("castelo"));
+			}
+
+			if (holds(chunk, map.point("templo"))) {
+				LightTemple.place(level, map.point("templo"), PaintedKingdom.templeVariant(level));
+			}
+
+			return;
+		}
+
 		for (BlockPos old : OLD_DRAWINGS) {
 			if (holds(chunk, old)) {
 				for (BlockPos part : new BlockPos[] { old.above(), old }) {
@@ -189,11 +240,7 @@ public final class MapPatch extends SavedData {
 			}
 		}
 
-		for (PaintedMap.Note note : map.notes("placa")) {
-			if (holds(chunk, note.pos()) && set.get(note.pos().getY() << 8 | (note.pos().getZ() & 15) << 4 | note.pos().getX() & 15)) {
-				ForgeCave.writeSign(level, note.pos(), note.rest().split("\\|", -1));
-			}
-		}
+		signs(level, map, set, chunk);
 
 		if (holds(chunk, map.point("polvo"))) {
 			DrainArena.place(level, map.point("polvo"));
@@ -202,6 +249,14 @@ public final class MapPatch extends SavedData {
 		if (holds(chunk, map.point("faroleiro"))) {
 			BossAreas.removeCentered(level, OLD_KEEPER);
 			KeeperArena.place(level, map.point("faroleiro"));
+		}
+	}
+
+	private static void signs(ServerLevel level, PaintedMap map, BitSet set, ChunkPos chunk) {
+		for (PaintedMap.Note note : map.notes("placa")) {
+			if (holds(chunk, note.pos()) && set.get(note.pos().getY() << 8 | (note.pos().getZ() & 15) << 4 | note.pos().getX() & 15)) {
+				ForgeCave.writeSign(level, note.pos(), note.rest().split("\\|", -1));
+			}
 		}
 	}
 }

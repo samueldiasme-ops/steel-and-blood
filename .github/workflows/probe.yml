@@ -5,40 +5,12 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: |
-          set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          echo "=== INICIO"
-          p net.minecraft.client.renderer.SubmitNodeCollector
-          p net.minecraft.client.renderer.OrderedSubmitNodeCollector
-          p net.minecraft.client.renderer.entity.state.EntityRenderState
-          p net.minecraft.client.renderer.state.level.CameraRenderState
-          p net.minecraft.client.renderer.entity.EntityRenderer
-          p net.minecraft.client.gui.Font "width|split|DisplayMode|draw" 40
-          p 'net.minecraft.client.gui.Font$DisplayMode'
-          p net.minecraft.client.renderer.rendertype.RenderTypes "RenderType " 120
-          p net.minecraft.world.entity.Entity "getDimensions|refreshDimensions|interact|isPickable|isAttackable|skipAttack|getPickRadius|canBeHitBy|discard|move\(|noPhysics|setInvisible|isInvulnerable|syncVelocity|getViewYRot|hurtServer|hurtClient|canBeCollidedWith" 60
-          p net.minecraft.world.entity.EntityDimensions "scalable|fixed"
-          p net.minecraft.world.entity.player.Player "attack|entityInteractionRange|isWithinEntity|sweep" 30
-          p net.minecraft.world.entity.LivingEntity "getDefaultDimensions|knockback|hurtServer|die\(|tickDeath|isBlocking|setHealth|isPushable|doPush|push" 40
-          p net.fabricmc.fabric.api.event.player.UseBlockCallback
-          p net.fabricmc.fabric.api.event.player.UseEntityCallback
-          p net.minecraft.world.entity.PathfinderMob
-          p net.minecraft.world.entity.ai.navigation.PathNavigation "moveTo|stop|isDone" 20
-          p net.minecraft.world.phys.shapes.Shapes "static" 20
-          p net.minecraft.world.level.block.BarrierBlock
-          p net.minecraft.world.level.block.Blocks "SAND|BARRIER|GOLD|STAINED_GLASS|WHITE_CONC" 60
-          p net.minecraft.world.effect.MobEffects "static" 50
-          p net.minecraft.world.item.Item "InteractionResult|appendHover|TooltipContext" 20
-          p net.minecraft.client.renderer.texture.OverlayTexture "static" 10
-          p net.minecraft.network.syncher.EntityDataSerializers "static" 50
-          echo "=== FIM"
+      - run: ./gradlew build > b.log 2>&1; r=$?; grep -E 'error:|warning: \[|BUILD|\^|java:' b.log | head -300; exit $r
+        shell: bash {0}

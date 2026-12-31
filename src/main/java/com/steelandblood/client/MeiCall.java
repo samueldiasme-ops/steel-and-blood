@@ -35,6 +35,7 @@ public final class MeiCall {
 	private static final int LEFT = 8;
 	private static final int TOP = 8;
 	private static final int SLIDE = 10;
+	private static final int ROWS = 5;
 
 	private static final class Voice extends AbstractTickableSoundInstance {
 		private int leaving = -1;
@@ -201,18 +202,24 @@ public final class MeiCall {
 		graphics.blit(texture(sheet), x + 7, y + 7, x + 7 + PICTURE_WIDTH / 2, y + 7 + PICTURE_HEIGHT / 2, u,
 				u + PICTURE_WIDTH / 1024.0F, v, v + PICTURE_HEIGHT / 1024.0F);
 		graphics.fill(x + 7, y + 79, x + WIDTH - 7, y + 90, 0xFF463014);
-		graphics.text(client.font, Component.translatable("mei.sab.name"), x + 10, y + 81, 0xFFFFDC6E, true);
+		graphics.text(client.font, Component.translatable(name.equals(MeiCalls.CONFESSION) ? "mei.sab.name.real" : "mei.sab.name"), x + 10, y + 81, 0xFFFFDC6E, true);
 
 		// quebra as linhas pela frase inteira, para as palavras não pularem enquanto aparecem
 		String text = Component.translatable("mei.sab." + name + "." + lines[mark]).getString();
 		int left = Math.round(text.length() * shown[mark] / 255.0F);
-		int row = y + 93;
+		int row = 0;
 
 		for (FormattedText part : client.font.splitIgnoringLanguage(FormattedText.of(text), WIDTH - 18)) {
 			String line = part.getString(999);
-			graphics.text(client.font, line.substring(0, Math.clamp(left, 0, line.length())), x + 9, row, 0xFFF0ECE4, true);
+
+			// fala comprida: as linhas novas começam no alto do quadro outra vez
+			if (row > 0 && row % ROWS == 0 && left > 0) {
+				graphics.fill(x + 7, y + 91, x + WIDTH - 7, y + HEIGHT - 7, 0xFF120E1A);
+			}
+
+			graphics.text(client.font, line.substring(0, Math.clamp(left, 0, line.length())), x + 9, y + 93 + row % ROWS * 10, 0xFFF0ECE4, true);
 			left -= line.length() + 1;
-			row += 10;
+			row++;
 		}
 	}
 }

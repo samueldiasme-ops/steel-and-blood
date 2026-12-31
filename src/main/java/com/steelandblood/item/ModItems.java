@@ -54,6 +54,12 @@ public class ModItems {
 	public static final Item STORM_UMBRELLA = register("storm_umbrella", Item::new,
 			new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("umbrella")));
 
+	// Itens do Castelo Esquecido: a bandeira é a peça da espada; o baldinho ergue uma redoma de areia
+	public static final Item CASTLE_FLAG = register("castle_flag", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("piece")));
+	public static final Item SAND_BUCKET = register("sand_bucket", SandBucketItem::new,
+			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("sand_bucket")));
+
 	private static ItemLore lore(String... lines) {
 		return new ItemLore(java.util.Arrays.stream(lines).map(line -> (Component) Component.translatable("tooltip.sab." + line)
 				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))).toList());
@@ -143,9 +149,11 @@ public class ModItems {
 					tab.accept(FORGE_EYE);
 					tab.accept(TEDDY_BUTTON);
 					tab.accept(DRAIN_PLUG);
+					tab.accept(CASTLE_FLAG);
 				});
 		PatchworkBlanketItem.initialize();
 		LakeItems.initialize();
+		SandBucketItem.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);
@@ -157,6 +165,7 @@ public class ModItems {
 			tab.accept(KEEPER_LANTERN);
 			tab.accept(DRAIN_CHAIN);
 			tab.accept(STORM_UMBRELLA);
+			tab.accept(SAND_BUCKET);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(tab -> {
 			tab.accept(ONIRITA_SWORD);

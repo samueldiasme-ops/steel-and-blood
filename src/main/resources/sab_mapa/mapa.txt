@@ -352,3 +352,7 @@ ente bigorninha 556.5 94 640.5 0
 placa 684 66 281|Cuidado com|a luz dele.|Pedra segura,|mas nao dura
 placa 696 65 213|O RALO|Nao puxe|a tampa|
 ente minecraft:sheep 653.5 70 272.5 290
+castelo 70 72 736
+templo 122 72 747
+placa 159 72 741|TEMPLO DA LUZ|Acenda os tres|selos de uma vez|
+placa 134 72 671|O castelo|dorme atras|do templo|
