@@ -148,6 +148,7 @@ public class AjustesClientTest implements FabricClientGameTest {
 	private void oldWorld() {
 		server.runCommand("execute as @p run sab quadro");
 		context.waitTicks(40);
+		server.runCommand("sab torre abrir");
 		server.runCommand("gamemode spectator @p");
 		server.runCommand("execute in sab:quadro run tp @p 695 90 235 180 40");
 		context.waitTicks(260);

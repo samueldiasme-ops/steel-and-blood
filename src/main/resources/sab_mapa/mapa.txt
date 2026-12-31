@@ -365,3 +365,6 @@ engrenagem 689 58 565 1
 engrenagem 735 53 565 2
 engrenagem 698 47 650 3
 placa 773 41 693|MAQUINA|Faltam pecas.|Procure nas salas|da caverna
+torre 176 69 178
+placa 161 69 188|O MOBILE|Suba ate o topo|e gire|a manivela
+placa 138 69 182|BERCO FECHADO|A cancao no alto|da torre|abre a cerca
