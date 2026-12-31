@@ -355,8 +355,8 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		go("recuo no balanço", t -> toy(ToyEntity.SWING, 0, t).add(0, 0, -1.05), 0.4);
 
-		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 8).x - toy(ToyEntity.SWING, 1, 8).x) > 1; i++) {
-			aim(toy(ToyEntity.SWING, 1, 8));
+		for (int i = 0; i < 130 && Math.abs(toy(ToyEntity.SWING, 0, 4).x - toy(ToyEntity.SWING, 1, 18).x) > 0.8; i++) {
+			aim(toy(ToyEntity.SWING, 1, 18));
 			tick();
 		}
 

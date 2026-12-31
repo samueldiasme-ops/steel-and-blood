@@ -40,7 +40,7 @@ public class ToyEntity extends Entity {
 	/** Uma volta do carrossel em 12 segundos. */
 	private static final int LAP = 240;
 	private static final double SWAY = 3.5;
-	private static final int SWAY_LAP = 100;
+	private static final int SWAY_LAP = 120;
 	/** O móbile balança 14 graus para cada lado, em 10 segundos. */
 	private static final double ROCK = 14;
 	private static final int ROCK_LAP = 200;
