@@ -472,8 +472,16 @@ public class LakeClientTest implements FabricClientGameTest {
 		photo("p06-luta");
 
 		// veneno: só na água
-		stageOcto(15, false);
-		context.waitTicks(30);
+		// se uma tábua estiver passando ali, ele cai em cima dela e não na água: tenta de novo
+		for (int i = 0; i < 5; i++) {
+			stageOcto(15, false);
+			context.waitTicks(30);
+
+			if (server.computeOnServer(s -> player(s).isInWater())) {
+				break;
+			}
+		}
+
 		photo("p06b-veneno");
 		server.runOnServer(s -> System.out.println("SABTEST bioma no ralo " + player(s).level().getBiome(DRAIN.offset(12, -1, 0)).getRegisteredName()));
 		boolean venom = server.computeOnServer(s -> {
