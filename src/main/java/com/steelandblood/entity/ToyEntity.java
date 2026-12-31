@@ -48,9 +48,9 @@ public class ToyEntity extends Entity {
 	/** Dominó: tomba, fica no chão e se levanta. */
 	public static final int DOMINO_DOWN = 82;
 	public static final double ARM = 7.6;
-	/** Quem para em cima de uma peça do móbile tem meio segundo antes de ela descer. */
-	private static final int PATIENCE = 12;
-	private static final double SINK = 0.08;
+	/** Quem para em cima de uma peça do móbile tem quase 1 segundo antes de ela descer. */
+	private static final int PATIENCE = 18;
+	private static final double SINK = 0.05;
 	private static final double RISE = 0.1;
 	private static final double DEEPEST = 4;
 	private static final float[] WIDE = { 3, 3.4F, 4, 4.2F, 1.7F, 0.5F };

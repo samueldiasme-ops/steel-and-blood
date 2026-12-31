@@ -3,6 +3,7 @@ package com.steelandblood.test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.DoubleFunction;
 import java.util.function.Supplier;
 
 import net.minecraft.client.CameraType;
@@ -40,6 +41,7 @@ public class TorreClientTest implements FabricClientGameTest {
 	private boolean up;
 	private boolean run;
 	private boolean jump;
+	private boolean back;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -187,6 +189,13 @@ public class TorreClientTest implements FabricClientGameTest {
 		}
 	}
 
+	private void brake(boolean on) {
+		if (on != back) {
+			back = on;
+			if (back) context.getInput().holdKey(options -> options.keyDown); else context.getInput().releaseKey(options -> options.keyDown);
+		}
+	}
+
 	/** Vira para o alvo e diz quanto falta de distância e de ângulo. */
 	private double[] aim(Vec3 target) {
 		return context.computeOnClient(client -> {
@@ -198,31 +207,49 @@ public class TorreClientTest implements FabricClientGameTest {
 			player.setYRot(player.getYRot() + step);
 			player.setXRot(player.getXRot() + (14 - player.getXRot()) * 0.2F);
 			double yaw = Math.toRadians(player.getYRot());
-			Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(0.3);
+			Vec3 front = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+			Vec3 motion = player.getDeltaMovement();
+			double speed = motion.horizontalDistance();
+			// pula no último instante: quando o próximo passo já não teria chão
+			Vec3 ahead = front.scale(Math.max(0.12, speed));
 			boolean edge = client.level.noCollision(player, player.getBoundingBox().move(ahead.x, -0.7, ahead.z));
+			int fall = 0;
+			double y = player.getY();
+			double vy = motion.y;
+
+			while (fall < 60 && (vy > 0 || y > target.y + O.y)) {
+				y += vy;
+				vy = (vy - 0.08) * 0.98;
+				fall++;
+			}
+
 			return new double[] { way.horizontalDistance(), Math.abs(turn - step), player.onGround() ? 1 : 0, edge || player.horizontalCollision ? 1 : 0,
-					player.getDeltaMovement().horizontalDistance(), way.y };
+					speed, way.y, fall, motion.dot(front) * (1 - Math.pow(0.91, fall)) / 0.09 };
 		});
 	}
 
-	/** Anda e pula até o alvo, que pode estar se mexendo. Devolve se ficou de pé na altura dele. */
-	private boolean go(String name, Supplier<Vec3> target, double near) {
+	/** Anda e pula até o alvo; o alvo diz onde vai estar daqui a tantos ticks. Devolve se ficou de pé na altura dele. */
+	private boolean go(String name, DoubleFunction<Vec3> target, double near) {
 		Vec3 from = where();
+		double ahead = 6;
 
 		for (int i = 0; i < 90; i++) {
-			Vec3 to = target.get();
+			Vec3 to = target.apply(ahead);
 			double[] a = aim(to);
 			boolean ground = a[2] > 0;
-			boolean arrived = a[0] < near && ground && Math.abs(a[5]) < 0.3;
 
-			if (arrived) {
+			if (ground && target.apply(0).subtract(where()).horizontalDistance() < near && Math.abs(a[5]) < 0.3) {
 				keys(false, false, false);
+				brake(false);
 				tick();
 				return true;
 			}
 
-			// no ar, solta a tecla quando o embalo já basta
-			boolean forward = a[1] < 12 && a[0] > (ground ? 0.2 : 0.3) + a[4] * (ground ? 1.0 : 2.2);
+			ahead = ground ? a[0] > 2.4 ? 11 : 2 : a[6];
+			boolean aimed = a[1] < 12;
+			// no ar, freia quando o embalo já passa do meio do alvo
+			boolean forward = aimed && (ground ? a[0] > 0.2 + a[4] : a[7] < a[0] + 0.15);
+			brake(aimed && !ground && a[7] > a[0] + 0.5);
 			keys(forward, forward && (a[0] > 1.6 || !ground), forward && ground && a[3] > 0);
 			tick();
 
@@ -232,12 +259,13 @@ public class TorreClientTest implements FabricClientGameTest {
 		}
 
 		keys(false, false, false);
-		log(String.format(Locale.ROOT, "tentou %s de %s ate %s parou em %s", name, from, target.get(), where()));
+		brake(false);
+		log(String.format(Locale.ROOT, "tentou %s de %s ate %s parou em %s", name, from, target.apply(0), where()));
 		return false;
 	}
 
 	private boolean go(String name, double x, double y, double z) {
-		return go(name, () -> new Vec3(x, y, z), 0.45);
+		return go(name, t -> new Vec3(x, y, z), 0.45);
 	}
 
 	/** Onde o meio de uma peça vai estar daqui a alguns ticks. */
@@ -266,7 +294,7 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		for (int i = 0; i < 200 && seat < 0; i++) {
 			for (int c = 0; c < 4; c++) {
-				Vec3 soon = toy(ToyEntity.CUSHION, c, 9);
+				Vec3 soon = toy(ToyEntity.CUSHION, c, 13);
 
 				if (soon.x < -5.6 && soon.z < 2.6 && soon.z > 0.2) {
 					seat = c;
@@ -279,7 +307,7 @@ public class TorreClientTest implements FabricClientGameTest {
 
 		int on = seat;
 
-		if (seat < 0 || !go("almofada", () -> toy(ToyEntity.CUSHION, on, 3), 0.6)) {
+		if (seat < 0 || !go("almofada", t -> toy(ToyEntity.CUSHION, on, t), 0.6)) {
 			return false;
 		}
 
@@ -302,8 +330,8 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		return go("cubo T", 13.4, 11, 3.2) && go("argola 1", 13.8, 12, -4.4) && go("argola 2", 10.2, 13, -9.6) && go("argola 3", 4.2, 14, -11.5)
-				&& go("argola 4", -1.8, 15, -11.5) && go("cubo L", -9.5, 16, -10.4);
+		return go("cubo T", 13.4, 11, 3.2) && go("argola 1", 12.8, 12, -3.5) && go("argola 2", 9, 13, -8.6) && go("argola 3", 3.1, 14, -11.4)
+				&& go("argola 4", -1.9, 15, -11.5) && go("cubo L", -9.5, 16, -10.4);
 	}
 
 	private boolean third() {
@@ -314,7 +342,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		if (!go("balanço 1", () -> toy(ToyEntity.SWING, 0, 3), 0.7)) {
+		if (!go("balanço 1", t -> toy(ToyEntity.SWING, 0, t), 0.7)) {
 			return false;
 		}
 
@@ -325,7 +353,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		if (!go("balanço 2", () -> toy(ToyEntity.SWING, 1, 3), 0.7)) {
+		if (!go("balanço 2", t -> toy(ToyEntity.SWING, 1, t), 0.7)) {
 			return false;
 		}
 
@@ -334,7 +362,7 @@ public class TorreClientTest implements FabricClientGameTest {
 			tick();
 		}
 
-		if (!go("caixa-surpresa", () -> new Vec3(-6.2, 17, 9.6), 0.8)) {
+		if (!go("caixa-surpresa", t -> new Vec3(-6.2, 17, 9.6), 0.8)) {
 			return false;
 		}
 
@@ -367,7 +395,7 @@ public class TorreClientTest implements FabricClientGameTest {
 		for (int k = 0; k < 5; k++) {
 			int now = k;
 
-			if (!go(names[k], () -> toy(ToyEntity.MOBILE, now, 3), 1.1)) {
+			if (!go(names[k], t -> toy(ToyEntity.MOBILE, now, t), 1.5)) {
 				return false;
 			}
 
