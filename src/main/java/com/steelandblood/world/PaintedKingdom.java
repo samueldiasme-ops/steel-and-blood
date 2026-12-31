@@ -190,6 +190,13 @@ public final class PaintedKingdom {
 			}
 		}
 
+		// o mundo pode ter fechado antes de o templo ficar pronto
+		if (temple == null && level.getGameTime() % 40 == 0 && level.isPositionEntityTicking(PaintedMap.get().point("templo"))
+				&& MapPatch.isTempleReady(level)
+				&& level.getEntities(com.steelandblood.entity.ModEntities.LIGHT_TEMPLE, entity -> true).isEmpty()) {
+			temple = level;
+		}
+
 		if (temple == level) {
 			raiseTemple(level);
 		}

@@ -119,6 +119,12 @@ public final class MapPatch extends SavedData {
 		}
 	}
 
+	/** O chão do templo já é o do mapa novo neste mundo? */
+	static boolean isTempleReady(ServerLevel level) {
+		ChunkPos chunk = ChunkPos.containing(PaintedMap.get().point("templo"));
+		return level.getDataStorage().computeIfAbsent(Change.SAND.type).done.contains(key(chunk));
+	}
+
 	/** Quantos chunks carregados ainda precisam ser refeitos. */
 	public static int pending(ServerLevel level) {
 		int count = 0;

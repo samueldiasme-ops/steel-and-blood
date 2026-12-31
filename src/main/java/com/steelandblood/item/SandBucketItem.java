@@ -37,7 +37,8 @@ public class SandBucketItem extends Item {
 
 	static void initialize() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (!(entity instanceof ServerPlayer player) || !isSafe(player) || source.getEntity() == null) {
+			if (!(entity instanceof ServerPlayer player) || !isSafe(player)
+					|| source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 				return true;
 			}
 

@@ -216,9 +216,10 @@ public class CasteloClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
 		context.waitTicks(10);
 		photo("a00-barra-da-musica");
+		float game = context.computeOnClient(c -> c.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC));
 		context.runOnClient(client -> com.steelandblood.client.MusicVolume.option().set(0.5));
 		check("a barra da música muda só a música do mod", context.computeOnClient(c -> Math.abs(com.steelandblood.client.MusicVolume.of(1) - 0.5F) < 0.01F
-				&& c.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) == 1), "volume");
+				&& c.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) == game), "volume " + game);
 		context.runOnClient(client -> com.steelandblood.client.MusicVolume.option().set(1.0));
 		context.setScreen(() -> null);
 		context.waitTicks(5);
@@ -231,6 +232,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		photo("a01-templo-de-cima");
 		LightPuzzle puzzle = server.computeOnServer(s -> temple(s).puzzle());
 		check("onze espelhos e três selos", puzzle.mirrors.length == 11 && puzzle.seals.length == 3, puzzle.mirrors.length + " e " + puzzle.seals.length);
+		oldWorld();
 		tp(TEMPLE.getX() + 22, 78, TEMPLE.getZ() + 40, 180, 16);
 		context.waitTicks(60);
 		photo("a02-templo-por-dentro");
@@ -270,6 +272,35 @@ public class CasteloClientTest implements FabricClientGameTest {
 		tp(TEMPLE.getX() + 6, 74, TEMPLE.getZ() + 2.5, 90, 2);
 		context.waitTicks(40);
 		photo("a08-porta-aberta");
+	}
+
+	/** Um mundo de antes do castelo ganha a arena e o templo quando alguém chega perto. */
+	private void oldWorld() {
+		tp(112, 100, 745, 90, 50);
+		context.waitTicks(120);
+		server.runOnServer(s -> {
+			var level = player(s).level();
+			castle(s).discard();
+			temple(s).discard();
+
+			for (BlockPos pos : BlockPos.betweenClosed(TEMPLE.offset(-10, 0, -8), TEMPLE.offset(12, 6, 12))) {
+				level.setBlock(pos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+			}
+
+			com.steelandblood.world.MapPatch.forget(level);
+		});
+		int left = 1;
+
+		for (int i = 0; i < 60 && left > 0; i++) {
+			context.waitTicks(20);
+			left = server.computeOnServer(s -> com.steelandblood.world.MapPatch.pending(player(s).level()));
+		}
+
+		context.waitTicks(100);
+		int castles = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.CASTLE, b -> true).size());
+		int temples = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.LIGHT_TEMPLE, b -> true).size());
+		check("mundo antigo ganha o castelo e o templo", left == 0 && castles == 1 && temples == 1, left + " pendentes, " + castles + " e " + temples);
+		check("e o chão é refeito", !server.computeOnServer(s -> player(s).level().getBlockState(TEMPLE.offset(5, 1, 5)).is(net.minecraft.world.level.block.Blocks.DIRT)), "chão");
 	}
 
 	private void intro() {

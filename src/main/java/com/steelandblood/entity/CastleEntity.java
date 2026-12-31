@@ -1435,7 +1435,7 @@ public class CastleEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		dropped = true;
-		Vec3 at = fort().add(16, 0, 0);
+		Vec3 at = fort().add(18, 0, 0);
 		Vec3 now = position();
 		setPos(at);
 		scatter(level, new ItemStack(ModItems.CASTLE_FLAG), participants, 1);

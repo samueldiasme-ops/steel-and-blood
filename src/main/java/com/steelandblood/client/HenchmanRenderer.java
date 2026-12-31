@@ -103,9 +103,9 @@ public class HenchmanRenderer extends EntityRenderer<HenchmanEntity, HenchmanRen
 					at = next;
 				}
 
-				Flat.box(consumer, entry, end.x - 0.06, end.y - 0.3, end.z - 0.06, end.x + 0.06, end.y + 0.1, end.z + 0.06, 0xFFB9BEC8, Flat.BRIGHT);
-				Flat.box(consumer, entry, end.x - 0.06, end.y - 0.36, end.z - 0.06, end.x + 0.24, end.y - 0.26, end.z + 0.06, 0xFFB9BEC8, Flat.BRIGHT);
-				Flat.box(consumer, entry, end.x + 0.16, end.y - 0.36, end.z - 0.06, end.x + 0.26, end.y - 0.1, end.z + 0.06, 0xFFB9BEC8, Flat.BRIGHT);
+				Flat.box(consumer, entry, end.x - 0.035, end.y - 0.18, end.z - 0.035, end.x + 0.035, end.y + 0.06, end.z + 0.035, 0xFFB9BEC8, Flat.BRIGHT);
+				Flat.box(consumer, entry, end.x - 0.035, end.y - 0.22, end.z - 0.035, end.x + 0.15, end.y - 0.15, end.z + 0.035, 0xFFB9BEC8, Flat.BRIGHT);
+				Flat.box(consumer, entry, end.x + 0.09, end.y - 0.22, end.z - 0.035, end.x + 0.15, end.y - 0.06, end.z + 0.035, 0xFFB9BEC8, Flat.BRIGHT);
 			});
 		}
 
