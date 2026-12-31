@@ -161,7 +161,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 	}
 
 	private String measures() {
-		return Arrays.toString(server.computeOnServer(s -> DuckBath.measures(level(s))));
+		return server.computeOnServer(s -> Arrays.toString(DuckBath.measures(level(s))));
 	}
 
 	private String mode() {
