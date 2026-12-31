@@ -456,7 +456,7 @@ public final class DuckBath extends SavedData {
 	}
 
 	private static DuckEntity duck(ServerLevel level) {
-		return level.getEntities(ModEntities.DUCK, duck -> !duck.isRemoved()).stream().findFirst().orElse(null);
+		return level.getEntities(ModEntities.GIANT_DUCK, duck -> !duck.isRemoved()).stream().findFirst().orElse(null);
 	}
 
 	// ---------- peças
@@ -490,7 +490,7 @@ public final class DuckBath extends SavedData {
 		}
 
 		if (duck(level) == null) {
-			DuckEntity duck = ModEntities.DUCK.create(level, EntitySpawnReason.STRUCTURE);
+			DuckEntity duck = ModEntities.GIANT_DUCK.create(level, EntitySpawnReason.STRUCTURE);
 			dress(duck, level);
 			level.addFreshEntity(duck);
 		}
@@ -560,7 +560,7 @@ public final class DuckBath extends SavedData {
 		before = this.level.clone();
 		moveStart = level.getGameTime();
 		level.getEntities(ModEntities.BATH, piece -> true).forEach(Entity::discard);
-		level.getEntities(ModEntities.DUCK, duck -> true).forEach(duck -> {
+		level.getEntities(ModEntities.GIANT_DUCK, duck -> true).forEach(duck -> {
 			duck.ejectPassengers();
 			duck.discard();
 		});

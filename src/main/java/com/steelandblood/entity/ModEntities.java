@@ -305,18 +305,18 @@ public final class ModEntities {
 					.noLootTable()
 					.build(BATH_KEY));
 
-	private static final ResourceKey<EntityType<?>> DUCK_KEY =
+	private static final ResourceKey<EntityType<?>> GIANT_DUCK_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("patinho_gigante"));
 
-	public static final EntityType<DuckEntity> DUCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
-			DUCK_KEY, EntityType.Builder.<DuckEntity>of(DuckEntity::new, MobCategory.MISC)
+	public static final EntityType<DuckEntity> GIANT_DUCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			GIANT_DUCK_KEY, EntityType.Builder.<DuckEntity>of(DuckEntity::new, MobCategory.MISC)
 					.sized(5.6F, 7.6F)
 					.fireImmune()
 					.clientTrackingRange(10)
 					.updateInterval(1)
 					.noSave()
 					.noLootTable()
-					.build(DUCK_KEY));
+					.build(GIANT_DUCK_KEY));
 
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
