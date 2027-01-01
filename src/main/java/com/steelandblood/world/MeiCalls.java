@@ -35,8 +35,8 @@ public final class MeiCalls {
 	/** Marca no jogador que já ouviu a chamada da entrada. */
 	private static final String HEARD = "sab_mei_entrada";
 	private static final String HEARD_JAMES = "sab_mei_james";
-	/** De quão longe do James a conversa começa: dá tempo de ouvir no caminho. */
-	private static final double NEAR_JAMES = 62;
+	/** A conversa começa quando o patinho deixa o jogador na praia da ilha, antes de o James acordar. */
+	private static final double NEAR_JAMES = 28;
 
 	/** Avisa o jogo do jogador qual chamada tocar. */
 	public record Call(String name) implements CustomPacketPayload {
@@ -90,7 +90,7 @@ public final class MeiCalls {
 	}
 
 	private static boolean nearJames(ServerLevel level, ServerPlayer player) {
-		return !level.getEntities(ModEntities.KEEPER, james -> james.isAlive()
+		return DuckBath.isFree(level, player) && !level.getEntities(ModEntities.KEEPER, james -> james.isAlive()
 				&& james.position().distanceTo(player.position()) < NEAR_JAMES).isEmpty();
 	}
 

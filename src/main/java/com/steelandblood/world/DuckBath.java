@@ -1767,6 +1767,11 @@ public final class DuckBath extends SavedData {
 		return of(level).open;
 	}
 
+	/** Já saiu do patinho e não está assistindo a nenhuma cena da banheira? */
+	static boolean isFree(ServerLevel level, ServerPlayer player) {
+		return level.dimension() == PaintedKingdom.LEVEL && of(level).open && !player.isPassenger() && !of(level).isWatching(player);
+	}
+
 	public static boolean isReady(ServerLevel level) {
 		return of(level).ready;
 	}

@@ -168,18 +168,30 @@ public class AjustesClientTest implements FabricClientGameTest {
 				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
 			}
 
+			// uma pedra e o desenho da praia onde o James ficava na 0.11.0
+			for (BlockPos pos : BlockPos.betweenClosed(697, 65, 262, 698, 68, 263)) {
+				level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+			}
+
+			level.setBlock(new BlockPos(694, 66, 281), com.steelandblood.block.ModBlocks.BOSS_DRAWING.defaultBlockState(), 2);
 			MapPatch.forget(level);
 		});
-		context.waitTicks(400);
+		context.waitTicks(500);
 		int left = server.computeOnServer(s -> MapPatch.pending(player(s).level()));
 		check("mundo antigo se atualiza", left == 0, left + " pendentes");
 		check("o ralo abre", server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(710, 62, 184)).isAir()
 ), "blocos");
 		String keepers = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.KEEPER, m -> true).stream()
 				.map(k -> k.anchor().toShortString()).toList().toString());
-		check("um James só, no lugar novo", keepers.equals("[690, 65, 263]"), keepers);
+		check("um James só, no lugar novo", keepers.equals("[666, 65, 106]"), keepers);
 		int octos = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.OCTOPUS, m -> true).size());
 		check("um Polvo só", octos == 1, octos + " polvos");
+		check("a praia antiga do James fica livre", server.computeOnServer(s -> player(s).level().getBlockState(new BlockPos(697, 66, 262)).isAir()
+				&& player(s).level().getBlockState(new BlockPos(694, 66, 281)).isAir()), "pedras");
+		server.runCommand("execute in sab:quadro run tp @p 655 90 205 180 40");
+		context.waitTicks(160);
+		check("a banheira do patinho aparece no mundo antigo", server.computeOnServer(s -> com.steelandblood.world.DuckBath.isReady(player(s).level())
+				&& player(s).level().getEntities(ModEntities.GIANT_DUCK, d -> true).size() == 1), "sem pato");
 		context.takeScreenshot("q9-mundo-atualizado");
 	}
 }
