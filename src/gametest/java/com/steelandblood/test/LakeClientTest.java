@@ -359,6 +359,15 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		photo("f08-morte");
 		context.waitTicks(40);
+		check("o farol acende quando o James cai", server.computeOnServer(s -> {
+			for (BlockPos pos : BlockPos.betweenClosed(661, 108, 124, 676, 110, 139)) {
+				if (player(s).level().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)) {
+					return true;
+				}
+			}
+
+			return false;
+		}), "apagado");
 		check("solta uma lanterna", count(ModItems.KEEPER_LANTERN, SAND, 20) == 1, "lanternas " + count(ModItems.KEEPER_LANTERN, SAND, 20));
 		photo("f09-lanterna");
 		outside(false);

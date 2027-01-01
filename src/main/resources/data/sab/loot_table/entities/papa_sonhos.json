@@ -17,6 +17,28 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:nightmare_thread"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.35
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:nightmare_thread"
+        }
+      ]
     }
   ],
   "random_sequence": "sab:entities/papa_sonhos"

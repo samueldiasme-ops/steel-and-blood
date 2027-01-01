@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sab:diver"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "sab:diver"
+      }
+    ]
+  }
+}

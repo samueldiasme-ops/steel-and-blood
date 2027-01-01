@@ -216,7 +216,7 @@ public class BedClientTest implements FabricClientGameTest {
 			for (int i = 0; i < 300; i++) {
 				int[] count = new int[1];
 				mob.dropFromLootTable(level, level.damageSources().generic(), true, mob.getLootTable().orElseThrow(),
-						stack -> count[0] += stack.is(Items.GHAST_TEAR) ? stack.getCount() : 100);
+						stack -> count[0] += stack.is(Items.GHAST_TEAR) ? stack.getCount() : stack.is(com.steelandblood.item.ModItems.NIGHTMARE_THREAD) ? 0 : 100);
 				out[0] = Math.min(out[0], count[0]);
 				out[1] = Math.max(out[1], count[0]);
 			}

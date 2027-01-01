@@ -95,7 +95,7 @@ public final class DuckBath extends SavedData {
 
 	public static final int CHILL = 18;
 	public static final int ICE = 160;
-	public static final int DRAIN_TIME = 440;
+	public static final int DRAIN_TIME = 600;
 	private static final double DRAIN_U = 56.5;
 	private static final int GRAB = 130;
 	private static final int HITS = 4;

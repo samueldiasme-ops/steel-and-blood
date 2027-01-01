@@ -203,6 +203,7 @@ public final class PaintedKingdom {
 
 		MapPatch.tick(level);
 		PapaSpawner.tick(level);
+		CaveKeepers.tick(level);
 		LakeSpawner.tick(level);
 		Morning.tick(level);
 		Storm.tick(level);
@@ -341,7 +342,7 @@ public final class PaintedKingdom {
 		}
 	}
 
-	private static void spawn(ServerLevel level, PaintedMap.Note note) {
+	static void spawn(ServerLevel level, PaintedMap.Note note) {
 		String[] p = note.rest().split(" ");
 		Vec3 at = new Vec3(Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]));
 		float yaw = Float.parseFloat(p[4]);

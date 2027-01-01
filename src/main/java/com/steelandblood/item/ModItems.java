@@ -89,51 +89,91 @@ public class ModItems {
 	public static final float ONIRITA_BOW_DAMAGE = 1.2F;
 	public static final float UMBRITA_BOW_DAMAGE = 1.56F;
 
-	private static final Map<ArmorType, Integer> ONIRITA_DEFENSE = Map.of(
-			ArmorType.HELMET, 2, ArmorType.CHESTPLATE, 7, ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3);
-	private static final Map<ArmorType, Integer> UMBRITA_DEFENSE = Map.of(
-			ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8, ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3);
+	// O que os mobs soltam: cada um tem o seu material
+	public static final Item EMBER_BONE = register("ember_bone", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_guard")));
+	public static final Item ANVIL_SHELL = register("anvil_shell", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_anvil")));
+	public static final Item NIGHTMARE_THREAD = register("nightmare_thread", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_papa")));
+	public static final Item ELECTRIC_RIB = register("electric_rib", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_umbrella")));
+	public static final Item SEA_GLASS = register("sea_glass", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_sailor")));
+	public static final List<Item> DROPS = List.of(EMBER_BONE, ANVIL_SHELL, NIGHTMARE_THREAD, ELECTRIC_RIB, SEA_GLASS);
 
-	public static final ArmorSet JADE = armorSet("jade", false, false);
-	public static final ArmorSet ARCHER = armorSet("archer", false, true);
-	public static final ArmorSet KNIGHT = armorSet("knight", true, false);
-	public static final ArmorSet REAPER = armorSet("reaper", true, true);
-	public static final List<ArmorSet> ARMOR_SETS = List.of(JADE, ARCHER, KNIGHT, REAPER);
+	// Armas dos mobs: 35% acima do primeiro plano (8, 8 e 9), e cada uma com um poder em BattleItems
+	public static final Item STORM_STING = register("storm_sting", BattleItems.StormSting::new, power("sting", "sting2")
+			.sword(mobTool("sting", 6.8F), 3.0F, -2.0F));
+	public static final Item NIGHTMARE_CLAW = register("nightmare_claw", BattleItems.NightmareClaw::new, power("claw", "claw2")
+			.sword(mobTool("claw", 6.8F), 3.0F, -2.4F));
+	public static final Item EMBER_SPINE = register("ember_spine", BattleItems.EmberSpine::new, power("spine", "spine2")
+			.sword(mobTool("spine", 8.15F), 3.0F, -2.64F));
+	public static final Item STORM_BOW = register("storm_bow", BowItem::new, power("storm_bow", "storm_bow2")
+			.durability(560).enchantable(18).repairable(repairs("storm_bow")));
+	public static final float STORM_BOW_DAMAGE = 1.35F;
 
-	/** Um conjunto de armadura e o tipo de arma que ele fortalece. */
-	public record ArmorSet(float bonus, boolean bow, Item helmet, Item chestplate, Item leggings, Item boots) {
+	private static TagKey<Item> repairs(String name) {
+		return TagKey.create(Registries.ITEM, SteelAndBlood.id("repairs_" + name));
+	}
+
+	private static ToolMaterial mobTool(String name, float damage) {
+		return new ToolMaterial(INCORRECT_FOR_UMBRITA, 480, 7.2F, damage, 18, repairs(name));
+	}
+
+	private static Item.Properties power(String... lines) {
+		return new Item.Properties().component(DataComponents.LORE, lore(lines));
+	}
+
+	private static Map<ArmorType, Integer> defense(int helmet, int chestplate, int leggings, int boots) {
+		return Map.of(ArmorType.HELMET, helmet, ArmorType.CHESTPLATE, chestplate, ArmorType.LEGGINGS, leggings, ArmorType.BOOTS, boots);
+	}
+
+	public static final ArmorSet JADE = metalSet("jade", false, false);
+	public static final ArmorSet ARCHER = metalSet("archer", false, true);
+	public static final ArmorSet KNIGHT = metalSet("knight", true, false);
+	public static final ArmorSet REAPER = metalSet("reaper", true, true);
+	/** Explorador: respira, enxerga e nada rápido debaixo d'água; 30% a mais com espada e com arco. */
+	public static final ArmorSet DIVER = armorSet("diver", 22, defense(3, 7, 6, 3), 16, 1.0F, repairs("diver"), 0.3F, 0.3F, lore("set_diver", "set_diver2"));
+	/** Tanque: leva 20% menos dano, ninguém empurra, e quem bate pega fogo. */
+	public static final ArmorSet ANVIL = armorSet("anvil", 28, defense(3, 8, 6, 3), 14, 2.0F, repairs("anvil"), 0, 0, lore("set_anvil", "set_anvil2"));
+	public static final List<ArmorSet> ARMOR_SETS = List.of(JADE, ARCHER, KNIGHT, REAPER, DIVER, ANVIL);
+
+	/** Um conjunto de armadura e quanto ele fortalece a espada e o arco. */
+	public record ArmorSet(float sword, float bow, Item helmet, Item chestplate, Item leggings, Item boots) {
 		public List<Item> pieces() {
 			return List.of(helmet, chestplate, leggings, boots);
 		}
+
+		/** O jogador veste as quatro peças? */
+		public boolean isWornBy(net.minecraft.world.entity.LivingEntity entity) {
+			return entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(helmet)
+					&& entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(chestplate)
+					&& entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(leggings)
+					&& entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(boots);
+		}
 	}
 
-	private static ArmorSet armorSet(String name, boolean umbrita, boolean bow) {
-		int durability = umbrita ? 24 : 18;
-		ArmorMaterial material = new ArmorMaterial(
-				durability,
-				umbrita ? UMBRITA_DEFENSE : ONIRITA_DEFENSE,
-				umbrita ? 18 : 15,
-				SoundEvents.ARMOR_EQUIP_IRON,
-				umbrita ? 2.0F : 0.0F,
-				0.0F,
-				umbrita ? REPAIRS_UMBRITA : REPAIRS_ONIRITA,
-				ResourceKey.create(EquipmentAssets.ROOT_ID, SteelAndBlood.id(name)));
+	private static ArmorSet metalSet(String name, boolean umbrita, boolean bow) {
 		float bonus = umbrita ? 0.50F : 0.25F;
 		Component tooltip = Component.translatable("tooltip.sab.set_" + (bow ? "bow" : "sword"), Math.round(bonus * 100))
 				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false));
-
-		return new ArmorSet(bonus, bow,
-				armorPiece(name + "_helmet", material, ArmorType.HELMET, durability, tooltip),
-				armorPiece(name + "_chestplate", material, ArmorType.CHESTPLATE, durability, tooltip),
-				armorPiece(name + "_leggings", material, ArmorType.LEGGINGS, durability, tooltip),
-				armorPiece(name + "_boots", material, ArmorType.BOOTS, durability, tooltip));
+		return armorSet(name, umbrita ? 24 : 18, umbrita ? defense(3, 8, 6, 3) : defense(2, 7, 6, 3), umbrita ? 18 : 15,
+				umbrita ? 2.0F : 0.0F, umbrita ? REPAIRS_UMBRITA : REPAIRS_ONIRITA, bow ? 0 : bonus, bow ? bonus : 0,
+				new ItemLore(List.of(tooltip)));
 	}
 
-	private static Item armorPiece(String name, ArmorMaterial material, ArmorType type, int durability, Component tooltip) {
+	private static ArmorSet armorSet(String name, int durability, Map<ArmorType, Integer> defense, int enchant, float toughness,
+			TagKey<Item> repairs, float sword, float bow, ItemLore lore) {
+		ArmorMaterial material = new ArmorMaterial(durability, defense, enchant, SoundEvents.ARMOR_EQUIP_IRON, toughness, 0.0F, repairs,
+				ResourceKey.create(EquipmentAssets.ROOT_ID, SteelAndBlood.id(name)));
+		return new ArmorSet(sword, bow,
+				armorPiece(name + "_helmet", material, ArmorType.HELMET, durability, lore),
+				armorPiece(name + "_chestplate", material, ArmorType.CHESTPLATE, durability, lore),
+				armorPiece(name + "_leggings", material, ArmorType.LEGGINGS, durability, lore),
+				armorPiece(name + "_boots", material, ArmorType.BOOTS, durability, lore));
+	}
+
+	private static Item armorPiece(String name, ArmorMaterial material, ArmorType type, int durability, ItemLore lore) {
 		return register(name, Item::new, new Item.Properties()
 				.humanoidArmor(material, type)
 				.durability(type.getDurability(durability))
-				.component(DataComponents.LORE, new ItemLore(List.of(tooltip))));
+				.component(DataComponents.LORE, lore));
 	}
 
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
@@ -175,6 +215,7 @@ public class ModItems {
 
 	public static void initialize() {
 		Accessory.initialize();
+		BattleItems.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
 				.register(tab -> {
 					tab.accept(FORGE_EYE);
@@ -188,6 +229,7 @@ public class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);
+			DROPS.forEach(tab::accept);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> {
 			tab.accept(ONIRITA_PICKAXE);
@@ -205,6 +247,10 @@ public class ModItems {
 			tab.accept(UMBRITA_SWORD);
 			tab.accept(ONIRITA_BOW);
 			tab.accept(UMBRITA_BOW);
+			tab.accept(STORM_STING);
+			tab.accept(NIGHTMARE_CLAW);
+			tab.accept(EMBER_SPINE);
+			tab.accept(STORM_BOW);
 			ARMOR_SETS.forEach(set -> set.pieces().forEach(tab::accept));
 		});
 	}

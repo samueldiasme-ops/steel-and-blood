@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    " B ",
+    "COC"
+  ],
+  "key": {
+    "B": "sab:ember_bone",
+    "C": "sab:anvil_shell",
+    "O": "sab:onirita_ingot"
+  },
+  "result": {
+    "id": "sab:ember_spine"
+  }
+}

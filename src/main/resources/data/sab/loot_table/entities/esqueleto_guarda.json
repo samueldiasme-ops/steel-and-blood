@@ -38,6 +38,28 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:ember_bone"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.35
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:ember_bone"
+        }
+      ]
     }
   ],
   "random_sequence": "sab:entities/esqueleto_guarda"

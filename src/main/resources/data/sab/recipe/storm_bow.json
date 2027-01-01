@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " VS",
+    "O S",
+    " VS"
+  ],
+  "key": {
+    "O": "sab:onirita_ingot",
+    "S": "minecraft:string",
+    "V": "sab:electric_rib"
+  },
+  "result": {
+    "id": "sab:storm_bow"
+  }
+}

@@ -88,6 +88,18 @@ public final class ModEntities {
 					.noLootTable()
 					.build(BLANKET_KEY));
 
+	private static final ResourceKey<EntityType<?>> SPARK_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("raio"));
+
+	public static final EntityType<SparkEntity> SPARK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			SPARK_KEY, EntityType.Builder.<SparkEntity>of(SparkEntity::new, MobCategory.MISC)
+					.sized(0.2F, 0.2F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(20)
+					.noLootTable()
+					.build(SPARK_KEY));
+
 	private static final ResourceKey<EntityType<?>> PAPA_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("papa_sonhos"));
 

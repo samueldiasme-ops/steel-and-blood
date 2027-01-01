@@ -22,5 +22,8 @@
       "com.steelandblood.test.AtelieClientTest",
       "com.steelandblood.test.EngrenagemClientTest"
     ]
-  }
+  },
+  "mixins": [
+    "sab-test.mixins.json"
+  ]
 }

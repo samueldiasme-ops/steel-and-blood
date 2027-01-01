@@ -778,6 +778,10 @@ public class PapaSonhosEntity extends Monster {
 	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
 		super.dropCustomDeathLoot(level, source, byPlayer);
 
+		if (isGolden()) {
+			spawnAtLocation(level, new ItemStack(com.steelandblood.item.ModItems.NIGHTMARE_THREAD, 2)); // com o da tabela, 3
+		}
+
 		if (isGolden() && random.nextFloat() < GOLDEN_APPLE_CHANCE) {
 			spawnAtLocation(level, new ItemStack(Items.GOLDEN_APPLE));
 		}
