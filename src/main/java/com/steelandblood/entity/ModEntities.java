@@ -599,7 +599,6 @@ public final class ModEntities {
 	public static final SoundEvent TEMPLE_SEAL = register("templo_selo");
 	public static final SoundEvent TEMPLE_DARK = register("templo_apaga");
 	public static final SoundEvent TEMPLE_DOOR = register("templo_porta");
-	public static final SoundEvent TEMPLE_GUST = register("templo_rajada");
 	public static final SoundEvent BED_DOOR = register("cama_porta");
 	public static final SoundEvent BED_BUTTON = register("cama_botao");
 	public static final SoundEvent BED_SCREAM = register("cama_grito");

@@ -1,8 +1,6 @@
 package com.steelandblood.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -15,7 +13,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -25,8 +22,6 @@ import com.steelandblood.world.LightTemple;
 
 /** Guarda e desenha o Templo da Luz: fica no canto noroeste do tabuleiro, no chão. */
 public class LightTempleEntity extends Entity {
-	/** De quanto em quanto tempo a rajada gira um espelho qualquer: 90 segundos. */
-	public static final int GUST_TICKS = 1800;
 	public static final int TURN_TICKS = 12;
 
 	private static final EntityDataAccessor<Integer> VARIANT =
@@ -36,7 +31,6 @@ public class LightTempleEntity extends Entity {
 	private static final EntityDataAccessor<Boolean> SOLVED =
 			SynchedEntityData.defineId(LightTempleEntity.class, EntityDataSerializers.BOOLEAN);
 
-	private int gust;
 	private int opening;
 	private int resting;
 	private int shownBits;
@@ -149,17 +143,16 @@ public class LightTempleEntity extends Entity {
 		entityData.set(BITS, puzzle().turn(puzzle().solution, 0));
 	}
 
-	/** Só para os testes: a rajada vem no próximo tick. */
-	public void hurry() {
-		gust = GUST_TICKS;
-	}
-
 	@Override
 	public void tick() {
 		super.tick();
 
 		if (!(level() instanceof ServerLevel level)) {
 			return;
+		}
+
+		if (tickCount == 20) {
+			LightTemple.mirrors(level, blockPosition(), puzzle());
 		}
 
 		if (resting > 0) {
@@ -185,49 +178,6 @@ public class LightTempleEntity extends Entity {
 
 			return;
 		}
-
-		boolean visited = level.players().stream().anyMatch(player -> !player.isSpectator() && isInside(player));
-
-		if (!visited) {
-			return;
-		}
-
-		if (++gust == GUST_TICKS - 50) {
-			sound(level, cell(5, 5), ModEntities.TEMPLE_GUST, 3.0F, 1.0F);
-		}
-
-		if (gust > GUST_TICKS - 50) {
-			for (int i = 0; i < 6; i++) {
-				Vec3 at = cell(random.nextDouble() * 11 - 0.5, random.nextDouble() * 11 - 0.5);
-				level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()), at.x,
-						at.y + 1 + random.nextDouble() * 3, at.z, 0, -1, 0.05, 0.3, 1);
-				level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1 + random.nextDouble() * 2, at.z, 0, -0.5, 0, 0.15, 1);
-			}
-		}
-
-		if (gust >= GUST_TICKS) {
-			gust = 0;
-			int mirror = random.nextInt(puzzle().mirrors.length);
-			int next = bits() ^ 1 << mirror;
-
-			// a rajada atrapalha, mas nunca resolve sozinha
-			if (puzzle().isSolved(next)) {
-				return;
-			}
-
-			change(level, next, mirror);
-
-			for (ServerPlayer player : level.players()) {
-				if (isInside(player)) {
-					player.sendOverlayMessage(Component.translatable("message.sab.temple_gust"));
-				}
-			}
-		}
-	}
-
-	private boolean isInside(Entity entity) {
-		Vec3 way = entity.position().subtract(cell(5, 5));
-		return Math.abs(way.x) < 26 && Math.abs(way.z) < 26 && Math.abs(way.y) < 14;
 	}
 
 	@Override
@@ -241,7 +191,6 @@ public class LightTempleEntity extends Entity {
 		entityData.set(BITS, input.getIntOr("Bits", puzzle().start));
 		entityData.set(SOLVED, input.getBooleanOr("Solved", false));
 		opening = isSolved() ? 60 : 0;
-		gust = input.getIntOr("Gust", 0);
 	}
 
 	@Override
@@ -249,6 +198,5 @@ public class LightTempleEntity extends Entity {
 		output.putInt("Variant", entityData.get(VARIANT));
 		output.putInt("Bits", bits());
 		output.putBoolean("Solved", isSolved());
-		output.putInt("Gust", gust);
 	}
 }

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * O tabuleiro do Templo da Luz: espelhos que giram (alguns arrastam outro junto), vidros que dividem a luz, vidros
+ * O tabuleiro do Templo da Luz: espelhos que giram um de cada vez, vidros que dividem a luz, vidros
  * coloridos e três selos. São 120 tabuleiros prontos, cada um com uma única combinação certa.
  */
 public final class LightPuzzle {
@@ -46,8 +46,6 @@ public final class LightPuzzle {
 	public final Spot[] glasses;
 	public final Spot[] pillars;
 	public final Seal[] seals;
-	/** Espelho que gira junto com este, ou -1. */
-	public final int[] linked;
 
 	private LightPuzzle(String line) {
 		String[] p = line.split("\\|", -1);
@@ -62,13 +60,6 @@ public final class LightPuzzle {
 			int[] n = numbers(text);
 			return new Seal(n[0], n[1], n[2], n[3], n[4]);
 		}).toArray(Seal[]::new);
-		linked = new int[mirrors.length];
-		Arrays.fill(linked, -1);
-
-		for (String text : p[8].split(",")) {
-			int[] n = numbers(text);
-			linked[n[0]] = n[1];
-		}
 	}
 
 	private static int[] numbers(String text) {
@@ -124,51 +115,9 @@ public final class LightPuzzle {
 		return -1;
 	}
 
-	/** Cor do grupo de espelhos ligados: 0 a 2, ou -1 para os que giram sozinhos. */
-	public int group(int mirror) {
-		int root = mirror;
-		boolean found = linked[mirror] >= 0;
-
-		for (int step = 0; step < mirrors.length; step++) {
-			int before = -1;
-
-			for (int i = 0; i < linked.length; i++) {
-				if (linked[i] == root) {
-					before = i;
-				}
-			}
-
-			if (before < 0) {
-				break;
-			}
-
-			root = before;
-			found = true;
-		}
-
-		if (!found) {
-			return -1;
-		}
-
-		int order = 0;
-
-		for (int i = 0; i < root; i++) {
-			if (linked[i] >= 0 && !isLinkedTo(i)) {
-				order++;
-			}
-		}
-
-		return order % 3;
-	}
-
-	private boolean isLinkedTo(int mirror) {
-		return Arrays.stream(linked).anyMatch(other -> other == mirror);
-	}
-
-	/** Gira um espelho (e o que estiver ligado a ele). */
+	/** Gira um espelho, e só ele. */
 	public int turn(int bits, int mirror) {
-		bits ^= 1 << mirror;
-		return linked[mirror] >= 0 ? bits ^ 1 << linked[mirror] : bits;
+		return bits ^ 1 << mirror;
 	}
 
 	private record Ray(int x, int z, int dx, int dz, int color) {

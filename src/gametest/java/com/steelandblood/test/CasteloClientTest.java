@@ -267,12 +267,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		photo("a05-espelho-girando");
 		context.waitTicks(20);
 		int after = server.computeOnServer(s -> temple(s).bits());
-		check("o botão direito gira o espelho e os ligados a ele", after == puzzle.turn(before, 1), before + " para " + after);
-		server.runOnServer(s -> temple(s).hurry());
-		context.waitTicks(6);
-		int blown = server.computeOnServer(s -> temple(s).bits());
-		check("a rajada vira um espelho", Integer.bitCount(blown ^ after) == 1, after + " para " + blown);
-		photo("a06-rajada");
+		check("o botão direito gira só aquele espelho", after == (before ^ 1 << 1), before + " para " + after);
 		server.runOnServer(s -> temple(s).almost(player(s).level()));
 		context.waitTicks(20);
 		check("faltando um giro a porta segue fechada", !server.computeOnServer(s -> player(s).level().getBlockState(TEMPLE.offset(-3, 2, 2)).isAir()), "porta");

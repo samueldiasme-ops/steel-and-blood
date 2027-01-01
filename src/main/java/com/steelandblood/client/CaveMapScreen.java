@@ -116,7 +116,7 @@ public final class CaveMapScreen extends Screen {
 		graphics.blit(SHEET, 0, 0, SHEET_W, SHEET_H, 0, 1, 0, 1);
 
 		for (CaveMap.Room room : CaveMap.ROOMS) {
-double[] at = label(room);
+			double[] at = label(room);
 			halo(graphics, font, Component.translatable("gui.sab.mapa.sala." + room.name()), sheetX(room.x() + at[0]), sheetY(room.z() + at[1]), 1.35F, INK);
 		}
 
@@ -129,7 +129,7 @@ double[] at = label(room);
 	private static double[] label(CaveMap.Room room) {
 		return switch (room.name()) {
 			case "entrada" -> new double[] { 0, -14 };
-			case "ante" -> new double[] { 26, -10 };
+			case "ante" -> new double[] { 10, -18 };
 			case "bocas" -> new double[] { 4, -18 };
 			case "mina" -> new double[] { -34, -16 };
 			case "ponte" -> new double[] { 51, 10 };
@@ -140,7 +140,7 @@ double[] at = label(room);
 			case "desab" -> new double[] { 0, 12 };
 			case "catedral" -> new double[] { -28, 40 };
 			case "correntes" -> new double[] { -4, -26 };
-			case "portao" -> new double[] { -46, 20 };
+			case "portao" -> new double[] { 21, 22 };
 			default -> new double[] { 0, 0 };
 		};
 	}
