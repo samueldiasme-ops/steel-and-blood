@@ -639,7 +639,7 @@ public final class ModEntities {
 	public static final SoundEvent BALLERINA_FACE = register("bailarina_rosto");
 	public static final SoundEvent BALLERINA_TICK = register("bailarina_tique");
 	public static final SoundEvent BALLERINA_SNOW = register("bailarina_neve");
-	public static final SoundEvent BALLERINA_KEY = register("bailarina_chave");
+	public static final SoundEvent BALLERINA_KEY_FALL = register("bailarina_chave");
 	public static final SoundEvent BALLERINA_STAIR = register("bailarina_degrau");
 	public static final SoundEvent BALLERINA_BOX = register("bailarina_caixinha");
 	public static final SoundEvent TEMPLE_MIRROR = register("templo_espelho");

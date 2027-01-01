@@ -1452,7 +1452,7 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 		setPos(home());
 		scatter(level, new ItemStack(ModItems.WIND_UP_KEY), participants, 3.6, 0.03);
 		scatter(level, new ItemStack(ModItems.MUSIC_BOX), participants, 3.6, 0.03);
-		sound(ModEntities.BALLERINA_KEY, 2.6F, 1.0F);
+		sound(ModEntities.BALLERINA_KEY_FALL, 2.6F, 1.0F);
 		ExperienceOrb.award(level, home().add(0, 2.5, 0), MirrorLake.win(level) ? FIRST_XP : NEXT_XP);
 	}
 
