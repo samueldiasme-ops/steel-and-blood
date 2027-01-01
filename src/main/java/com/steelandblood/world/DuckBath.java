@@ -180,6 +180,7 @@ public final class DuckBath extends SavedData {
 	private double speed;
 	private boolean released;
 	private int idle;
+	private UUID duckId;
 
 	private final Map<UUID, Long> watching = new HashMap<>();
 
@@ -455,8 +456,10 @@ public final class DuckBath extends SavedData {
 		return level.getEntities(ModEntities.BATH, piece -> piece.kind() == kind && piece.index() == index).stream().findFirst().orElse(null);
 	}
 
+	/** O pato da banheira; um que tenha voltado junto com alguém que saiu do jogo montado nele não conta. */
 	private static DuckEntity duck(ServerLevel level) {
-		return level.getEntities(ModEntities.GIANT_DUCK, duck -> !duck.isRemoved()).stream().findFirst().orElse(null);
+		UUID mine = of(level).duckId;
+		return level.getEntities(ModEntities.GIANT_DUCK, duck -> !duck.isRemoved() && duck.getUUID().equals(mine)).stream().findFirst().orElse(null);
 	}
 
 	// ---------- peças
@@ -491,8 +494,14 @@ public final class DuckBath extends SavedData {
 
 		if (duck(level) == null) {
 			DuckEntity duck = ModEntities.GIANT_DUCK.create(level, EntitySpawnReason.STRUCTURE);
+			duckId = duck.getUUID();
 			dress(duck, level);
 			level.addFreshEntity(duck);
+		}
+
+		for (DuckEntity stray : level.getEntities(ModEntities.GIANT_DUCK, other -> !other.getUUID().equals(duckId))) {
+			stray.ejectPassengers();
+			stray.discard();
 		}
 
 		if (fresh) {

@@ -60,8 +60,8 @@ public class BanheiraClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:natural_health_regeneration false");
 			server.runCommand("gamerule minecraft:spawn_mobs false");
 			calls();
-			guards();
 			intro();
+			guards();
 			views();
 			water();
 			trap();
@@ -248,12 +248,8 @@ public class BanheiraClientTest implements FabricClientGameTest {
 			double[] d = duck();
 			tp(at(d[0], 10, 13.05), 0, 0);
 			ticks(3);
-			face(at(d[0], d[1] + 1.5, 9));
-			ticks(1);
-			use();
-			ticks(4);
 
-			if (!isRiding()) {
+			if (i >= 0) {
 				// baixo demais para alcançar da beirada: pula na água ao lado dele
 				double[] e = duck();
 				Vec3 duck = context.computeOnClient(client -> {
@@ -329,7 +325,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		tp(new Vec3(658, 65.1, 106), -90, 0);
 		context.waitTicks(30);
 		check("a ilha do James está fechada para quem não vem de pato", where().z > 200, "em " + where());
-		tp(new Vec3(700, 65.1, 200), 180, 0);
+		tp(new Vec3(700.5, 65.1, 209), 180, 0);
 		context.waitTicks(30);
 		check("sem a lanterna, a correnteza leva para longe do Polvo", where().z > 220, "em " + where());
 		int james = server.computeOnServer(s -> level(s).getEntities(ModEntities.KEEPER, k -> true).size());

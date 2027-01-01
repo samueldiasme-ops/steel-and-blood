@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lista: ['Banheira']
+        lista: ['Banheira', 'Lake']
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6

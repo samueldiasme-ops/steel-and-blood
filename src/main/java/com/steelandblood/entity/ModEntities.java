@@ -314,7 +314,6 @@ public final class ModEntities {
 					.fireImmune()
 					.clientTrackingRange(10)
 					.updateInterval(1)
-					.noSave()
 					.noLootTable()
 					.build(GIANT_DUCK_KEY));
 

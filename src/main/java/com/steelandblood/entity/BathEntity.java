@@ -191,6 +191,11 @@ public class BathEntity extends Entity implements Raft {
 	public void tick() {
 		setOldPosAndRot();
 
+		// a primeira válvula tem o número zero, que o jogo não avisa que chegou
+		if (getBbWidth() != WIDE[kind()]) {
+			refreshDimensions();
+		}
+
 		if (floats() && entityData.get(TO) != 0) {
 			setPos(getX(), DuckBath.origin().getY() + surface(time()) + above(), getZ());
 		}
