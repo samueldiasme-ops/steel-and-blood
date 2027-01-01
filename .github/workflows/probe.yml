@@ -18,21 +18,8 @@ jobs:
           CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
           p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
           echo "=== INICIO"
-          for c in $(unzip -l $(echo "$CP" | tr ':' '\n' | grep -iE "minecraft.*(client|merged|common)" | head -4 | tr '\n' ' ' | cut -d' ' -f1) 2>/dev/null | awk '{print $4}' | grep -E "client/(renderer/block|resources/model).*(Rotation|Element|CuboidFace)[^/]*class$|renderer/special/.*class$|RenderTypes.class$"); do echo "achado $c"; done
-          for c in net.minecraft.client.resources.model.cuboid.CuboidRotation net.minecraft.client.resources.model.cuboid.CuboidModelElement net.minecraft.client.renderer.block.model.BlockElementRotation net.minecraft.client.renderer.block.model.BlockElement; do p $c; p "$c\$Deserializer"; done
-          p net.minecraft.client.renderer.rendertype.RenderTypes "lint" 40
-          p net.minecraft.world.inventory.AnvilMenu
-          p net.minecraft.world.item.enchantment.EnchantmentHelper "static" 80
-          p net.minecraft.world.item.enchantment.Enchantment "Level|Cost" 40
-          p net.minecraft.world.inventory.EnchantmentMenu
-          p 'net.minecraft.world.item.Item$Properties' "axe|shovel|hoe|pickaxe|sword" 40
-          p net.minecraft.world.item.AxeItem
-          p net.minecraft.world.item.ShovelItem
-          p net.minecraft.world.item.HoeItem
-          p net.minecraft.client.renderer.entity.LivingEntityRenderer "getModel|addLayer|Layer" 20
-          p net.minecraft.client.renderer.entity.state.LivingEntityRenderState "isBaby|scale|Overlay" 20
-          p net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer
-          p net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties
-          p net.minecraft.world.item.ItemDisplayContext "static|getSerialized" 20
-          for c in "net.minecraft.world.inventory.AnvilMenu createResult" "net.minecraft.world.item.enchantment.EnchantmentHelper getAvailableEnchantmentResults" "net.minecraft.world.item.enchantment.EnchantmentHelper selectEnchantment" "net.minecraft.client.resources.model.cuboid.CuboidRotation\$Deserializer deserialize" "net.minecraft.client.resources.model.cuboid.CuboidModelElement\$Deserializer getRotation" "net.minecraft.client.renderer.block.model.BlockElement\$Deserializer getRotation"; do set -- $c; echo "=== codigo $c"; javap -p -c -constants -classpath "$CP" $1 | awk -v n=" $2\\(" '$0 ~ n && /^  [a-z]/ {on=1; print} /^$/ {on=0} on' | grep -E "invoke|if|ldc|getfield|putfield|goto|^  [a-z]" | head -150; done
+          p 'net.minecraft.world.item.Item$Properties' "public" 80
+          p net.minecraft.world.item.ToolMaterial "public" 40
+          for c in "net.minecraft.world.inventory.AnvilMenu createResult" "net.minecraft.world.item.enchantment.EnchantmentHelper selectEnchantment" "net.minecraft.client.resources.model.cuboid.CuboidModelElement\$Deserializer getRotation" "net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer renderLayers" "net.minecraft.world.item.Items <clinit>"; do set -- $c; echo "=== codigo $c"; javap -p -c -constants -classpath "$CP" "$1" > /tmp/x.txt 2>&1; if [ "$2" = "<clinit>" ]; then grep -nE "(iron|diamond|netherite)_(axe|shovel|hoe|pickaxe)" -A12 /tmp/x.txt | grep -E "ldc|getstatic|fconst|invoke" | cut -c1-170 | head -90; else awk -v n=" $2[(]" '$0 ~ n && /^  [a-z]/ {on=1; print} /^$/ {on=0} on' /tmp/x.txt | grep -E "invoke|if|ldc|getfield|putfield|goto|^  [a-z]" | cut -c1-210 | head -170; fi; done
+          javap -p -c -classpath "$CP" net.minecraft.world.item.Items | grep -E "lambda.*(axe|shovel|hoe)|ToolMaterial" | head -40 | cut -c1-200
           echo "=== FIM"
