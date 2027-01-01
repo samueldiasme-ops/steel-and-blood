@@ -275,9 +275,8 @@ public class CombateClientTest implements FabricClientGameTest {
 	}
 
 	private void stands() {
-		server.runCommand("gamemode creative @p");
+		server.runCommand("gamemode spectator @p");
 		tp(0.5, 1.9, 180, 6);
-		context.runOnClient(client -> client.options.hideGui = true);
 		stand("um", -0.6, ModItems.DIVER, ModItems.STORM_STING, ModItems.STORM_BOW);
 		stand("dois", 1.6, ModItems.ANVIL, ModItems.EMBER_SPINE, ModItems.NIGHTMARE_CLAW);
 		turn(0);
@@ -302,7 +301,6 @@ public class CombateClientTest implements FabricClientGameTest {
 		photo("a3-armaduras-no-escuro");
 		server.runCommand("time set 6000");
 		clear();
-		context.runOnClient(client -> client.options.hideGui = false);
 	}
 
 	private void sting() {
