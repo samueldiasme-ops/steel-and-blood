@@ -203,7 +203,7 @@ public class BailarinaClientTest implements FabricClientGameTest {
 
 	private void hitBoss(float amount) {
 		server.runOnServer(s -> {
-			boss(s).invulnerableTime = 0;
+			boss(s).setInvulnerableTime(0);
 			boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), amount);
 		});
 	}
