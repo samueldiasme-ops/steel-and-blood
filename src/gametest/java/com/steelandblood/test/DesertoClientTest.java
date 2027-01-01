@@ -147,6 +147,14 @@ public class DesertoClientTest implements FabricClientGameTest {
 		context.waitTicks(1);
 
 		if (film != null) {
+			if (frame % 10 == 0) {
+				// só os atores em cena
+				server.runOnServer(s -> {
+					level(s).getEntities(ModEntities.LENS_LIZARD, g -> !g.isPersistenceRequired()).forEach(Entity::discard);
+					level(s).getEntities(ModEntities.BURIED_BEAR, g -> !g.isPersistenceRequired()).forEach(Entity::discard);
+				});
+			}
+
 			String name = String.format("%05d_%s-%04d.png", 10000 + frame, film, frame++);
 			context.runOnClient(client -> net.minecraft.client.Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
 				try (image) {
@@ -364,6 +372,12 @@ public class DesertoClientTest implements FabricClientGameTest {
 		for (int i = 0; i < 100; i++) {
 			context.waitTick();
 			beams += lizardAnim() == LensLizardEntity.BURN ? 1 : 0;
+
+			if (i % 5 == 0) {
+				// o cabo da lupa empurra para fora do teto: volta para baixo dele
+				tp(0.5, 9.5, 180, -4);
+				health(20);
+			}
 		}
 
 		check("quem fica na sombra não é queimado de novo", beams == 0, beams + " tiques de raio");
@@ -477,9 +491,11 @@ public class DesertoClientTest implements FabricClientGameTest {
 		check("o abraço pega e tira 3 corações", server.computeOnServer(s -> bear(s).isHugging(player(s))) && health() == 14, "vida " + health());
 		context.waitTicks(8);
 		photo("b05-abraco-por-dentro");
-		camera(CameraType.THIRD_PERSON_FRONT);
+		FilmCamera.look(new Vec3(base.getX() + 3.6, base.getY() + 1.9, base.getZ() + 4), new Vec3(base.getX() + 0.5, base.getY() + 1.1, base.getZ() + 1.4));
+		camera(CameraType.THIRD_PERSON_BACK);
 		context.waitTicks(6);
 		photo("b06-abraco-por-fora");
+		FilmCamera.at = null;
 		camera(CameraType.FIRST_PERSON);
 		health(20);
 		context.waitTicks(40);
@@ -650,7 +666,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 
 					for (int dx = -7; dx <= 7 && flat; dx++) {
 						for (int dz = -7; dz <= 7 && flat; dz++) {
-							flat = Math.abs(level(s).getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= 1
+							flat = Math.abs(level(s).getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= (Math.max(Math.abs(dx), Math.abs(dz)) < 6 ? 0 : 1)
 									&& level(s).getBlockState(new BlockPos(x + dx, y - 2, z + dz)).is(BlockTags.SAND);
 						}
 					}
@@ -741,7 +757,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 		tp(1.5, 9, 180, 0);
 		put(ModEntities.LENS_LIZARD, 0.5, -1.5, 0, false);
 		health(20);
-		eye(-9, 4.6, 7.5, 1.8, 1, 3.6);
+		eye(-5.5, 3.4, 8.2, 2.2, 0.9, 3.4);
 		film("vlagarto");
 		until(() -> lizardAnim() == LensLizardEntity.BURN, 160);
 		ticks(22);
@@ -777,7 +793,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 		server.runCommand(fill(7, 0, 4, 11, 6, 9, "air"));
 		put(ModEntities.BURIED_BEAR, 0.5, 0.5, 0, false);
 		health(20);
-		eye(-6.5, 3.2, 6.2, 0.8, 1.2, 2);
+		eye(-4.2, 2.4, 5.2, 0.9, 1.2, 1.8);
 		film("vurso");
 		ticks(24);
 		press(options -> options.keyUp, 24);

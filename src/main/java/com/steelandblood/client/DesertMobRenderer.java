@@ -6,6 +6,7 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -128,16 +129,16 @@ final class DesertMobRenderer {
 
 			float hot = 1 - Math.clamp(mark.age() / 9, 0.0F, 1.0F);
 			float y = (float) mark.at().y + 0.02F + (seed % 7) * 0.0012F;
-			flat(consumer, pose, mark.at(), y, 0.42F * fade, seed * 37, ARGB.colorFromFloat(1, 0.29F, 0.2F, 0.12F), light);
+			flat(consumer, pose, mark.at(), y, 0.3F * fade, seed * 37, ARGB.colorFromFloat(1, 0.42F, 0.3F, 0.18F), light);
 
 			if (hot > 0) {
-				flat(consumer, pose, mark.at(), y + 0.01F, 0.3F * hot, seed * 37 + 20, ARGB.colorFromFloat(1, 1, 0.45F + 0.4F * hot, 0.12F), 0xF000F0);
+				flat(consumer, pose, mark.at(), y + 0.012F, 0.2F * hot, seed * 37 + 20, ARGB.colorFromFloat(1, 1, 0.45F + 0.4F * hot, 0.12F), 0xF000F0);
 			}
 		}
 
 		private static void flat(VertexConsumer consumer, PoseStack.Pose pose, Vec3 at, float y, float half, float degrees, int color, int light) {
-			for (int turn = 0; turn < 2; turn++) {
-				float a = (degrees + turn * 45) * Mth.DEG_TO_RAD;
+			for (int turn = 0; turn < 4; turn++) {
+				float a = (degrees + turn * 22.5F) * Mth.DEG_TO_RAD;
 				float c = Mth.cos(a) * half, s = Mth.sin(a) * half, up = y + turn * 0.0006F;
 				float x = (float) at.x, z = (float) at.z;
 				ground(consumer, pose, x - c + s, up, z - s - c, color, light);
@@ -209,6 +210,11 @@ final class DesertMobRenderer {
 			super.extractRenderState(mob, state, partial);
 			own(state, mob.previousAnim(), mob.previousTime(), BuriedBearEntity.DEATH);
 			state.grow = mob.shownSize(partial);
+			Minecraft client = Minecraft.getInstance();
+
+			if (client.player != null && mob.isHugging(client.player) && client.options.getCameraType().isFirstPerson()) {
+				state.back = 0.62F;
+			}
 
 			if (mob.animId() == BuriedBearEntity.BURIED && state.anim != BuriedBearEntity.DEATH) {
 				state.shadowRadius = 0;

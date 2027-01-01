@@ -422,6 +422,11 @@ public class BuriedBearEntity extends AnimatedMob implements Enemy {
 			return;
 		}
 
+		if (animTicks % 10 == 1 && held instanceof Player player) {
+			// o aviso do jogo manda agachar, e aqui agachar não solta
+			player.sendOverlayMessage(Component.translatable("message.sab.bear_hug"));
+		}
+
 		if (animTicks % 20 == 0 && animTicks < SQUEEZE_TICKS) {
 			sound(ModEntities.BEAR_SQUEEZE, 1.1F, 0.95F + random.nextFloat() * 0.1F);
 		}

@@ -48,6 +48,8 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		/** Cor por cima do modelo e tamanho extra. */
 		int tint;
 		float grow;
+		/** Quanto o modelo recua, para não tapar a tela de quem está nos braços dele. */
+		float back;
 		/** Lugar do raio, relativo ao mob; nulo quando não há. */
 		Vec3 mark;
 	}
@@ -83,6 +85,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		state.burnt = false;
 		state.tint = -1;
 		state.grow = 1;
+		state.back = 0;
 	}
 
 	/** Giro extra do corpo nesta animação. */
@@ -119,6 +122,7 @@ abstract class LakeMobRenderer<T extends AnimatedMob> extends EntityRenderer<T, 
 		int overlay = OverlayTexture.pack(0.0F, state.hurt);
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, -state.yaw + lean(state));
+		pose.translate(0, 0, -state.back);
 		Fall.apply(pose, state.fall, thickness);
 		pose.scale(size * state.grow, size * state.grow, size * state.grow);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture(state)),

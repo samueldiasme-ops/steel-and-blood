@@ -163,7 +163,11 @@ public class LensLizardEntity extends AnimatedMob implements Enemy {
 		lastMark = shownMark == null ? now : shownMark;
 		shownMark = lastMark.lerp(now, 0.6);
 
-		if (trail.isEmpty() || trail.peekLast().at().distanceTo(shownMark) > 0.45) {
+		// só a areia fica marcada; numa parede a luz não deixa rastro
+		BlockPos under = BlockPos.containing(shownMark.x, shownMark.y - 0.1, shownMark.z);
+		boolean lying = !level().getBlockState(under).isAir() && level().getBlockState(under.above()).getCollisionShape(level(), under.above()).isEmpty();
+
+		if (lying && (trail.isEmpty() || trail.peekLast().at().distanceTo(shownMark) > 0.32)) {
 			trail.addLast(new Scorch(shownMark, tickCount));
 		}
 
