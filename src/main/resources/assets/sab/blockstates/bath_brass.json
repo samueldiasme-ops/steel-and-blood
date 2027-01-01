@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "sab:block/bath_brass",
+   "x": 90,
+   "y": 90
+  },
+  "axis=y": {
+   "model": "sab:block/bath_brass"
+  },
+  "axis=z": {
+   "model": "sab:block/bath_brass",
+   "x": 90
+  }
+ }
+}

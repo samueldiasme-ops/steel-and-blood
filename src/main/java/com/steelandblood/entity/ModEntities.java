@@ -292,6 +292,31 @@ public final class ModEntities {
 					.noLootTable()
 					.build(TOY_KEY));
 
+	private static final ResourceKey<EntityType<?>> BATH_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("peca_da_banheira"));
+
+	public static final EntityType<BathEntity> BATH = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			BATH_KEY, EntityType.Builder.<BathEntity>of(BathEntity::new, MobCategory.MISC)
+					.sized(1.0F, 1.0F)
+					.fireImmune()
+					.clientTrackingRange(8)
+					.updateInterval(100)
+					.noSave()
+					.noLootTable()
+					.build(BATH_KEY));
+
+	private static final ResourceKey<EntityType<?>> GIANT_DUCK_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("patinho_gigante"));
+
+	public static final EntityType<DuckEntity> GIANT_DUCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			GIANT_DUCK_KEY, EntityType.Builder.<DuckEntity>of(DuckEntity::new, MobCategory.MISC)
+					.sized(5.6F, 7.6F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(GIANT_DUCK_KEY));
+
 	/** A música da luta, composta pelo Samuel. */
 	public static final SoundEvent MUSIC = register("music.ferreiro");
 	/** O som que o Samuel gravou, no giro do martelo. */
@@ -488,6 +513,25 @@ public final class ModEntities {
 	public static final SoundEvent TOY_STUCK = register("torre_range");
 	public static final SoundEvent TOY_WAKE = register("torre_acorda");
 	public static final SoundEvent TOY_SLIDE = register("torre_escorrega");
+	public static final SoundEvent BATH_QUACK = register("banho_qua");
+	public static final SoundEvent BATH_VALVE = register("banho_valvula");
+	public static final SoundEvent BATH_JAM = register("banho_trava");
+	public static final SoundEvent BATH_FILL = register("banho_enche");
+	public static final SoundEvent BATH_FREEZE = register("banho_gelo");
+	public static final SoundEvent BATH_CRACK = register("banho_racha");
+	public static final SoundEvent BATH_BREAK = register("banho_quebra");
+	public static final SoundEvent BATH_DRAIN = register("banho_ralo");
+	public static final SoundEvent BATH_PLUG = register("banho_tampa");
+	public static final SoundEvent BATH_SPLASH = register("banho_splash");
+	public static final SoundEvent BATH_TENTACLE = register("banho_tentaculo");
+	public static final SoundEvent BATH_SLAP = register("banho_tapa");
+	public static final SoundEvent BATH_LAUGH = register("banho_risada");
+	public static final SoundEvent BATH_GATE = register("banho_comporta");
+	public static final SoundEvent BATH_BUTTON = register("banho_botao");
+	public static final SoundEvent BATH_RIDE = register("banho_descida");
+	public static final SoundEvent BATH_CRASH = register("banho_batida");
+	public static final SoundEvent BATH_SLIP = register("banho_escapa");
+	public static final SoundEvent BATH_FANFARE = register("banho_fim");
 	public static final SoundEvent COG_LIFT = register("engrenagem_pega");
 	public static final SoundEvent COG_DROP = register("engrenagem_solta");
 	public static final SoundEvent COG_FIT = register("engrenagem_encaixa");

@@ -101,7 +101,7 @@ public final class ToyScene {
 	}
 
 	/** Curva que passa por todos os pontos sem parar em nenhum. */
-	private static double along(float[][] path, int column, float time) {
+	static double along(float[][] path, int column, float time) {
 		int i = 0;
 
 		while (i < path.length - 2 && path[i + 1][0] <= time) {

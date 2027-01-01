@@ -55,6 +55,10 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("coisa_do_castelo"), prop);
 		EntityRendererProvider<com.steelandblood.entity.LightTempleEntity> temple = LightTempleRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("templo_da_luz"), temple);
+		EntityRendererProvider<com.steelandblood.entity.BathEntity> bath = BathRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("peca_da_banheira"), bath);
+		EntityRendererProvider<com.steelandblood.entity.DuckEntity> duck = DuckRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("patinho_gigante"), duck);
 		EntityRendererProvider<com.steelandblood.entity.CogEntity> cog = CogRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("engrenagem"), cog);
 		EntityRendererProvider<com.steelandblood.entity.CogMachineEntity> machine = CogMachineRenderer::new;
@@ -81,5 +85,6 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(LakeWater::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(ToyRide::tick);
 		ToyScene.initialize();
+		BathScene.initialize();
 	}
 }

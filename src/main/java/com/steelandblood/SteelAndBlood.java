@@ -51,6 +51,7 @@ public class SteelAndBlood implements ModInitializer {
 		com.steelandblood.world.Atelier.initialize();
 		com.steelandblood.world.Cogs.initialize();
 		com.steelandblood.world.ToyTower.initialize();
+		com.steelandblood.world.DuckBath.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
