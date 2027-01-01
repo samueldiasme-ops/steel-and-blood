@@ -22,7 +22,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import com.steelandblood.entity.CogEntity;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.item.ModItems;
+import com.steelandblood.client.CaveMapScreen;
+import com.steelandblood.client.KingdomMapScreen;
+import com.steelandblood.world.CaveMap;
 import com.steelandblood.world.Cogs;
+import com.steelandblood.world.KingdomMap;
 import com.steelandblood.world.MapPatch;
 
 /** Engrenagens da Forja: achar, carregar nas costas, errar e acertar os pinos, abrir o portão do Ferreiro. */
@@ -61,6 +65,9 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule minecraft:keep_inventory true");
 			calls();
 			rooms();
+			trader();
+			map();
+			kingdomMap();
 			machine();
 			carrying();
 			lifting();
@@ -196,6 +203,197 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			photo("a" + kind + "-sala-" + NAMES[kind]);
 			check("a engrenagem de " + NAMES[kind] + " está na sala dela", cogs(kind) == 1, "achadas " + cogs(kind));
 		}
+	}
+
+	private net.minecraft.world.entity.npc.villager.Villager villager(MinecraftServer s) {
+		return player(s).level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player(s).getBoundingBox().inflate(12),
+				v -> v.entityTags().contains("sab_garimpeiro")).stream().findFirst().orElse(null);
+	}
+
+	/** O Garimpeiro vende o mapa por 10 diamantes; o de um mundo antigo também ganha a troca, uma vez só. */
+	private void trader() {
+		double[][] places = { { 602, 63, 549 }, { 642, 58, 572 }, { 597, 54, 609 }, { 688, 58, 563 }, { 639, 51, 632 }, { 621, 44, 663 }, { 701, 44, 714 },
+				{ 697, 47, 644 }, { 732, 44, 655 } };
+		int at = server.computeOnServer(s -> (int) Math.floorMod(player(s).level().getSeed(), 9L));
+		double[] p = places[at];
+		server.runCommand("gamemode spectator @p");
+		look(new Vec3(p[0] + 0.5, p[1] + 0.2, p[2] + 2.6), new Vec3(p[0] + 0.5, p[1] + 1.4, p[2] + 0.5));
+		context.waitTicks(140);
+		check("o Garimpeiro está na caverna", server.computeOnServer(s -> villager(s) != null), "lugar " + at);
+		check("o mapa é a primeira troca e custa 10 diamantes", server.computeOnServer(s -> {
+			var offer = villager(s).getOffers().get(0);
+			return offer.getResult().is(ModItems.CAVE_MAP) && offer.getCostA().is(net.minecraft.world.item.Items.DIAMOND) && offer.getCostA().getCount() == 10;
+		}), "trocas " + server.computeOnServer(s -> villager(s).getOffers().size()));
+		int total = server.computeOnServer(s -> {
+			var offers = villager(s).getOffers();
+			offers.remove(0);
+			CaveMap.stock(villager(s));
+			CaveMap.stock(villager(s));
+			return offers.size();
+		});
+		check("Garimpeiro antigo ganha a troca uma vez só", total == 8, "trocas " + total);
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		server.runCommand("clear @p");
+		server.runCommand("give @p minecraft:diamond 12");
+		server.runCommand("execute as @e[tag=sab_garimpeiro,limit=1] at @s run tp @p ^ ^ ^1.8 facing entity @s eyes");
+		context.waitTicks(60);
+		look(server.computeOnServer(s -> player(s).position()), server.computeOnServer(s -> villager(s).getEyePosition()));
+		context.waitTicks(20);
+		use();
+		context.waitTicks(10);
+		photo("k0-troca");
+		boolean bought = server.computeOnServer(s -> {
+			if (!(player(s).containerMenu instanceof net.minecraft.world.inventory.MerchantMenu menu)) {
+				return false;
+			}
+
+			menu.setSelectionHint(0);
+			menu.tryMoveItems(0);
+			menu.quickMoveStack(player(s), 2);
+			return player(s).getInventory().countItem(ModItems.CAVE_MAP) == 1;
+		});
+		context.waitTicks(6);
+		photo("k1-comprou");
+		server.runOnServer(s -> player(s).closeContainer());
+		context.waitTicks(4);
+		int left = server.computeOnServer(s -> player(s).getInventory().countItem(net.minecraft.world.item.Items.DIAMOND));
+		check("dá para comprar o mapa", bought && left == 2, "diamantes que sobraram " + left);
+	}
+
+	private boolean isMapOpen() {
+		return context.computeOnClient(client -> client.gui.screen() instanceof CaveMapScreen);
+	}
+
+	private void map() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+		server.runCommand("clear @p");
+		hold(ModItems.CAVE_MAP, false);
+		int[][] spots = { { 608, 62, 551, 90 }, { 623, 57, 597, 130 }, { 689, 49, 620, 0 }, { 768, 40, 684, 0 } };
+
+		for (int i = 0; i < spots.length; i++) {
+			tp(spots[i][0] + 0.5, spots[i][1] + 1, spots[i][2] + 0.5, spots[i][3], 8);
+			context.waitTicks(i == 0 ? 80 : 60);
+			photo("m" + i + "0-na-mao");
+			use();
+			context.waitTicks(6);
+			check("clicar abre o mapa (" + i + ")", isMapOpen(), "fechado");
+			photo("m" + i + "1-aberto");
+			context.runOnClient(client -> client.gui.setScreen(null));
+			context.waitTicks(4);
+		}
+
+		for (int kind = 0; kind < 4; kind++) {
+			int now = kind;
+			Vec3 shown = context.computeOnClient(client -> CaveMapScreen.state().spots().get(now));
+			check("o mapa marca a de " + NAMES[kind], shown.distanceTo(Cogs.home(kind)) < 0.1, "em " + shown);
+		}
+
+		check("a menor está no Poço Seco e a maior na Catedral", CaveMap.nearest(Cogs.home(0).x, Cogs.home(0).z).name().equals("poco")
+				&& CaveMap.nearest(Cogs.home(1).x, Cogs.home(1).z).name().equals("mina") && CaveMap.nearest(Cogs.home(2).x, Cogs.home(2).z).name().equals("ninho")
+				&& CaveMap.nearest(Cogs.home(3).x, Cogs.home(3).z).name().equals("catedral"), "salas");
+
+		// uma nas costas, uma solta fora do lugar e uma encaixada
+		give(0);
+		context.waitTicks(10);
+		use();
+		context.waitTicks(6);
+		photo("m50-carregando");
+		check("o mapa diz quem carrega", !context.computeOnClient(client -> CaveMapScreen.state().carriers().get(0)).isEmpty(), "ninguém");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		fit(0, 1);
+		context.waitTicks(10);
+		give(1);
+		server.runCommand("damage @p 8 minecraft:generic");
+		context.waitTicks(20);
+		hold(ModItems.CAVE_MAP, false);
+		look(new Vec3(766, 40, 686), new Vec3(766, 41.6, 680));
+		context.waitTicks(10);
+		use();
+		context.waitTicks(6);
+		photo("m60-encaixada-e-solta");
+		check("encaixada sai do mapa", context.computeOnClient(client -> (CaveMapScreen.state().bits() & 1) == 1), "bits");
+		Vec3 loose = context.computeOnClient(client -> CaveMapScreen.state().spots().get(1));
+		check("a que caiu aparece onde está agora", loose.distanceTo(Cogs.home(1)) > 40 && loose.distanceTo(spot(1)) < 0.6, "em " + loose);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+		context.waitTicks(4);
+		check("Esc fecha o mapa", !isMapOpen(), "aberto");
+
+		// fora da caverna
+		tp(394, 72, 680, 0, 0);
+		context.waitTicks(80);
+		photo("m70-fora-na-mao");
+		use();
+		context.waitTicks(6);
+		photo("m71-fora-aberto");
+		check("fora da caverna ele também abre", isMapOpen(), "fechado");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.runOnClient(client -> client.options.guiScale().set(3));
+		context.runOnClient(client -> client.resizeGui());
+		tp(608.5, 63, 551.5, 90, 8);
+		context.waitTicks(80);
+		use();
+		context.waitTicks(6);
+		photo("m80-tela-grande");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.runOnClient(client -> client.options.guiScale().set(0));
+		context.runOnClient(client -> client.resizeGui());
+		server.runCommand("clear @p");
+		server.runCommand("effect clear @p");
+		server.runOnServer(s -> Cogs.reset(player(s).level()));
+		context.waitTicks(20);
+	}
+
+	/** O mapa do reino inteiro, que a Padeira da vila vende por 5 diamantes. */
+	private void kingdomMap() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		tp(370.5, 71, 672.6, 180, 4);
+		context.waitTicks(160);
+		check("a Padeira vende o mapa por 5 diamantes", server.computeOnServer(s -> player(s).level()
+				.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player(s).getBoundingBox().inflate(40)).stream().filter(KingdomMap::isBaker)
+				.filter(v -> v.getOffers().get(0).getResult().is(ModItems.KINGDOM_MAP) && v.getOffers().get(0).getCostA().getCount() == 5
+						&& v.getOffers().size() == 4).count()) == 1, "sem a troca");
+		check("só ela vende", server.computeOnServer(s -> player(s).level()
+				.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player(s).getBoundingBox().inflate(40)).stream()
+				.filter(v -> v.getOffers().stream().anyMatch(offer -> offer.getResult().is(ModItems.KINGDOM_MAP))).count()) == 1, "mais gente");
+		server.runCommand("clear @p");
+		server.runCommand("give @p minecraft:diamond 5");
+		use();
+		context.waitTicks(10);
+		photo("n0-padeira");
+		server.runOnServer(s -> player(s).closeContainer());
+		hold(ModItems.KINGDOM_MAP, false);
+		int[][] spots = { { 390, 72, 690, 180 }, { 300, 90, 560, 60 }, { 580, 72, 515, 0 }, { 640, 90, 290, 180 } };
+
+		for (int i = 0; i < spots.length; i++) {
+			tp(spots[i][0] + 0.5, spots[i][1], spots[i][2] + 0.5, spots[i][3], 6);
+			context.waitTicks(i == 0 ? 60 : 110);
+			photo("n" + (i + 1) + "0-na-mao");
+			use();
+			context.waitTicks(6);
+			check("o mapa do reino abre (" + i + ")", context.computeOnClient(client -> client.gui.screen() instanceof KingdomMapScreen), "fechado");
+			photo("n" + (i + 1) + "1-aberto");
+			context.runOnClient(client -> client.gui.setScreen(null));
+			context.waitTicks(4);
+		}
+
+		// Cama e Castelo vencidos: os pontos ficam verdes e a noite troca de nome
+		server.runCommand("sab manha");
+		server.runCommand("sab brisa");
+		context.waitTicks(30);
+		use();
+		context.waitTicks(6);
+		photo("n60-vencidos");
+		check("quem foi vencido aparece no mapa", context.computeOnClient(client -> KingdomMapScreen.state().beaten()) == 10 && context.computeOnClient(client ->
+				KingdomMapScreen.state().morning()), "bits " + context.computeOnClient(client -> KingdomMapScreen.state().beaten()));
+		context.runOnClient(client -> client.gui.setScreen(null));
+		server.runCommand("sab noite");
+		server.runCommand("sab sol");
+		server.runCommand("clear @p");
+		server.runCommand("effect clear @p");
+		context.waitTicks(20);
 	}
 
 	private void machine() {

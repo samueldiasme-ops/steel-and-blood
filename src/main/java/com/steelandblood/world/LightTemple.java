@@ -22,7 +22,6 @@ import com.steelandblood.entity.ModEntities;
 /** O Templo da Luz, no caminho do Castelo Esquecido: monta os pedestais do tabuleiro sorteado e abre a porta no fim. */
 public final class LightTemple {
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-	private static final Block[] BASES = { net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("orange_concrete")), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("cyan_concrete")), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("purple_concrete")) };
 	private static final int DOOR_HEIGHT = 7;
 
 	private LightTemple() {
@@ -78,10 +77,7 @@ public final class LightTemple {
 			}
 		}
 
-		for (int i = 0; i < puzzle.mirrors.length; i++) {
-			int group = puzzle.group(i);
-			pedestal(level, origin, puzzle.mirrors[i], group < 0 ? Blocks.SMOOTH_SANDSTONE : BASES[group]);
-		}
+		mirrors(level, origin, puzzle);
 
 		for (LightPuzzle.Spot spot : puzzle.splitters) {
 			pedestal(level, origin, spot, Blocks.QUARTZ_BLOCK);
@@ -126,6 +122,13 @@ public final class LightTemple {
 		temple.snapTo(origin.getX(), origin.getY(), origin.getZ(), 0, 0);
 		level.addFreshEntity(temple);
 		return temple;
+	}
+
+	/** Pés dos espelhos, todos iguais: também limpa as cores dos templos antigos, de quando um espelho girava outro. */
+	public static void mirrors(ServerLevel level, BlockPos origin, LightPuzzle puzzle) {
+		for (LightPuzzle.Spot spot : puzzle.mirrors) {
+			pedestal(level, origin, spot, Blocks.SMOOTH_SANDSTONE);
+		}
 	}
 
 	private static void set(ServerLevel level, BlockPos origin, int x, int y, int z, BlockState state) {

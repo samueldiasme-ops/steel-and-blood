@@ -1209,12 +1209,6 @@
       "sab:templo/porta"
     ]
   },
-  "templo_rajada": {
-    "subtitle": "subtitles.sab.templo_rajada",
-    "sounds": [
-      "sab:templo/rajada"
-    ]
-  },
   "engrenagem_pega": {
     "subtitle": "subtitles.sab.engrenagem_pega",
     "sounds": [

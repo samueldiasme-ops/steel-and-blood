@@ -23,7 +23,6 @@ public class LightTempleRenderer extends EntityRenderer<LightTempleEntity, Light
 	/** Luz branca, vermelha, azul e amarela. */
 	private static final int[] LIGHT = { 0xFFFFF2B8, 0xFFFF4A38, 0xFF3FA2FF, 0xFFFFD21E };
 	private static final int[] GLASS = { 0xB0FFFFFF, 0xB0E04038, 0xB03A7FE0, 0xB0F2C52E };
-	private static final int[] GROUPS = { 0xFFE07A1E, 0xFF2AA79A, 0xFF8A3FB4 };
 	/** Altura do meio dos espelhos e da luz. */
 	private static final double HIGH = 2.15;
 	private static final int CELL = LightPuzzle.CELL;
@@ -95,20 +94,7 @@ public class LightTempleRenderer extends EntityRenderer<LightTempleEntity, Light
 			panel(pose, collector, spot, puzzle.isAcross(spot) ? 90 : 0, GOLD, GLASS[spot.extra()], light, true);
 		}
 
-		// correntes no chão entre os espelhos ligados
 		Flat.solid(pose, collector, (entry, consumer) -> {
-			for (int i = 0; i < puzzle.linked.length; i++) {
-				if (puzzle.linked[i] < 0) {
-					continue;
-				}
-
-				LightPuzzle.Spot a = puzzle.mirrors[i], b = puzzle.mirrors[puzzle.linked[i]];
-				int color = GROUPS[Math.max(0, puzzle.group(i))];
-				double lane = 0.14 * (i % 3 - 1);
-				strip(consumer, entry, at(a.x()), at(a.z()) + lane, at(b.x()) + lane, at(a.z()) + lane, color, light);
-				strip(consumer, entry, at(b.x()) + lane, at(a.z()) + lane, at(b.x()) + lane, at(b.z()), color, light);
-			}
-
 			for (int i = 0; i < puzzle.seals.length; i++) {
 				seal(consumer, entry, puzzle.seals[i], (state.light.seals() >> i & 1) != 0, light);
 			}
@@ -126,12 +112,6 @@ public class LightTempleRenderer extends EntityRenderer<LightTempleEntity, Light
 			}
 		});
 		super.submit(state, pose, collector, camera);
-	}
-
-	private static void strip(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose pose, double x0, double z0, double x1, double z1,
-			int color, int light) {
-		Flat.box(consumer, pose, Math.min(x0, x1) - 0.09, 0, Math.min(z0, z1) - 0.09, Math.max(x0, x1) + 0.09, 0.03, Math.max(z0, z1) + 0.09,
-				color, light);
 	}
 
 	private static void beam(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose pose, LightPuzzle.Beam beam, double wide, int color) {

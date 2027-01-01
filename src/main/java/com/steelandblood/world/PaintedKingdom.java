@@ -211,6 +211,8 @@ public final class PaintedKingdom {
 		DesertSun.tick(level);
 		Atelier.tick(level);
 		Cogs.tick(level);
+		CaveMap.tick(level);
+		KingdomMap.tick(level);
 		ToyTower.tick(level);
 		DuckBath.tick(level);
 		BossDrawings.tick(level);
