@@ -77,7 +77,7 @@ final class DesertMobRenderer {
 
 			if (state.anim == LensLizardEntity.DEATH) {
 				// vai ficando tostado
-				float coal = Mth.clamp((state.time - 21) / 20, 0, 1);
+				float coal = Math.clamp((state.time - 21) / 20, 0.0F, 1.0F);
 				state.tint = ARGB.colorFromFloat(1, 1 - 0.55F * coal, 1 - 0.6F * coal, 1 - 0.62F * coal);
 			}
 
@@ -120,13 +120,13 @@ final class DesertMobRenderer {
 
 		/** Mancha escura na areia, com a beirada ainda em brasa enquanto é nova. */
 		private static void scorch(VertexConsumer consumer, PoseStack.Pose pose, Mark mark, int seed, int light) {
-			float fade = 1 - Mth.clamp((mark.age() - 34) / 16, 0, 1);
+			float fade = 1 - Math.clamp((mark.age() - 34) / 16, 0.0F, 1.0F);
 
 			if (fade <= 0) {
 				return;
 			}
 
-			float hot = 1 - Mth.clamp(mark.age() / 9, 0, 1);
+			float hot = 1 - Math.clamp(mark.age() / 9, 0.0F, 1.0F);
 			float y = (float) mark.at().y + 0.02F + (seed % 7) * 0.0012F;
 			flat(consumer, pose, mark.at(), y, 0.42F * fade, seed * 37, ARGB.colorFromFloat(1, 0.29F, 0.2F, 0.12F), light);
 

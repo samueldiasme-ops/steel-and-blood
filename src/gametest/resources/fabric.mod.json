@@ -17,6 +17,7 @@
       "com.steelandblood.test.PapaClientTest",
       "com.steelandblood.test.ChuvaClientTest",
       "com.steelandblood.test.MarujoClientTest",
+      "com.steelandblood.test.DesertoClientTest",
       "com.steelandblood.test.BigornaClientTest",
       "com.steelandblood.test.CasteloClientTest",
       "com.steelandblood.test.AtelieClientTest",
