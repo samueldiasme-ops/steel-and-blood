@@ -101,6 +101,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 			drops();
 			desert();
 			films();
+			sights();
 		}
 
 		log("FIM falhas=" + failures.size());
@@ -735,6 +736,78 @@ public class DesertoClientTest implements FabricClientGameTest {
 		context.waitTicks(50);
 		check("com o Castelo de pé é sempre dia: ele não dorme", lizardAnim() != LensLizardEntity.SLEEP, "gesto " + lizardAnim());
 		server.runCommand("execute in sab:quadro run time set 6000");
+	}
+
+	/** Estrada, brinquedos, baús e a entrada dos Dois Gigantes, num mundo novo e num antigo. */
+	private void sights() {
+		context.runOnClient(client -> client.options.renderDistance().set(14));
+		FilmCamera.at = null;
+		camera(CameraType.FIRST_PERSON);
+		mode("spectator");
+		double[][] views = { { 250, 79, 651, 72, 4 }, { 222, 84, 660, 84, 10 }, { 149, 74.5, 675, -14, 2 }, { 160, 74, 722, -14, 2 }, { 232, 90, 606, 60, 24 },
+				{ 146, 88, 626, 200, 10 }, { 112, 80, 560, 66, 0 }, { 66, 92, 606, 48, 22 }, { 194, 92, 694, 312, 18 }, { 190, 86, 664, 50, 14 }, { 128, 130, 590, 205, 40 },
+				{ 575, 82, 446, -6, 0 }, { 552, 74, 478, -52, -14 }, { 580, 72, 486, 0, -4 }, { 580.5, 71, 508.5, 0, 0 }, { 620, 112, 540, 130, 24 } };
+
+		for (int i = 0; i < views.length; i++) {
+			double[] v = views[i];
+			server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", v[0], v[1], v[2], v[3], v[4]));
+			context.waitTicks(i == 0 || i == 11 ? 160 : 90);
+			photo(String.format(Locale.ROOT, "v%02d-lugar", i));
+		}
+
+		context.runOnClient(client -> client.options.renderDistance().set(8));
+		mode("survival");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		server.runCommand("execute in sab:quadro run tp @p 580.5 70 486.5 0 0");
+		context.waitTicks(40);
+		press(options -> options.keyUp, 200);
+		double deep = server.computeOnServer(s -> player(s).getZ());
+		check("dá para entrar na caverna andando", deep > 522, "parou em z " + deep);
+		var spots = com.steelandblood.world.Treasure.spots();
+		check("o deserto tem pelo menos 10 baús", spots.size() >= 10, spots.size() + " baús");
+		int good = 0;
+		String counts = "";
+
+		for (BlockPos spot : spots) {
+			server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %d.5 %d %d.5 0 60", spot.getX(), spot.getY() + 1, spot.getZ()));
+			context.waitTicks(40);
+			int apples = server.computeOnServer(s -> level(s).getBlockEntity(spot) instanceof net.minecraft.world.Container box
+					? box.countItem(net.minecraft.world.item.Items.GOLDEN_APPLE) : -1);
+			good += apples >= 3 && apples <= 7 ? 1 : 0;
+			counts += " " + apples;
+		}
+
+		check("cada baú tem de 3 a 7 maçãs douradas", good == spots.size(), counts);
+		BlockPos first = spots.get(0);
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %d.5 %d %d.3 0 50", first.getX(), first.getY(), first.getZ() - 1));
+		context.waitTicks(40);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(14);
+		photo("w0-bau-aberto");
+		server.runOnServer(s -> player(s).closeContainer());
+		context.waitTicks(6);
+
+		// mundo antigo: a tenda some e volta; o baú com coisas do jogador fica como está
+		BlockPos second = spots.get(1);
+		server.runOnServer(s -> {
+			var box = (net.minecraft.world.Container) level(s).getBlockEntity(first);
+			box.clearContent();
+			box.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+			level(s).setBlockAndUpdate(second, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			com.steelandblood.world.MapPatch.forget(level(s));
+		});
+		boolean back = false;
+
+		for (int i = 0; i < 40 && !back; i++) {
+			context.waitTicks(20);
+			back = server.computeOnServer(s -> com.steelandblood.world.MapPatch.isGiantReady(level(s), first) && com.steelandblood.world.MapPatch.isGiantReady(level(s), second));
+		}
+
+		check("mundo antigo ganha o deserto novo", back && server.computeOnServer(s -> level(s).getBlockEntity(second) instanceof net.minecraft.world.Container box
+				&& box.countItem(net.minecraft.world.item.Items.GOLDEN_APPLE) >= 3), "voltou " + back);
+		check("o baú com coisas do jogador não muda", server.computeOnServer(s -> level(s).getBlockEntity(first) instanceof net.minecraft.world.Container box
+				&& box.countItem(net.minecraft.world.item.Items.STICK) == 1 && box.countItem(net.minecraft.world.item.Items.GOLDEN_APPLE) == 0), "mexeu");
+		mode("creative");
 	}
 
 	/** A câmera fica ao lado da luta. */

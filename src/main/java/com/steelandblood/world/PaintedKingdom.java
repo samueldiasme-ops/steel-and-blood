@@ -294,7 +294,7 @@ public final class PaintedKingdom {
 					stand.setSword(new ItemStack(k == 0 ? Items.NETHERITE_SWORD : k < 4 ? Items.DIAMOND_SWORD
 							: k < 8 ? Items.IRON_SWORD : Items.GOLDEN_SWORD));
 				} else if (state.is(Blocks.CHEST) || state.is(Blocks.BARREL)) {
-					ForgeCave.loot(level, pos.immutable(), random);
+					Treasure.fill(level, pos.immutable(), random);
 				}
 
 				level.sendBlockUpdated(pos, state, state, 2);
