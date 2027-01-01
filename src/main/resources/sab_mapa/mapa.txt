@@ -160,7 +160,7 @@ placa 745 44 655|Brasas|Nao e por ai||
 placa 740 44 664|Ele escuta|voce chegar||
 placa 708 47 651|O primeiro|martelo dele|Grande demais|para qualquer um
 placa 706 44 712|Quebrei 99|espadas. A 100|tambem nao|ficou boa. -F
-placa 587 70 498|CAVERNA DO|FERREIRO|Ele escuta|cada passo
+placa 587 70 486|CAVERNA DO|FERREIRO|Ele escuta|cada passo
 placa 387 71 654|Pintado por|Metre Mei|aos nove anos|
 placa 385 71 695|Volta para|casa|Atravesse a|moldura
 placa 395 71 692|Reino do|Quadro|Bem-vindo,|aprendiz
@@ -181,7 +181,7 @@ placa 652 67 250|BANHEIRA|<--- suba aqui|O patinho leva|ate o farol
 placa 552 77 526|Leste: Forjas|Norte:|Lago Fundo|
 placa 298 70 404|<--- Noite|sem Fim|Picos --->|
 placa 222 72 240|NOITE|SEM FIM|Leve luz|
-placa 224 73 658|AREIAS|VAZIAS|Leve agua|
+placa 238 71 660|AREIAS|VAZIAS|Leve agua|
 placa 628 67 252|LAGO|FUNDO|Nao mergulhe|sozinho
 placa 368 78 212|PICOS|Nao grite||
 ente esqueleto 765.5 40 685.5 0
@@ -355,10 +355,10 @@ ente minecraft:sheep 653.5 70 272.5 290
 castelo 70 72 736
 templo 122 72 747
 placa 159 72 741|TEMPLO DA LUZ|Acenda os tres|selos de uma vez|
-placa 134 72 671|O castelo|dorme atras|do templo|
+placa 143 72 674|O castelo|dorme atras|do templo|
 atelie 260 66 617
 placa 274 67 640|ATELIE|Bones e chapeus|contra o sol|Leve um cobertor
-placa 226 73 656|O sol queima!|Volte 40 passos|e fale com|o Carretel
+placa 234 74 647|O sol queima!|Volte 40 passos|e fale com|o Carretel
 maquina 768 40 694
 engrenagem 584 54 610 0
 engrenagem 689 58 565 1
@@ -370,3 +370,18 @@ placa 161 69 188|O MOBILE|Suba ate o topo|e gire|a manivela
 placa 138 69 182|BERCO FECHADO|A cancao no alto|da torre|abre a cerca
 placa 649 65 115|Cuidado com|a luz dele.|Pedra segura,|mas nao dura
 banheira 655 59 239
+bau 193 78 657
+bau 179 72 678
+bau 209 79 674
+bau 163 74 658
+bau 206 78 609
+bau 153 70 736
+bau 84 69 584
+bau 37 78 641
+bau 222 72 726
+bau 207 74 700
+bau 140 72 612
+bau 133 72 646
+bau 118 71 604
+bau 148 72 590
+bau 172 77 587

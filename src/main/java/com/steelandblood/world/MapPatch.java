@@ -51,7 +51,9 @@ public final class MapPatch extends SavedData {
 		/** O percurso mais difícil da mesma torre. */
 		HARD("remendo6", "remendo_6"),
 		/** A Banheira do Patinho, o James na ilha do farol e o Polvo sem o pier. */
-		BATH("remendo7", "remendo_7");
+		BATH("remendo7", "remendo_7"),
+		/** A entrada dos Dois Gigantes na caverna e as Areias Vazias cheias, com baús. */
+		GIANTS("remendo8", "remendo_8");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -167,6 +169,12 @@ public final class MapPatch extends SavedData {
 				&& cells(Change.HARD).keySet().stream().allMatch(chunk -> level.getDataStorage().computeIfAbsent(Change.HARD.type).done.contains(key(chunk)));
 	}
 
+	/** A entrada nova da caverna e o deserto cheio já estão neste pedaço do mundo? */
+	public static boolean isGiantReady(ServerLevel level, BlockPos pos) {
+		ChunkPos chunk = ChunkPos.containing(pos);
+		return !cells(Change.GIANTS).containsKey(chunk) || level.getDataStorage().computeIfAbsent(Change.GIANTS.type).done.contains(key(chunk));
+	}
+
 	/** A banheira inteira já está neste mundo? */
 	static boolean isBathReady(ServerLevel level) {
 		return level.getDataStorage().computeIfAbsent(Change.BATH.type).done.size() >= cells(Change.BATH).size();
@@ -228,7 +236,8 @@ public final class MapPatch extends SavedData {
 
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
 	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
-		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD) {
+		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD
+				|| change == Change.GIANTS) {
 			return true;
 		}
 
@@ -276,6 +285,18 @@ public final class MapPatch extends SavedData {
 
 		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD) {
 			signs(level, map, set, chunk);
+			return;
+		}
+
+		if (change == Change.GIANTS) {
+			signs(level, map, set, chunk);
+
+			for (BlockPos chest : Treasure.spots()) {
+				if (holds(chunk, chest)) {
+					Treasure.fillEmpty(level, chest);
+				}
+			}
+
 			return;
 		}
 
