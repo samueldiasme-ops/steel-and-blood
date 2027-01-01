@@ -675,6 +675,7 @@ public class CombateClientTest implements FabricClientGameTest {
 	/** A câmera fica ao lado da luta. */
 	private void eye(double x, double y, double z, double tx, double ty, double tz) {
 		Vec3 zero = new Vec3(base.getX(), base.getY(), base.getZ());
+		camera(CameraType.THIRD_PERSON_BACK);
 		FilmCamera.look(zero.add(x, y, z), zero.add(tx, ty, tz));
 		context.waitTicks(25);
 	}
@@ -685,6 +686,7 @@ public class CombateClientTest implements FabricClientGameTest {
 
 	private void back() {
 		FilmCamera.at = null;
+		camera(CameraType.FIRST_PERSON);
 		server.runCommand("execute in sab:quadro run kill @e[tag=alvo]");
 		context.waitTicks(95);
 		server.runCommand("execute in sab:quadro run kill @e[type=item]");
@@ -724,14 +726,14 @@ public class CombateClientTest implements FabricClientGameTest {
 		back();
 
 		// arco
-		ktp(0.5, 6.6, 180, 1);
+		ktp(0.5, 4.6, 180, -6);
 		hold(ModItems.STORM_BOW);
 		server.runOnServer(s -> player(s).getInventory().add(new ItemStack(Items.ARROW, 64)));
 		foe("um", 0.5, -3);
 		foe("dois", 3.4, -3.6);
 		foe("tres", -2.2, -4.2);
 		foe("quatro", 1.6, -6);
-		eye(7.6, 3.2, 8.0, 0.6, 1.4, 0.6);
+		eye(8.2, 3.6, 5.6, 0.2, 1.7, -0.4);
 		boolean[] arrow = { false };
 		film("varco");
 
