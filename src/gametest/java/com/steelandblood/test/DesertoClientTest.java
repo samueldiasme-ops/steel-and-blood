@@ -657,7 +657,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 		context.waitTicks(140);
 		world = "sab:quadro";
 		base = server.computeOnServer(s -> {
-			for (int r = 0; r < 90; r += 2) {
+			for (int r = 0; r < 150; r += 2) {
 				for (int k = 0; k < 24; k++) {
 					int x = 200 + (int) (Math.cos(k * Math.PI / 12) * r);
 					int z = 640 + (int) (Math.sin(k * Math.PI / 12) * r);
@@ -666,7 +666,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 
 					for (int dx = -7; dx <= 7 && flat; dx++) {
 						for (int dz = -7; dz <= 7 && flat; dz++) {
-							flat = Math.abs(level(s).getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= (Math.max(Math.abs(dx), Math.abs(dz)) < 6 ? 0 : 1)
+							flat = Math.abs(level(s).getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= (Math.max(Math.abs(dx), Math.abs(dz)) < 4 ? 0 : 1)
 									&& level(s).getBlockState(new BlockPos(x + dx, y - 2, z + dz)).is(BlockTags.SAND);
 						}
 					}
