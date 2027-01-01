@@ -340,7 +340,7 @@ public class ModelosClientTest implements FabricClientGameTest {
 
 	private void stand(String tag, double x, double z, ModItems.ArmorSet set, Item main, Item off) {
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:armor_stand %.2f %d %.2f {ShowArms:1b,NoBasePlate:1b,Tags:[\"alvo\",\"%s\"],"
-				+ "Pose:{RightArm:[-38f,0f,12f],LeftArm:[-38f,0f,-12f]}}", base.getX() + x, base.getY(), base.getZ() + z, tag));
+				+ "Pose:{RightArm:[-30f,30f,14f],LeftArm:[-30f,-30f,-14f]}}", base.getX() + x, base.getY(), base.getZ() + z, tag));
 		server.runOnServer(s -> {
 			LivingEntity stand = find(s, tag);
 			EquipmentSlot[] slots = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
@@ -369,9 +369,9 @@ public class ModelosClientTest implements FabricClientGameTest {
 	private void trio(String name, int from) {
 		List<ModItems.ArmorSet> sets = List.of(ModItems.JADE, ModItems.ARCHER, ModItems.KNIGHT, ModItems.REAPER, ModItems.DIVER, ModItems.ANVIL);
 		Item[] main = { ModItems.ONIRITA_SWORD, ModItems.ONIRITA_AXE, ModItems.UMBRITA_SWORD, ModItems.UMBRITA_AXE, ModItems.STORM_STING, ModItems.EMBER_SPINE };
-		Item[] off = { ModItems.ONIRITA_PICKAXE, ModItems.ONIRITA_BOW, ModItems.UMBRITA_PICKAXE, ModItems.UMBRITA_BOW, ModItems.STORM_BOW, ModItems.NIGHTMARE_CLAW };
+		Item[] off = { null, null, null, null, null, ModItems.NIGHTMARE_CLAW };
 		server.runCommand("gamemode spectator @p");
-		tp(0.5, 1.3, 180, 6);
+		tp(0.5, 0.9, 180, 7);
 
 		for (int i = 0; i < 2; i++) {
 			stand(TAGS[i], i * 2.4 - 0.7, -1.6, sets.get(from + i), main[from + i], off[from + i]);
@@ -400,7 +400,7 @@ public class ModelosClientTest implements FabricClientGameTest {
 		trio("mobs", 4);
 		// no escuro, e com encantamento
 		server.runCommand("gamemode spectator @p");
-		tp(0.5, 1.3, 180, 6);
+		tp(0.5, 0.9, 180, 7);
 		stand("um", -0.7, -1.6, ModItems.KNIGHT, ModItems.UMBRITA_SWORD, null);
 		stand("dois", 1.7, -1.6, ModItems.JADE, ModItems.ONIRITA_SWORD, null);
 		turn(0);
@@ -480,6 +480,7 @@ public class ModelosClientTest implements FabricClientGameTest {
 
 		for (Item item : weapons()) {
 			hold(item);
+			context.waitTicks(20);
 			photo("d-" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath());
 		}
 
