@@ -178,7 +178,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 		}
 
 		// risco no gelo
-		ready(new Vec3(-15, 0, -4), new Vec3(2, 0, 3), new Vec3(3, 9, 21), new Vec3(0, 0.5, 0));
+		ready(new Vec3(-15, 0, -4), new Vec3(2, 0, 3), new Vec3(2, 6.5, 17), new Vec3(0, 1, 0));
 		server.runOnServer(s -> boss(s).perform(player(s).level(), 0, player(s)));
 
 		for (int i = 0; i < 112; i++) {
@@ -186,7 +186,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 		}
 
 		// pião
-		ready(Vec3.ZERO, new Vec3(0, 0, 6), new Vec3(-5, 11, 17), new Vec3(0, 0.8, 0));
+		ready(Vec3.ZERO, new Vec3(0, 0, 6), new Vec3(-4, 8.5, 13.5), new Vec3(0, 1, 0));
 		server.runOnServer(s -> boss(s).perform(player(s).level(), 1, player(s)));
 
 		for (int i = 0; i < 92; i++) {
@@ -216,7 +216,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 			step(me, 0);
 		}
 
-		look(new Vec3(1, 5.5, 20), new Vec3(0, 1.6, 4));
+		look(new Vec3(1, 4.6, 17.5), new Vec3(0, 1.7, 5));
 		context.getInput().holdKey(options -> options.keyShift);
 
 		for (int i = 0; i < 260 && anim() != BallerinaAnim.WATCH; i++) {
@@ -233,13 +233,19 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 
 		// escuro
 		server.runOnServer(s -> boss(s).skipTo(player(s).level(), 2));
-		ready(Vec3.ZERO, new Vec3(2, 0, 7), new Vec3(5, 7, 19), new Vec3(0, 1.4, 1));
+		ready(Vec3.ZERO, new Vec3(2, 0, 7), new Vec3(4, 5.5, 16), new Vec3(0, 1.6, 1));
 		hitBoss(5000);
 
 		for (int i = 0; i < 50; i++) {
 			step(me, 0);
 		}
 
+		photo("z1-terceira");
+		outside(false);
+		context.waitTicks(3);
+		photo("z2-primeira");
+		outside(true);
+		context.waitTicks(3);
 		server.runOnServer(s -> boss(s).setPassive(false));
 
 		for (int i = 0; i < 190; i++) {

@@ -246,16 +246,33 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 	/** O facho de luz e a roda clara no gelo: dentro dela o frio não pega. */
 	private static void spotlight(PoseStack pose, SubmitNodeCollector collector) {
 		float radius = (float) BallerinaEntity.LIGHT_RADIUS;
-		collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(Flat.WHITE), (entry, consumer) -> {
-			Ice.slice(consumer, entry, 0, Math.PI * 2, 0, radius * 0.8, 0.025, 0x70FFF6DC, 0x58FFF6DC, Flat.BRIGHT);
-			Ice.slice(consumer, entry, 0, Math.PI * 2, radius * 0.8, radius, 0.025, 0x58FFF6DC, 0x30FFF6DC, Flat.BRIGHT);
-			Ice.slice(consumer, entry, 0, Math.PI * 2, radius - 0.12, radius, 0.035, 0xC0FFFFFF, 0xC0FFFFFF, Flat.BRIGHT);
-		});
 		collector.submitCustomGeometry(pose, RenderTypes.lightning(), (entry, consumer) -> {
 			for (int layer = 0; layer < 3; layer++) {
 				cone(consumer, entry, radius * (1 - layer * 0.22F), 30, 0.05F);
 			}
+
+			pool(consumer, entry, 0, radius * 0.75F, 0.40F, 0.34F);
+			pool(consumer, entry, radius * 0.75F, radius - 0.12F, 0.34F, 0.24F);
+			pool(consumer, entry, radius - 0.12F, radius, 0.95F, 0.95F);
 		});
+	}
+
+	/** Roda de luz somada ao gelo. */
+	private static void pool(VertexConsumer consumer, PoseStack.Pose pose, float in, float out, float inner, float outer) {
+		int sides = 40;
+
+		for (int i = 0; i < sides; i++) {
+			double a = i * Math.PI * 2 / sides, b = (i + 1) * Math.PI * 2 / sides;
+			double[][] p = { { a, in, inner }, { a, out, outer }, { b, out, outer }, { b, in, inner } };
+
+			for (int side = 0; side < 2; side++) {
+				for (int k = 0; k < 4; k++) {
+					double[] v = p[side == 0 ? k : 3 - k];
+					consumer.addVertex(pose, (float) (Math.cos(v[0]) * v[1]), 0.04F, (float) (Math.sin(v[0]) * v[1]))
+							.setColor(1, 0.96F, 0.86F, (float) v[2]);
+				}
+			}
+		}
 	}
 
 	private static void cone(VertexConsumer consumer, PoseStack.Pose pose, float radius, float tall, float strength) {
