@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lista: ['Guarda', 'Papa', 'Chuva', 'Marujo']
+        lista: ['Guarda Papa Chuva Marujo', 'Marujo']
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
