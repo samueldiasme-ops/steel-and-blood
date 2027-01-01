@@ -538,6 +538,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		photo("p09-barcada");
 		check("barcada tira o dano certo", took(OctopusEntity.BOAT_DAMAGE, 1), "vida " + health());
+		restore();
 		context.waitTicks(80);
 
 		// tinta
