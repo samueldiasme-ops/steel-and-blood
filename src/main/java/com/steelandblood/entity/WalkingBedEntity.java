@@ -1032,7 +1032,12 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 				double angle = Math.PI * 2 * i / points;
 				double x = ring.center.x + Math.cos(angle) * ring.radius;
 				double z = ring.center.z + Math.sin(angle) * ring.radius;
-				level.sendParticles(ParticleTypes.SQUID_INK, x, ring.center.y + 0.25, z, 1, 0.05, 0.12, 0.05, 0.01);
+				// fogo na crista para a onda aparecer no tapete escuro, sombra no pé
+				level.sendParticles(ParticleTypes.FLAME, x, ring.center.y + 0.55, z, 1, 0.03, 0.1, 0.03, 0.005);
+
+				if (i % 2 == 0) {
+					level.sendParticles(ParticleTypes.SQUID_INK, x, ring.center.y + 0.15, z, 1, 0.05, 0.05, 0.05, 0.01);
+				}
 
 				if (i % 4 == tickCount % 4) {
 					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wool(WOOL[i % WOOL.length])), x, ring.center.y + 0.3, z, 2, 0.1,

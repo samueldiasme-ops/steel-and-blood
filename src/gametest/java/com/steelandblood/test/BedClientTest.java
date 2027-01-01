@@ -414,9 +414,11 @@ public class BedClientTest implements FabricClientGameTest {
 		begin(BedAnim.JUMP);
 		context.waitTicks(12);
 		tp(HOME.x + 7, HOME.y, HOME.z + 8, 90, 0);
-		context.waitTicks(10);
+		context.waitTicks(8);
 		photo("c06b-onda");
-		context.waitTicks(10);
+		context.waitTicks(3);
+		photo("c06c-onda");
+		context.waitTicks(9);
 		check("a onda pega quem fica no chão", took(WalkingBedEntity.RING_DAMAGE, 1), "vida " + health());
 		settle();
 		stage(8);
