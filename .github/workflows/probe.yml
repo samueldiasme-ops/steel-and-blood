@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lista: ['Bed Kingdom Ajustes']
+        lista: ['Torre', 'Moldureiro', 'Modelos']
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
