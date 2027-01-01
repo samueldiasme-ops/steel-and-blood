@@ -1,6 +1,8 @@
 {
   "values": [
     "sab:sol",
-    "sab:faisca"
+    "sab:faisca",
+    "sab:raio_de_sol",
+    "sab:abraco"
   ]
 }

@@ -166,6 +166,26 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(SAILOR_KEY));
 
+	private static final ResourceKey<EntityType<?>> LENS_LIZARD_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("lagarto_da_lupa"));
+
+	public static final EntityType<LensLizardEntity> LENS_LIZARD = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			LENS_LIZARD_KEY, EntityType.Builder.<LensLizardEntity>of(LensLizardEntity::new, MobCategory.MONSTER)
+					.sized(1.5F, 1.5F)
+					.eyeHeight(1.1F)
+					.clientTrackingRange(10)
+					.build(LENS_LIZARD_KEY));
+
+	private static final ResourceKey<EntityType<?>> BURIED_BEAR_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("urso_enterrado"));
+
+	public static final EntityType<BuriedBearEntity> BURIED_BEAR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			BURIED_BEAR_KEY, EntityType.Builder.<BuriedBearEntity>of(BuriedBearEntity::new, MobCategory.MONSTER)
+					.sized(1.3F, 2.3F)
+					.eyeHeight(1.8F)
+					.clientTrackingRange(10)
+					.build(BURIED_BEAR_KEY));
+
 	private static final ResourceKey<EntityType<?>> LAKE_SHOT_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("tiro_do_lago"));
 
@@ -434,6 +454,28 @@ public final class ModEntities {
 	public static final SoundEvent UMBRELLA_HURT = register("guarda_dor");
 	public static final SoundEvent UMBRELLA_DEATH = register("guarda_morte");
 	public static final SoundEvent SAILOR_STEP = register("marujo_passo");
+	public static final SoundEvent LIZARD_STEP = register("lagarto_passo");
+	public static final SoundEvent LIZARD_IDLE = register("lagarto_canto");
+	public static final SoundEvent LIZARD_NOTICE = register("lagarto_aviso");
+	public static final SoundEvent LIZARD_RAISE = register("lagarto_arma");
+	public static final SoundEvent LIZARD_BEAM = register("lagarto_raio");
+	public static final SoundEvent LIZARD_FIZZLE = register("lagarto_apaga");
+	public static final SoundEvent LIZARD_SWING = register("lagarto_cabo");
+	public static final SoundEvent LIZARD_SNORE = register("lagarto_ronca");
+	public static final SoundEvent LIZARD_HURT = register("lagarto_dor");
+	public static final SoundEvent LIZARD_DEATH = register("lagarto_morte");
+	public static final SoundEvent BEAR_STEP = register("urso_passo");
+	public static final SoundEvent BEAR_IDLE = register("urso_canto");
+	public static final SoundEvent BEAR_EAR = register("urso_orelha");
+	public static final SoundEvent BEAR_BURST = register("urso_brota");
+	public static final SoundEvent BEAR_LEAP = register("urso_salto");
+	public static final SoundEvent BEAR_HUG = register("urso_abraco");
+	public static final SoundEvent BEAR_SQUEEZE = register("urso_aperta");
+	public static final SoundEvent BEAR_RELEASE = register("urso_solta");
+	public static final SoundEvent BEAR_SWIPE = register("urso_patada");
+	public static final SoundEvent BEAR_DIG = register("urso_enterra");
+	public static final SoundEvent BEAR_HURT = register("urso_dor");
+	public static final SoundEvent BEAR_DEATH = register("urso_morte");
 	public static final SoundEvent ANVIL_STEP = register("bigorninha_passo");
 	public static final SoundEvent ANVIL_IDLE = register("bigorninha_canto");
 	public static final SoundEvent ANVIL_NOTICE = register("bigorninha_aviso");
@@ -584,6 +626,8 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(KEEPER, KeeperEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(UMBRELLA, UmbrellaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(LENS_LIZARD, LensLizardEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(BURIED_BEAR, BuriedBearEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(TAILOR, TailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(HENCHMAN, HenchmanEntity.createAttributes());

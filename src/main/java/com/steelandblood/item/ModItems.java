@@ -104,7 +104,10 @@ public class ModItems {
 	public static final Item NIGHTMARE_THREAD = register("nightmare_thread", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_papa")));
 	public static final Item ELECTRIC_RIB = register("electric_rib", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_umbrella")));
 	public static final Item SEA_GLASS = register("sea_glass", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_sailor")));
-	public static final List<Item> DROPS = List.of(EMBER_BONE, ANVIL_SHELL, NIGHTMARE_THREAD, ELECTRIC_RIB, SEA_GLASS);
+	/** Estes dois esperam pela armadura final. */
+	public static final Item CRACKED_LENS = register("cracked_lens", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_lizard", "final_armor")));
+	public static final Item BUTTON_EYE = register("button_eye", Item::new, new Item.Properties().component(DataComponents.LORE, lore("drop_bear", "final_armor")));
+	public static final List<Item> DROPS = List.of(EMBER_BONE, ANVIL_SHELL, NIGHTMARE_THREAD, ELECTRIC_RIB, SEA_GLASS, CRACKED_LENS, BUTTON_EYE);
 
 	// Armas dos mobs: 35% acima do primeiro plano (8, 8 e 9), e cada uma com um poder em BattleItems
 	public static final Item STORM_STING = register("storm_sting", BattleItems.StormSting::new, power("sting", "sting2")

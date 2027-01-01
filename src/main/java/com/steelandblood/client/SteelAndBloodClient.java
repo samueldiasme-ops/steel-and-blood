@@ -39,6 +39,10 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("guarda_chuva_viva"), umbrella);
 		EntityRendererProvider<com.steelandblood.entity.SailorEntity> sailor = LakeMobRenderer.Sailor::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("marujo_da_garrafa"), sailor);
+		EntityRendererProvider<com.steelandblood.entity.LensLizardEntity> lizard = DesertMobRenderer.Lizard::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("lagarto_da_lupa"), lizard);
+		EntityRendererProvider<com.steelandblood.entity.BuriedBearEntity> bear = DesertMobRenderer.Bear::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("urso_enterrado"), bear);
 		EntityRendererProvider<com.steelandblood.entity.LakeShotEntity> shot = LakeProps.Shot::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("tiro_do_lago"), shot);
 		EntityRendererProvider<com.steelandblood.entity.PlankEntity> plank = LakeProps.Plank::new;

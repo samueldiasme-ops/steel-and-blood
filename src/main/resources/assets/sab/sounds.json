@@ -1455,5 +1455,146 @@
     "sounds": [
       "sab:banho/fim"
     ]
+  },
+  "lagarto_passo": {
+    "subtitle": "subtitles.sab.lagarto_passo",
+    "sounds": [
+      "sab:lagarto/passo1",
+      "sab:lagarto/passo2",
+      "sab:lagarto/passo3"
+    ]
+  },
+  "lagarto_canto": {
+    "subtitle": "subtitles.sab.lagarto_canto",
+    "sounds": [
+      "sab:lagarto/canto1",
+      "sab:lagarto/canto2"
+    ]
+  },
+  "lagarto_aviso": {
+    "subtitle": "subtitles.sab.lagarto_aviso",
+    "sounds": [
+      "sab:lagarto/aviso"
+    ]
+  },
+  "lagarto_arma": {
+    "subtitle": "subtitles.sab.lagarto_arma",
+    "sounds": [
+      "sab:lagarto/arma"
+    ]
+  },
+  "lagarto_raio": {
+    "subtitle": "subtitles.sab.lagarto_raio",
+    "sounds": [
+      "sab:lagarto/raio"
+    ]
+  },
+  "lagarto_apaga": {
+    "subtitle": "subtitles.sab.lagarto_apaga",
+    "sounds": [
+      "sab:lagarto/apaga"
+    ]
+  },
+  "lagarto_cabo": {
+    "subtitle": "subtitles.sab.lagarto_cabo",
+    "sounds": [
+      "sab:lagarto/cabo"
+    ]
+  },
+  "lagarto_dor": {
+    "subtitle": "subtitles.sab.lagarto_dor",
+    "sounds": [
+      "sab:lagarto/dor1",
+      "sab:lagarto/dor2"
+    ]
+  },
+  "lagarto_ronca": {
+    "subtitle": "subtitles.sab.lagarto_ronca",
+    "sounds": [
+      "sab:lagarto/ronca1",
+      "sab:lagarto/ronca2"
+    ]
+  },
+  "lagarto_morte": {
+    "subtitle": "subtitles.sab.lagarto_morte",
+    "sounds": [
+      "sab:lagarto/morte"
+    ]
+  },
+  "urso_passo": {
+    "subtitle": "subtitles.sab.urso_passo",
+    "sounds": [
+      "sab:urso/passo1",
+      "sab:urso/passo2",
+      "sab:urso/passo3"
+    ]
+  },
+  "urso_canto": {
+    "subtitle": "subtitles.sab.urso_canto",
+    "sounds": [
+      "sab:urso/canto1",
+      "sab:urso/canto2"
+    ]
+  },
+  "urso_orelha": {
+    "subtitle": "subtitles.sab.urso_orelha",
+    "sounds": [
+      "sab:urso/orelha"
+    ]
+  },
+  "urso_brota": {
+    "subtitle": "subtitles.sab.urso_brota",
+    "sounds": [
+      "sab:urso/brota"
+    ]
+  },
+  "urso_salto": {
+    "subtitle": "subtitles.sab.urso_salto",
+    "sounds": [
+      "sab:urso/salto"
+    ]
+  },
+  "urso_abraco": {
+    "subtitle": "subtitles.sab.urso_abraco",
+    "sounds": [
+      "sab:urso/abraco"
+    ]
+  },
+  "urso_aperta": {
+    "subtitle": "subtitles.sab.urso_aperta",
+    "sounds": [
+      "sab:urso/aperta"
+    ]
+  },
+  "urso_solta": {
+    "subtitle": "subtitles.sab.urso_solta",
+    "sounds": [
+      "sab:urso/solta"
+    ]
+  },
+  "urso_patada": {
+    "subtitle": "subtitles.sab.urso_patada",
+    "sounds": [
+      "sab:urso/patada"
+    ]
+  },
+  "urso_dor": {
+    "subtitle": "subtitles.sab.urso_dor",
+    "sounds": [
+      "sab:urso/dor1",
+      "sab:urso/dor2"
+    ]
+  },
+  "urso_enterra": {
+    "subtitle": "subtitles.sab.urso_enterra",
+    "sounds": [
+      "sab:urso/enterra"
+    ]
+  },
+  "urso_morte": {
+    "subtitle": "subtitles.sab.urso_morte",
+    "sounds": [
+      "sab:urso/morte"
+    ]
   }
 }
