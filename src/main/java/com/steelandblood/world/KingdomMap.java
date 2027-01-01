@@ -37,7 +37,7 @@ public final class KingdomMap {
 
 	/** As regiões, com o nome do bioma. */
 	public static final List<Place> REGIONS = List.of(new Place("noite", 138, 58, -1), new Place("picos", 372, 46, -1), new Place("lago", 690, 52, -1),
-			new Place("sonho", 396, 388, -1), new Place("outono", 190, 372, -1), new Place("areias", 130, 600, -1), new Place("forjas", 650, 640, -1));
+			new Place("sonho", 396, 282, -1), new Place("outono", 190, 372, -1), new Place("areias", 130, 600, -1), new Place("forjas", 650, 640, -1));
 
 	public record State(boolean open, int beaten, boolean morning, List<CaveMap.Other> others) implements CustomPacketPayload {
 		public static final Type<State> TYPE = new Type<>(SteelAndBlood.id("mapa_do_reino"));

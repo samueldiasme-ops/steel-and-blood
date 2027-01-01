@@ -237,6 +237,8 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		server.runCommand("clear @p");
 		server.runCommand("give @p minecraft:diamond 12");
 		server.runCommand("execute as @e[tag=sab_garimpeiro,limit=1] at @s run tp @p ^ ^ ^1.8 facing entity @s eyes");
+		context.waitTicks(60);
+		look(server.computeOnServer(s -> player(s).position()), server.computeOnServer(s -> villager(s).getEyePosition()));
 		context.waitTicks(20);
 		use();
 		context.waitTicks(10);
@@ -314,7 +316,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		check("encaixada sai do mapa", context.computeOnClient(client -> (CaveMapScreen.state().bits() & 1) == 1), "bits");
 		Vec3 loose = context.computeOnClient(client -> CaveMapScreen.state().spots().get(1));
 		check("a que caiu aparece onde está agora", loose.distanceTo(Cogs.home(1)) > 40 && loose.distanceTo(spot(1)) < 0.6, "em " + loose);
-		context.getInput().pressKey(256);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
 		context.waitTicks(4);
 		check("Esc fecha o mapa", !isMapOpen(), "aberto");
 

@@ -116,8 +116,8 @@ public final class CaveMapScreen extends Screen {
 		graphics.blit(SHEET, 0, 0, SHEET_W, SHEET_H, 0, 1, 0, 1);
 
 		for (CaveMap.Room room : CaveMap.ROOMS) {
-			write(graphics, font, Component.translatable("gui.sab.mapa.sala." + room.name()), sheetX(room.x()),
-					sheetY(room.z() + label(room)), 1.35F, INK, true);
+double[] at = label(room);
+			halo(graphics, font, Component.translatable("gui.sab.mapa.sala." + room.name()), sheetX(room.x() + at[0]), sheetY(room.z() + at[1]), 1.35F, INK);
 		}
 
 		marks(graphics, 1.9F, 1.5F, ticks);
@@ -125,20 +125,33 @@ public final class CaveMapScreen extends Screen {
 		graphics.pose().popMatrix();
 	}
 
-	/** O nome fica acima ou abaixo da sala, onde não tapa o caminho. */
-	private static double label(CaveMap.Room room) {
+	/** O nome fica ao lado da sala, onde não tapa o caminho: blocos para leste e para sul do meio dela. */
+	private static double[] label(CaveMap.Room room) {
 		return switch (room.name()) {
-			case "entrada" -> -14;
-			case "ante", "ninho", "brasas" -> -19;
-			case "bocas" -> -18;
-			case "mina" -> 13;
-			case "ponte" -> 22;
-			case "poco", "lago", "esquecida" -> 21;
-			case "desab" -> 12;
-			case "correntes" -> -15;
-			case "portao" -> 14;
-			default -> 0;
+			case "entrada" -> new double[] { 0, -14 };
+			case "ante" -> new double[] { 26, -10 };
+			case "bocas" -> new double[] { 4, -18 };
+			case "mina" -> new double[] { -34, -16 };
+			case "ponte" -> new double[] { 51, 10 };
+			case "ninho" -> new double[] { 46, -2 };
+			case "brasas" -> new double[] { 0, -19 };
+			case "poco", "esquecida" -> new double[] { 0, 21 };
+			case "lago" -> new double[] { 0, 27 };
+			case "desab" -> new double[] { 0, 12 };
+			case "catedral" -> new double[] { -28, 40 };
+			case "correntes" -> new double[] { -4, -26 };
+			case "portao" -> new double[] { -46, 20 };
+			default -> new double[] { 0, 0 };
 		};
+	}
+
+	/** Nome com uma borda clara, para ler em cima do desenho. */
+	static void halo(GuiGraphicsExtractor graphics, Font font, Component text, double x, double y, float size, int color) {
+		for (int i = 0; i < 8; i++) {
+			write(graphics, font, text, x + Math.round(Math.cos(i * Math.PI / 4)) * size, y + Math.round(Math.sin(i * Math.PI / 4)) * size, size, 0xFFEBD9AE, true);
+		}
+
+		write(graphics, font, text, x, y, size, color, true);
 	}
 
 	private void legend(GuiGraphicsExtractor graphics) {
