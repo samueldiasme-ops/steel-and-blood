@@ -611,5 +611,11 @@
   "tooltip.sab.set_anvil": "Conjunto completo: 20% menos dano e nenhum empurrão",
   "tooltip.sab.set_anvil2": "Conjunto completo: quem bater em você pega fogo",
   "death.attack.sab.faisca": "%1$s foi eletrocutado",
-  "death.attack.sab.faisca.player": "%1$s foi eletrocutado"
+  "death.attack.sab.faisca.player": "%1$s foi eletrocutado",
+  "item.sab.onirita_axe": "Machado de Onirita",
+  "item.sab.onirita_shovel": "Pá de Onirita",
+  "item.sab.onirita_hoe": "Enxada de Onirita",
+  "item.sab.umbrita_axe": "Machado de Umbrita",
+  "item.sab.umbrita_shovel": "Pá de Umbrita",
+  "item.sab.umbrita_hoe": "Enxada de Umbrita"
 }

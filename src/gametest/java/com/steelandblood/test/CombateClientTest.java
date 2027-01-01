@@ -612,7 +612,7 @@ public class CombateClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		int early = server.computeOnServer(s -> CaveKeepers.check(level(s), CaveKeepers.REST));
-		check("antes de 10 minutos, ninguém volta", early == 0, "voltaram " + early);
+		check("antes de 2 minutos, ninguém volta", early == 0, "voltaram " + early);
 		int back = server.computeOnServer(s -> CaveKeepers.check(level(s), 0));
 		context.waitTicks(5);
 		int now = server.computeOnServer(this::keepers);

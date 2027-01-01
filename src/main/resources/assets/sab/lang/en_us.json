@@ -611,5 +611,11 @@
   "tooltip.sab.set_anvil": "Full set: 20% less damage and no knockback",
   "tooltip.sab.set_anvil2": "Full set: whoever hits you catches fire",
   "death.attack.sab.faisca": "%1$s was electrocuted",
-  "death.attack.sab.faisca.player": "%1$s was electrocuted"
+  "death.attack.sab.faisca.player": "%1$s was electrocuted",
+  "item.sab.onirita_axe": "Onirite Axe",
+  "item.sab.onirita_shovel": "Onirite Shovel",
+  "item.sab.onirita_hoe": "Onirite Hoe",
+  "item.sab.umbrita_axe": "Umbrite Axe",
+  "item.sab.umbrita_shovel": "Umbrite Shovel",
+  "item.sab.umbrita_hoe": "Umbrite Hoe"
 }

@@ -20,10 +20,10 @@ import com.steelandblood.entity.SkeletonGuardEntity;
 
 /**
  * Os Esqueletos Guardas e as Bigorninhas têm lugar marcado no mapa. Quando um lugar fica vazio,
- * dez minutos depois alguém volta para ele, desde que ninguém esteja olhando de perto.
+ * dois minutos depois alguém volta para ele, desde que ninguém esteja olhando de perto.
  */
 public final class CaveKeepers extends SavedData {
-	public static final int REST = 12000;
+	public static final int REST = 2400;
 	private static final int EVERY = 100;
 	/** De longe demais não dá para saber se o lugar está vazio; de perto demais, o mob surgiria na cara. */
 	private static final double FAR = 64;

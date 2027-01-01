@@ -81,9 +81,11 @@ public class SteelAndBloodClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new HatLayer<>(avatar));
 				helper.register(new CogLayer<>(avatar));
-				helper.register(new PlateLayer<>(avatar));
-			} else if (renderer instanceof net.minecraft.client.renderer.entity.ArmorStandRenderer stand) {
-				helper.register(new PlateLayer<>(stand));
+			}
+
+			// quem tem corpo de gente e veste armadura: jogador, suporte, zumbi, esqueleto...
+			if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel) {
+				registerPlates(renderer, helper);
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
@@ -91,5 +93,11 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(ToyRide::tick);
 		ToyScene.initialize();
 		BathScene.initialize();
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static void registerPlates(net.minecraft.client.renderer.entity.LivingEntityRenderer renderer,
+			net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.RegistrationHelper helper) {
+		helper.register(new PlateLayer(renderer));
 	}
 }
