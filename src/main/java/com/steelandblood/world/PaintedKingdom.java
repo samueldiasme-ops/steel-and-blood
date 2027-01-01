@@ -212,6 +212,7 @@ public final class PaintedKingdom {
 		Atelier.tick(level);
 		Cogs.tick(level);
 		CaveMap.tick(level);
+		KingdomMap.tick(level);
 		ToyTower.tick(level);
 		DuckBath.tick(level);
 		BossDrawings.tick(level);

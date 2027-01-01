@@ -82,6 +82,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		AccessorySlot.initialize();
 		AtelierScreen.initialize();
 		CaveMapScreen.initialize();
+		KingdomMapScreen.initialize();
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new HatLayer<>(avatar));

@@ -23,8 +23,10 @@ import com.steelandblood.entity.CogEntity;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.item.ModItems;
 import com.steelandblood.client.CaveMapScreen;
+import com.steelandblood.client.KingdomMapScreen;
 import com.steelandblood.world.CaveMap;
 import com.steelandblood.world.Cogs;
+import com.steelandblood.world.KingdomMap;
 import com.steelandblood.world.MapPatch;
 
 /** Engrenagens da Forja: achar, carregar nas costas, errar e acertar os pinos, abrir o portão do Ferreiro. */
@@ -65,6 +67,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 			rooms();
 			trader();
 			map();
+			kingdomMap();
 			machine();
 			carrying();
 			lifting();
@@ -337,6 +340,57 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		server.runCommand("clear @p");
 		server.runCommand("effect clear @p");
 		server.runOnServer(s -> Cogs.reset(player(s).level()));
+		context.waitTicks(20);
+	}
+
+	/** O mapa do reino inteiro, que a Padeira da vila vende por 5 diamantes. */
+	private void kingdomMap() {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		tp(370.5, 71, 672.6, 180, 4);
+		context.waitTicks(160);
+		check("a Padeira vende o mapa por 5 diamantes", server.computeOnServer(s -> player(s).level()
+				.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player(s).getBoundingBox().inflate(40)).stream().filter(KingdomMap::isBaker)
+				.filter(v -> v.getOffers().get(0).getResult().is(ModItems.KINGDOM_MAP) && v.getOffers().get(0).getCostA().getCount() == 5
+						&& v.getOffers().size() == 4).count()) == 1, "sem a troca");
+		check("só ela vende", server.computeOnServer(s -> player(s).level()
+				.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player(s).getBoundingBox().inflate(40)).stream()
+				.filter(v -> v.getOffers().stream().anyMatch(offer -> offer.getResult().is(ModItems.KINGDOM_MAP))).count()) == 1, "mais gente");
+		server.runCommand("clear @p");
+		server.runCommand("give @p minecraft:diamond 5");
+		use();
+		context.waitTicks(10);
+		photo("n0-padeira");
+		server.runOnServer(s -> player(s).closeContainer());
+		hold(ModItems.KINGDOM_MAP, false);
+		int[][] spots = { { 390, 72, 690, 180 }, { 300, 90, 560, 60 }, { 580, 72, 515, 0 }, { 640, 90, 290, 180 } };
+
+		for (int i = 0; i < spots.length; i++) {
+			tp(spots[i][0] + 0.5, spots[i][1], spots[i][2] + 0.5, spots[i][3], 6);
+			context.waitTicks(i == 0 ? 60 : 110);
+			photo("n" + (i + 1) + "0-na-mao");
+			use();
+			context.waitTicks(6);
+			check("o mapa do reino abre (" + i + ")", context.computeOnClient(client -> client.gui.screen() instanceof KingdomMapScreen), "fechado");
+			photo("n" + (i + 1) + "1-aberto");
+			context.runOnClient(client -> client.gui.setScreen(null));
+			context.waitTicks(4);
+		}
+
+		// Cama e Castelo vencidos: os pontos ficam verdes e a noite troca de nome
+		server.runCommand("sab manha");
+		server.runCommand("sab brisa");
+		context.waitTicks(30);
+		use();
+		context.waitTicks(6);
+		photo("n60-vencidos");
+		check("quem foi vencido aparece no mapa", context.computeOnClient(client -> KingdomMapScreen.state().beaten()) == 10 && context.computeOnClient(client ->
+				KingdomMapScreen.state().morning()), "bits " + context.computeOnClient(client -> KingdomMapScreen.state().beaten()));
+		context.runOnClient(client -> client.gui.setScreen(null));
+		server.runCommand("sab noite");
+		server.runCommand("sab sol");
+		server.runCommand("clear @p");
+		server.runCommand("effect clear @p");
 		context.waitTicks(20);
 	}
 

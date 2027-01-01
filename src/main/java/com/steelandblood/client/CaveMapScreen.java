@@ -24,7 +24,8 @@ import com.steelandblood.world.PaintedKingdom;
 /** A folha do Mapa da Caverna, e o pedaço dela que aparece no canto da tela enquanto o mapa está na mão. */
 public final class CaveMapScreen extends Screen {
 	private static final Identifier SHEET = SteelAndBlood.id("textures/gui/mapa/caverna.png");
-	private static final Identifier ARROW = SteelAndBlood.id("textures/gui/mapa/seta.png");
+	static final Identifier ME = SteelAndBlood.id("textures/gui/mapa/seta_eu.png");
+	static final Identifier FRIEND = SteelAndBlood.id("textures/gui/mapa/seta_amigo.png");
 	/** Tamanho da folha e onde o desenho começa, em pixels da textura; cada bloco são dois pixels. */
 	private static final int SHEET_W = 832;
 	private static final int SHEET_H = 640;
@@ -32,13 +33,11 @@ public final class CaveMapScreen extends Screen {
 	private static final int PER_BLOCK = 2;
 	private static final int LEGEND_X = 556;
 	private static final int LEGEND_WIDE = 232;
-	private static final int INK = 0xFF3A2212;
+	static final int INK = 0xFF3A2212;
 	private static final int FADED = 0xFF7A5630;
-	private static final int RED = 0xFFB01E1E;
-	private static final int BLUE = 0xFF20468C;
-	private static final int GREEN = 0xFF2F7A2C;
-	private static final int ME = 0xFF3FD64A;
-	private static final int FRIEND = 0xFF4FB4FF;
+	static final int RED = 0xFFB01E1E;
+	static final int BLUE = 0xFF20468C;
+	static final int GREEN = 0xFF2F7A2C;
 	/** Blocos que cabem no mapa pequeno, e o lado dele na tela. */
 	private static final int SMALL_BLOCKS = 84;
 	private static final int SMALL = 92;
@@ -59,7 +58,7 @@ public final class CaveMapScreen extends Screen {
 
 			if (news.open()) {
 				context.client().gui.setScreen(new CaveMapScreen());
-				context.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 0.9F));
+				context.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 0.9F, 1));
 			}
 		}));
 		HudElementRegistry.addLast(SteelAndBlood.id("mapa_da_caverna"), CaveMapScreen::hud);
@@ -243,12 +242,12 @@ public final class CaveMapScreen extends Screen {
 	}
 
 	/** A seta da textura aponta para cima, que no mapa é o norte; no jogo o norte é o giro de 180 graus. */
-	private static void arrow(GuiGraphicsExtractor graphics, double x, double y, float yaw, float size, int color) {
+	static void arrow(GuiGraphicsExtractor graphics, double x, double y, float yaw, float size, Identifier picture) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate((float) x, (float) y);
 		graphics.pose().rotate((float) Math.toRadians(yaw + 180));
 		graphics.pose().scale(size, size);
-		graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ARROW, -8, -7, 0, 0, 16, 16, 16, 16, color);
+		graphics.blit(picture, -8, -7, 8, 9, 0, 1, 0, 1);
 		graphics.pose().popMatrix();
 	}
 
@@ -264,12 +263,18 @@ public final class CaveMapScreen extends Screen {
 		write(graphics, font, text, x, y, (float) Math.min(size, room / font.width(text)), color, centered);
 	}
 
-	private static void write(GuiGraphicsExtractor graphics, Font font, Component text, double x, double y, float size, int color, boolean centered) {
+	static void write(GuiGraphicsExtractor graphics, Font font, Component text, double x, double y, float size, int color, boolean centered) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate((float) x, (float) y);
 		graphics.pose().scale(size, size);
 		graphics.text(font, text, centered ? -font.width(text) / 2 : 0, -4, color, false);
 		graphics.pose().popMatrix();
+	}
+
+	static void frame(GuiGraphicsExtractor graphics, int x0, int y0, int side) {
+		graphics.fill(x0 - 3, y0 - 3, x0 + side + 3, y0 + side + 3, INK);
+		graphics.fill(x0 - 2, y0 - 2, x0 + side + 2, y0 + side + 2, 0xFFD2A860);
+		graphics.fill(x0 - 1, y0 - 1, x0 + side + 1, y0 + side + 1, INK);
 	}
 
 	/** O pedaço do mapa em volta do jogador, no canto de cima, à direita. */
@@ -281,15 +286,18 @@ public final class CaveMapScreen extends Screen {
 			return;
 		}
 
+		// com os dois mapas nas mãos, vale o da mão principal
+		if (client.player.getMainHandItem().is(ModItems.KINGDOM_MAP)) {
+			return;
+		}
+
 		float zoom = SMALL / (float) (SMALL_BLOCKS * PER_BLOCK);
 		double half = SMALL_BLOCKS;
 		double x = Math.clamp(sheetX(client.player.getX()), OFFSET + half, OFFSET + CaveMap.WIDE * PER_BLOCK - half);
 		double y = Math.clamp(sheetY(client.player.getZ()), OFFSET + half, OFFSET + CaveMap.LONG * PER_BLOCK - half);
 		int x0 = graphics.guiWidth() - SMALL - 8;
 		int y0 = 8;
-		graphics.fill(x0 - 3, y0 - 3, x0 + SMALL + 3, y0 + SMALL + 3, INK);
-		graphics.fill(x0 - 2, y0 - 2, x0 + SMALL + 2, y0 + SMALL + 2, 0xFFD2A860);
-		graphics.fill(x0 - 1, y0 - 1, x0 + SMALL + 1, y0 + SMALL + 1, INK);
+		frame(graphics, x0, y0, SMALL);
 		graphics.blit(SHEET, x0, y0, x0 + SMALL, y0 + SMALL, (float) ((x - half) / SHEET_W), (float) ((x + half) / SHEET_W),
 				(float) ((y - half) / SHEET_H), (float) ((y + half) / SHEET_H));
 		graphics.enableScissor(x0, y0, x0 + SMALL, y0 + SMALL);

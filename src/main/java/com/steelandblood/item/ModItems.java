@@ -206,6 +206,10 @@ public class ModItems {
 	public static final Item CAVE_MAP = register("cave_map", CaveMapItem::new,
 			new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("cave_map")));
 
+	/** Vendido pela Padeira da vila: o reino inteiro. */
+	public static final Item KINGDOM_MAP = register("kingdom_map", KingdomMapItem::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("kingdom_map")));
+
 	private static List<Item> cogs(String... names) {
 		java.util.ArrayList<Item> list = new java.util.ArrayList<>();
 
@@ -255,6 +259,7 @@ public class ModItems {
 			HATS.forEach(tab::accept);
 			COGS.forEach(tab::accept);
 			tab.accept(CAVE_MAP);
+			tab.accept(KINGDOM_MAP);
 			tab.accept(KEEPER_LANTERN);
 			tab.accept(DRAIN_CHAIN);
 			tab.accept(STORM_UMBRELLA);

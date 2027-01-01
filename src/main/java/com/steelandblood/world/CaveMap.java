@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -129,10 +130,14 @@ public final class CaveMap {
 
 	/** Põe o mapa na primeira troca do Garimpeiro, também no que já morava num mundo antigo. */
 	public static void stock(Villager trader) {
+		stock(trader, ModItems.CAVE_MAP, PRICE);
+	}
+
+	static void stock(Villager trader, Item map, int price) {
 		MerchantOffers offers = trader.getOffers();
 
-		if (offers.stream().noneMatch(offer -> offer.getResult().is(ModItems.CAVE_MAP))) {
-			offers.add(0, new MerchantOffer(new ItemCost(Items.DIAMOND, PRICE), new ItemStack(ModItems.CAVE_MAP), 99999, 0, 0.0F));
+		if (offers.stream().noneMatch(offer -> offer.getResult().is(map))) {
+			offers.add(0, new MerchantOffer(new ItemCost(Items.DIAMOND, price), new ItemStack(map), 99999, 0, 0.0F));
 		}
 	}
 
