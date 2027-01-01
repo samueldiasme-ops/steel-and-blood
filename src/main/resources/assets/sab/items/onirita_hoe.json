@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "sab:item/onirita_hoe"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "sab:item/mao/onirita_hoe"
+    }
+  }
+}

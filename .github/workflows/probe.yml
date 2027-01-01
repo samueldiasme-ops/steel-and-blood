@@ -5,21 +5,15 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: |
-          set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          echo "=== INICIO"
-          p 'net.minecraft.world.item.Item$Properties' "public" 80
-          p net.minecraft.world.item.ToolMaterial "public" 40
-          for c in "net.minecraft.world.inventory.AnvilMenu createResult" "net.minecraft.world.item.enchantment.EnchantmentHelper selectEnchantment" "net.minecraft.client.resources.model.cuboid.CuboidModelElement\$Deserializer getRotation" "net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer renderLayers" "net.minecraft.world.item.Items <clinit>"; do set -- $c; echo "=== codigo $c"; javap -p -c -constants -classpath "$CP" "$1" > /tmp/x.txt 2>&1; if [ "$2" = "<clinit>" ]; then grep -nE "(iron|diamond|netherite)_(axe|shovel|hoe|pickaxe)" -A12 /tmp/x.txt | grep -E "ldc|getstatic|fconst|invoke" | cut -c1-170 | head -90; else awk -v n=" $2[(]" '$0 ~ n && /^  [a-z]/ {on=1; print} /^$/ {on=0} on' /tmp/x.txt | grep -E "invoke|if|ldc|getfield|putfield|goto|^  [a-z]" | cut -c1-210 | head -170; fi; done
-          javap -p -c -classpath "$CP" net.minecraft.world.item.Items | grep -E "lambda.*(axe|shovel|hoe)|ToolMaterial" | head -40 | cut -c1-200
-          echo "=== FIM"
+      - shell: bash {0}
+        run: |
+          ./gradlew build > b.log 2>&1; r=$?
+          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
+          exit $r

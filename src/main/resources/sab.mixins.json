@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "com.steelandblood.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["SkyLayersMixin", "LivingEntityMixin", "LiquidBlockMixin"],
+	"mixins": ["SkyLayersMixin", "LivingEntityMixin", "LiquidBlockMixin", "AnvilMenuMixin", "EnchantmentHelperMixin"],
 	"client": ["CameraMixin", "ClientLevelMixin", "LevelRainAccessor", "LevelWeatherMixin", "EntityRenderDispatcherMixin", "GameRendererMixin", "LocalPlayerMixin", "SoundOptionsScreenMixin", "SoundEngineMixin", "AvatarRendererMixin", "ContainerScreenAccessor", "HumanoidModelMixin"],
 	"injectors": {
 		"defaultRequire": 1

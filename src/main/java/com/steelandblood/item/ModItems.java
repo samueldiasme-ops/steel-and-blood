@@ -80,6 +80,15 @@ public class ModItems {
 	public static final Item ONIRITA_PICKAXE = register("onirita_pickaxe", Item::new, new Item.Properties().pickaxe(ONIRITA_TOOL, 0.6F, -2.8F));
 	public static final Item UMBRITA_PICKAXE = register("umbrita_pickaxe", Item::new, new Item.Properties().pickaxe(UMBRITA_TOOL, -0.12F, -2.8F));
 
+	// Mesma regra da espada: 20% acima do ferro, e a Umbrita 30% acima da Onirita
+	public static final Item ONIRITA_AXE = register("onirita_axe", Item::new, new Item.Properties().axe(ONIRITA_TOOL, 6.6F, -3.1F));
+	public static final Item UMBRITA_AXE = register("umbrita_axe", Item::new, new Item.Properties().axe(UMBRITA_TOOL, 7.68F, -3.0F));
+	public static final Item ONIRITA_SHOVEL = register("onirita_shovel", Item::new, new Item.Properties().shovel(ONIRITA_TOOL, 1.2F, -3.0F));
+	public static final Item UMBRITA_SHOVEL = register("umbrita_shovel", Item::new, new Item.Properties().shovel(UMBRITA_TOOL, 0.66F, -3.0F));
+	public static final Item ONIRITA_HOE = register("onirita_hoe", Item::new, new Item.Properties().hoe(ONIRITA_TOOL, -3.2F, -1.0F));
+	public static final Item UMBRITA_HOE = register("umbrita_hoe", Item::new, new Item.Properties().hoe(UMBRITA_TOOL, -5.36F, 0.0F));
+	public static final List<Item> NEW_TOOLS = List.of(ONIRITA_AXE, ONIRITA_SHOVEL, ONIRITA_HOE, UMBRITA_AXE, UMBRITA_SHOVEL, UMBRITA_HOE);
+
 	// O arco comum tem durabilidade 384. O dano extra é aplicado em SetBonus.
 	public static final Item ONIRITA_BOW = register("onirita_bow", BowItem::new,
 			new Item.Properties().durability(461).enchantable(15).repairable(REPAIRS_ONIRITA));
@@ -234,6 +243,7 @@ public class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> {
 			tab.accept(ONIRITA_PICKAXE);
 			tab.accept(UMBRITA_PICKAXE);
+			NEW_TOOLS.forEach(tab::accept);
 			tab.accept(PATCHWORK_BLANKET);
 			HATS.forEach(tab::accept);
 			COGS.forEach(tab::accept);

@@ -1,14 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "sab:knight"
-      }
-    ],
-    "humanoid_leggings": [
-      {
-        "texture": "sab:knight"
-      }
-    ]
-  }
+  "layers": {}
 }

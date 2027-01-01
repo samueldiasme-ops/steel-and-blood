@@ -1,14 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "sab:archer"
-      }
-    ],
-    "humanoid_leggings": [
-      {
-        "texture": "sab:archer"
-      }
-    ]
-  }
+  "layers": {}
 }
