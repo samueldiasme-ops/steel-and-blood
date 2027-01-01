@@ -25,7 +25,8 @@ import com.steelandblood.world.MapPatch;
 /** Ajustes pedidos depois de jogar: queda dos mobs e atualização dos mundos antigos. */
 public class AjustesClientTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> TYPES = List.of(ModEntities.SKELETON_GUARD, ModEntities.PAPA_SONHOS,
-			ModEntities.UMBRELLA, ModEntities.SAILOR, ModEntities.BIGORNINHA);
+			ModEntities.UMBRELLA, ModEntities.SAILOR, ModEntities.BIGORNINHA, ModEntities.LENS_LIZARD,
+			ModEntities.BURIED_BEAR);
 	private final List<String> failures = new ArrayList<>();
 	private ClientGameTestContext context;
 	private TestServerContext server;
@@ -87,7 +88,7 @@ public class AjustesClientTest implements FabricClientGameTest {
 
 			for (int i = 0; i < TYPES.size(); i++) {
 				Mob mob = TYPES.get(i).create(level, EntitySpawnReason.COMMAND);
-				double x = at.getX() - 8 + i * 4.2;
+				double x = at.getX() - 11 + i * 3.7;
 				// de lado para a câmera: a queda aparece inteira
 				mob.snapTo(x, at.getY() + (mob.getType() == ModEntities.UMBRELLA ? 1.6 : 0), at.getZ() - 3, 90, 0);
 				mob.setYBodyRot(90);
@@ -98,7 +99,7 @@ public class AjustesClientTest implements FabricClientGameTest {
 			}
 		});
 		context.waitTicks(30);
-		check("cinco mobs de pé", alive() == 5, alive() + " mobs");
+		check("sete mobs de pé", alive() == 7, alive() + " mobs");
 		context.takeScreenshot("q0-de-pe");
 		server.runOnServer(s -> {
 			for (EntityType<? extends Mob> type : TYPES) {
@@ -116,7 +117,7 @@ public class AjustesClientTest implements FabricClientGameTest {
 			now = mark;
 
 			if (mark == 12) {
-				check("eles tombam em vez de sumir", alive() == 5, alive() + " corpos no chão");
+				check("eles tombam em vez de sumir", alive() == 7, alive() + " corpos no chão");
 			}
 
 			context.takeScreenshot("q" + mark + "-queda");

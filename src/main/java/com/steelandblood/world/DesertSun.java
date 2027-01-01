@@ -196,6 +196,11 @@ public final class DesertSun extends SavedData {
 				&& !isCovered(player);
 	}
 
+	/** Aqui é o meio-dia parado das Areias Vazias? */
+	public static boolean isNoon(ServerLevel level, BlockPos pos) {
+		return !calm && level.dimension() == PaintedKingdom.LEVEL && PaintedMap.get().isDesert(pos.getX(), pos.getZ());
+	}
+
 	static void tick(ServerLevel level) {
 		if (calm || level.getGameTime() % 20 != 9) {
 			return;
