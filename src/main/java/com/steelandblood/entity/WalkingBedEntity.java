@@ -66,6 +66,10 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	/** O bocão tira 5 corações: três mordidas e a cuspida. */
 	public static final float CHEW_DAMAGE = 2 * FilmedBoss.FORCE;
 	public static final float SPIT_DAMAGE = 4 * FilmedBoss.FORCE;
+	/** A onda que corre pelo tapete depois de uma pancada forte: só pulando. */
+	public static final float RING_DAMAGE = 4 * FilmedBoss.FORCE;
+	public static final double RING_REACH = 10;
+	private static final double RING_SPEED = 0.55;
 	public static final float HEAD_MULTIPLIER = 1.5F;
 	/** Raio do tapete onde a luta acontece. */
 	public static final double RADIUS = 21;
@@ -76,7 +80,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	private static final int DARK_TICKS = 60;
 	private static final int CHEW_TICKS = 48;
 	private static final int[] CLUB_HITS = { 14, 31, 51 };
-	private static final int[] WAVES = { 10, 38, 66 };
+	private static final int[] WAVES = { 10, 30, 50, 70, 90 };
 	private static final int HIDDEN_TICKS = 116;
 	private static final String[] WOOL = { "blue", "cyan", "yellow", "purple", "red", "white" };
 
@@ -93,6 +97,11 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	private static final EntityDataAccessor<Boolean> SECOND =
 			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.BOOLEAN);
 
+	/** Com um quarto da vida ele perde a cabeça: tudo mais rápido, e uma poça junto com os golpes. */
+	private static final EntityDataAccessor<Boolean> FURY =
+			SynchedEntityData.defineId(WalkingBedEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final float FURY_PACE = 1.2F;
+
 	private static final ResourceKey<DamageType> ATTACK =
 			ResourceKey.create(Registries.DAMAGE_TYPE, SteelAndBlood.id("cama_andante"));
 
@@ -107,6 +116,13 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	/** Pulos seguidos que faltam, um para cada jogador. */
 	private int leaps;
 	private ServerPlayer leapt;
+	/** Pulos a mais no mesmo jogador, e botes a mais quando o bocão erra. */
+	private int again;
+	/** Neste golpe ele mira onde o jogador está, ou para onde está correndo? */
+	private boolean guessing;
+	private final List<Ring> rings = new ArrayList<>();
+	private final java.util.Map<UUID, Vec3> lastSeen = new java.util.HashMap<>();
+	private final java.util.Map<UUID, Vec3> running = new java.util.HashMap<>();
 	private int cooldown = 30;
 	private int participants = 1;
 	private int alone;
@@ -136,7 +152,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
-				.add(Attributes.MAX_HEALTH, 600)
+				.add(Attributes.MAX_HEALTH, 800)
 				.add(Attributes.MOVEMENT_SPEED, 0.27)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 				.add(Attributes.STEP_HEIGHT, 1.1)
@@ -151,6 +167,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		builder.define(LAND, new Vector3f());
 		builder.define(COVERED, 0);
 		builder.define(SECOND, false);
+		builder.define(FURY, false);
 	}
 
 	@Override
@@ -170,7 +187,15 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	@Override
 	public float animTime(float partial) {
-		return level().isClientSide() ? (tickCount - clientAnimStart + partial) * anim().pace : animTicks + partial;
+		return level().isClientSide() ? (tickCount - clientAnimStart + partial) * pace() : animTicks + partial;
+	}
+
+	private float pace() {
+		return anim().pace * (isFurious() ? FURY_PACE : 1);
+	}
+
+	public boolean isFurious() {
+		return entityData.get(FURY) && anim() != BedAnim.DEATH;
 	}
 
 	public BlockPos anchor() {
@@ -400,15 +425,16 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 	public static float healthFor(int players) {
 		return switch (Math.max(1, players)) {
-			case 1 -> 600;
-			case 2 -> 900;
-			case 3 -> 1200;
-			default -> 1500;
+			case 1 -> 800;
+			case 2 -> 1200;
+			case 3 -> 1600;
+			default -> 2000;
 		};
 	}
 
 	private int interval() {
-		return participants >= 3 ? 16 : participants == 2 ? 20 : 26;
+		int wait = participants >= 3 ? 14 : participants == 2 ? 16 : 19;
+		return isFurious() ? wait / 2 : wait;
 	}
 
 	/** Mais gente entrando aumenta a vida; alguém sair ou morrer não diminui. */
@@ -430,6 +456,9 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		leaps = 0;
 		introduced = false;
 		entityData.set(SECOND, false);
+		entityData.set(FURY, false);
+		again = 0;
+		rings.clear();
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(healthFor(1));
 		setHealth(getMaxHealth());
 		removeAllEffects();
@@ -519,6 +548,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		}
 
 		blanketTick();
+		players.forEach(this::watchRun);
 
 		if (players.isEmpty()) {
 			animTicks++;
@@ -557,7 +587,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			shadeTick(level, players, target);
 		}
 
-		beats += anim().pace;
+		ringTick(level, players);
+		beats += pace();
 
 		while (beats >= 1) {
 			beats--;
@@ -637,6 +668,20 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			return;
 		}
 
+		if (isSecondPhase() && !entityData.get(FURY) && getHealth() <= getMaxHealth() / 4) {
+			entityData.set(FURY, true);
+			play(BedAnim.IDLE);
+			play(resting());
+			sound(ModEntities.BED_ROAR, 3.5F, 1.25F);
+			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.2, getZ(), 90, 1.6, 0.8, 1.6, 0.25);
+			cooldown = 14;
+			return;
+		}
+
+		if (isFurious() && tickCount % 3 == 0) {
+			level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.6, getZ(), 3, 1.3, 0.4, 1.3, 0.02);
+		}
+
 		if ((anim() == BedAnim.WALK || anim() == BedAnim.WALK2) && animTicks % 6 == 0) {
 			sound(ModEntities.BED_STEP, 0.7F, 0.9F + random.nextFloat() * 0.25F);
 		}
@@ -676,6 +721,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			// pula em quem está mais longe, e depois em cada um dos outros
 			leapt = distanceTo(farthest) > FAR ? farthest : anyone;
 			leaps = Math.min(2, players.size() - 1);
+			again = getHealth() < getMaxHealth() * 0.75F ? 1 + random.nextInt(2) : random.nextInt(2) + random.nextInt(2);
 			begin(hidLast ? BedAnim.HIDE : BedAnim.JUMP, leapt);
 			return true;
 		}
@@ -683,6 +729,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		boolean canCover = dark <= 0;
 
 		if (distance <= 6.5) {
+			again = 1;
 			begin(roll < 45 ? BedAnim.CLUBS : roll < 75 || !canCover ? BedAnim.BITE_AIM : BedAnim.BLANKET, target);
 			return true;
 		}
@@ -703,6 +750,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	/** Começa um ataque agora (usado pela própria IA e pelos testes). */
 	public void begin(BedAnim attack, ServerPlayer target) {
 		leapt = attack == BedAnim.JUMP ? target : leapt;
+		guessing = !passive && random.nextInt(5) < 2;
 		getNavigation().stop();
 
 		if (target != null && attack != BedAnim.HIDE) {
@@ -722,7 +770,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	}
 
 	private void aimAt(ServerPlayer target) {
-		entityData.set(LAND, onRug(target.position(), RADIUS - 2.5).toVector3f());
+		entityData.set(LAND, onRug(guessing ? lead(target, 13) : target.position(), RADIUS - 2.5).toVector3f());
 	}
 
 	private void attackTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target) {
@@ -758,7 +806,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			case BLANKET -> throwTick(level, players, target, t);
 			case BITE_AIM -> {
 				if (t < 12) {
-					face(target.position(), 20);
+					face(guessing ? lead(target, 7) : target.position(), 20);
 				}
 
 				if (t >= anim.length) {
@@ -790,6 +838,22 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 			if (next != null) {
 				leapt = next;
 				begin(BedAnim.JUMP, next);
+				return;
+			}
+		}
+
+		// sem mais ninguém para pular: cai outra vez em cima do mesmo
+		if (anim == BedAnim.JUMP && t >= BedAnim.JUMP_LAND + 9 && leaps <= 0 && again > 0 && !passive && !target.isPassenger()) {
+			again--;
+			begin(BedAnim.JUMP, target);
+			return;
+		}
+
+		if (t >= anim.length && isSecondPhase() && !passive && again > 0 && distanceTo(target) < 8.5) {
+			// o fim das batidas engana: pode vir o bocão, e o bocão que erra tenta de novo
+			if (anim == BedAnim.BITE || anim == BedAnim.CLUBS && random.nextInt(100) < (isFurious() ? 75 : 50)) {
+				again--;
+				begin(BedAnim.BITE_AIM, target);
 				return;
 			}
 		}
@@ -832,6 +896,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 					launch(player, 1.0, 0.5);
 				}
 			}
+
+			ring(position(), 3.5);
 		}
 	}
 
@@ -842,7 +908,14 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 
 				for (ServerPlayer player : players) {
 					if (!player.isPassenger()) {
-						hands(level, onRug(player.position(), RADIUS));
+						Vec3 here = onRug(player.position(), RADIUS);
+						Vec3 there = onRug(lead(player, ShadowHandsEntity.WARNING), RADIUS);
+						hands(level, here);
+
+						// outra poça espera no caminho de quem corre em linha reta
+						if (there.distanceTo(here) > 2.2) {
+							hands(level, there);
+						}
 					}
 				}
 			}
@@ -892,7 +965,11 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 	private void clubsTick(ServerLevel level, List<ServerPlayer> players, ServerPlayer target, int t) {
 		// segue o jogador entre as batidas e trava um instante antes de cada uma
 		if (t < 9 || t > 17 && t < 26 || t > 34 && t < 45) {
-			face(target.position(), 9);
+			face(guessing ? lead(target, 6) : target.position(), 10);
+		}
+
+		if (t == 20 && isFurious() && !passive) {
+			hands(level, onRug(lead(target, ShadowHandsEntity.WARNING), RADIUS));
 		}
 
 		for (int i = 0; i < CLUB_HITS.length; i++) {
@@ -912,6 +989,10 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 						launch(player, 0.8, 0.4);
 					}
 				}
+
+				if (i == 2) {
+					ring(point, 2.8);
+				}
 			}
 		}
 	}
@@ -920,6 +1001,74 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		Vec3 way = to.subtract(from).multiply(1, 0, 1);
 		double r = Math.clamp(point.subtract(from).multiply(1, 0, 1).dot(way) / Math.max(0.01, way.lengthSqr()), 0.0, 1.0);
 		return point.subtract(from.add(way.scale(r))).horizontalDistance();
+	}
+
+	// ---------- a onda, e para onde o jogador corre
+
+	/** Uma onda que abre no tapete: a altura dela é de um bloco. */
+	private static final class Ring {
+		private final Vec3 center;
+		private double radius;
+		private final Set<UUID> spared;
+
+		private Ring(Vec3 center, double radius, Set<UUID> spared) {
+			this.center = center;
+			this.radius = radius;
+			this.spared = spared;
+		}
+	}
+
+	/** Quem já levou a pancada não leva a onda dela. */
+	private void ring(Vec3 center, double from) {
+		rings.add(new Ring(new Vec3(center.x, anchor().getY(), center.z), from, new HashSet<>(hit)));
+	}
+
+	private void ringTick(ServerLevel level, List<ServerPlayer> players) {
+		for (Ring ring : rings) {
+			ring.radius += RING_SPEED;
+			int points = (int) (ring.radius * 4.5);
+
+			for (int i = 0; i < points; i++) {
+				double angle = Math.PI * 2 * i / points;
+				double x = ring.center.x + Math.cos(angle) * ring.radius;
+				double z = ring.center.z + Math.sin(angle) * ring.radius;
+				level.sendParticles(ParticleTypes.SQUID_INK, x, ring.center.y + 0.25, z, 1, 0.05, 0.12, 0.05, 0.01);
+
+				if (i % 4 == tickCount % 4) {
+					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wool(WOOL[i % WOOL.length])), x, ring.center.y + 0.3, z, 2, 0.1,
+							0.15, 0.1, 0.1);
+				}
+			}
+
+			for (ServerPlayer player : players) {
+				double away = player.position().subtract(ring.center).horizontalDistance();
+
+				if (Math.abs(away - ring.radius) <= 0.55 && player.getY() - ring.center.y < 0.55 && player.getY() - ring.center.y > -1
+						&& !player.isPassenger() && ring.spared.add(player.getUUID()) && damage(level, player, RING_DAMAGE)) {
+					launch(player, 0.45, 0.35);
+				}
+			}
+		}
+
+		rings.removeIf(ring -> ring.radius > RING_REACH);
+	}
+
+	/** Só para os testes. */
+	public int ringCount() {
+		return rings.size();
+	}
+
+	private void watchRun(ServerPlayer player) {
+		Vec3 last = lastSeen.put(player.getUUID(), player.position());
+		Vec3 step = last == null ? Vec3.ZERO : player.position().subtract(last).multiply(1, 0, 1);
+		step = step.lengthSqr() > 1 ? Vec3.ZERO : step; // teleporte não é corrida
+		running.merge(player.getUUID(), step, (old, now) -> old.scale(0.6).add(now.scale(0.4)));
+	}
+
+	/** Onde o jogador vai estar daqui a tantos ticks, se continuar correndo igual. */
+	private Vec3 lead(ServerPlayer player, int ticks) {
+		Vec3 way = running.getOrDefault(player.getUUID(), Vec3.ZERO).scale(ticks);
+		return player.position().add(way.lengthSqr() > 25 ? way.normalize().scale(5) : way);
 	}
 
 	// ---------- cobertor
@@ -1091,6 +1240,8 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		}
 
 		introduced = true;
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(healthFor(1));
+		setHealth(getMaxHealth());
 
 		if (seen) {
 			BedArena.raiseCrib(level, anchor());
@@ -1261,6 +1412,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		super.addAdditionalSaveData(output);
 		output.store("Anchor", BlockPos.CODEC, anchor());
 		output.putBoolean("Second", isSecondPhase());
+		output.putBoolean("Fury", entityData.get(FURY));
 		output.putInt("Participants", participants);
 		output.putBoolean("Introduced", introduced);
 		output.putBoolean("Seen", seen);
@@ -1272,6 +1424,7 @@ public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
 		super.readAdditionalSaveData(input);
 		setAnchor(input.read("Anchor", BlockPos.CODEC).orElse(blockPosition()));
 		entityData.set(SECOND, input.getBooleanOr("Second", false));
+		entityData.set(FURY, input.getBooleanOr("Fury", false));
 		participants = input.getIntOr("Participants", 1);
 		introduced = input.getBooleanOr("Introduced", false);
 		seen = input.getBooleanOr("Seen", introduced);
