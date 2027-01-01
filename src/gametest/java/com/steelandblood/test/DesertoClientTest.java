@@ -680,8 +680,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 					for (int dx = -7; dx <= 7 && flat; dx++) {
 						for (int dz = -7; dz <= 7 && flat; dz++) {
 							flat = Math.abs(level(s).getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - y) <= (Math.max(Math.abs(dx), Math.abs(dz)) < 4 ? 0 : 1)
-									&& level(s).getBlockState(new BlockPos(x + dx, y - 2, z + dz)).is(BlockTags.SAND)
-									&& (Math.max(Math.abs(dx), Math.abs(dz)) > 3 || level(s).getBlockState(new BlockPos(x + dx, y - 1, z + dz)).is(BlockTags.SAND));
+									&& level(s).getBlockState(new BlockPos(x + dx, y - 2, z + dz)).is(BlockTags.SAND);
 						}
 					}
 
@@ -763,6 +762,9 @@ public class DesertoClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> com.steelandblood.item.Accessory.set(player(s), new ItemStack(ModItems.HATS.get(6))));
 		hold(ModItems.UMBRITA_SWORD);
 		wear(ModItems.KNIGHT);
+		// palco plano de areia, só para a câmera enxergar tudo
+		server.runCommand(fill(-7, 0, -5, 12, 7, 11, "air"));
+		server.runCommand(fill(-7, -1, -5, 12, -1, 11, "sand"));
 		// lagarto: aviso, raio, sombra, cabo e morte
 		server.runCommand(fill(7, 0, 4, 11, 6, 9, "air"));
 		server.runCommand(fill(7, 0, 4, 7, 3, 4, "sandstone"));
