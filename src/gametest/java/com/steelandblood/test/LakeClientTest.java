@@ -456,8 +456,8 @@ public class LakeClientTest implements FabricClientGameTest {
 		check("vida do Polvo", server.computeOnServer(s -> octo(s).getMaxHealth()) == 800, "vida");
 		check("ninguém se machuca na cena", unhurt == 20, "vida " + unhurt);
 
-		// corrente em espiral
-		stageOcto(15, false);
+		// corrente em espiral, longe da volta das tábuas
+		stageOcto(12.5, false);
 		Vec3 a = where();
 		context.waitTicks(60);
 		Vec3 b = where();

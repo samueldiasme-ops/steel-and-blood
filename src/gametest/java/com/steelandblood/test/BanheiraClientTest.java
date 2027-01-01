@@ -345,10 +345,12 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		ticks(20);
 		check("perto da banheira começa a apresentação", isFilmed(), "nada em " + where() + " pronta=" + server.computeOnServer(s -> DuckBath.isReady(level(s))));
 		server.runCommand("damage @p 6 minecraft:generic");
-		ticks(DuckBath.SCENE[DuckBath.INTRO] - 8);
+		ticks(DuckBath.SCENE[DuckBath.INTRO] - 40);
+		float unhurt = health();
+		ticks(32);
 		film = null;
 		check("a apresentação acaba", !isFilmed(), "ainda");
-		check("ninguém se machuca assistindo", health() == 20, "vida " + health());
+		check("ninguém se machuca assistindo", unhurt == 20, "vida " + unhurt);
 		int pieces = server.computeOnServer(s -> level(s).getEntities(ModEntities.BATH, p -> true).size());
 		check("as 13 peças e o patinho estão lá", pieces == 13 && server.computeOnServer(s -> level(s).getEntities(ModEntities.GIANT_DUCK, d -> true).size()) == 1, "peças " + pieces);
 		check("a água começa em 2, 1 e 2", measures().equals("[2, 1, 2]"), measures());
@@ -691,19 +693,19 @@ public class BanheiraClientTest implements FabricClientGameTest {
 	/** Para que lado ir agora. */
 	private double dodge(double way, double side) {
 		for (DuckBath.Track.Obstacle thing : DuckBath.Track.get().obstacles) {
-			if (thing.at() + thing.half() + 2.7 < way) {
+			if (thing.at() + thing.half() + 1.9 < way) {
 				continue;
 			}
 
 			if (thing.right() > 7) {
-				return thing.left() - 3.3;
+				return thing.left() - 3.1;
 			}
 
 			if (thing.left() < -7) {
-				return thing.right() + 3.3;
+				return thing.right() + 3.1;
 			}
 
-			return side < 0 ? -4.55 : 4.55;
+			return side < 0 ? -4.45 : 4.45;
 		}
 
 		return 0;

@@ -43,6 +43,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -1441,7 +1443,7 @@ public final class DuckBath extends SavedData {
 		Input input = input(duck);
 		double side = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
 		speed = Math.min(0.56, speed + 0.006);
-		speedS = Math.clamp((speedS + side * 0.055) * 0.86, -0.34, 0.34);
+		speedS = Math.clamp((speedS + side * 0.075) * 0.86, -0.42, 0.42);
 		way += speed;
 		ds = Math.clamp(ds + speedS, -LANE, LANE);
 
@@ -1466,7 +1468,7 @@ public final class DuckBath extends SavedData {
 		}
 
 		for (Track.Obstacle thing : track.obstacles) {
-			if (Math.abs(way - thing.at) < thing.half + 2.6 && ds + SIDE - 0.5 > thing.left && ds - SIDE + 0.5 < thing.right) {
+			if (Math.abs(way - thing.at) < thing.half + 1.8 && ds + SIDE - 0.5 > thing.left && ds - SIDE + 0.5 < thing.right) {
 				mode = Mode.CRASH;
 				timer = 0;
 				sound(level, duck.position(), ModEntities.BATH_CRASH, 2.4F, 1);
@@ -1683,6 +1685,22 @@ public final class DuckBath extends SavedData {
 		tell(player, key);
 	}
 
+	private static final Identifier WIDE = SteelAndBlood.id("patinho");
+
+	/** O pato é grande: de cima dele, a câmera de fora fica mais longe. */
+	private static void widen(ServerPlayer player) {
+		var zoom = player.getAttribute(Attributes.CAMERA_DISTANCE);
+		boolean wide = player.getVehicle() instanceof DuckEntity;
+
+		if (zoom != null && zoom.hasModifier(WIDE) != wide) {
+			if (wide) {
+				zoom.addTransientModifier(new AttributeModifier(WIDE, 9, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				zoom.removeModifier(WIDE);
+			}
+		}
+	}
+
 	// ---------- a cada tick
 
 	static void tick(ServerLevel level) {
@@ -1706,6 +1724,7 @@ public final class DuckBath extends SavedData {
 
 		for (ServerPlayer player : level.players()) {
 			bath.present(level, player);
+			widen(player);
 		}
 
 		DuckEntity duck = duck(level);

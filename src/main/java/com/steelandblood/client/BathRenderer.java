@@ -265,7 +265,7 @@ public class BathRenderer extends EntityRenderer<BathEntity, BathRenderer.State>
 		double low = -17 * (1 - out);
 		// cada golpe faz ele encolher e ficar vermelho por um instante
 		float hurt = state.turns % 1;
-		boolean red = hurt > 0.02F && hurt < 0.98F;
+		boolean red = hurt > 0.02F && hurt < 0.55F;
 		double grip = state.state == BathEntity.GRABBING ? t * -0.12 : 0;
 		Vec3 a = new Vec3(-5.5, -13, 1.2), b = new Vec3(-7.5, 9 + low, 1.6), c = new Vec3(-1.5, 11.5 + low + (red ? 1.5 : 0), 0.6);
 		Vec3 d = new Vec3(0.9, 1.6 + low + Math.sin(grip) * 0.9 + (red ? 1 : 0), Math.cos(grip) * 0.9);

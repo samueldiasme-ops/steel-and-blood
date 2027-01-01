@@ -1,5 +1,6 @@
 package com.steelandblood.client;
 
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -8,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
+import com.steelandblood.entity.DuckEntity;
 import com.steelandblood.entity.ModEntities;
 import com.steelandblood.world.DuckBath;
 import com.steelandblood.world.PaintedKingdom;
@@ -42,7 +44,29 @@ public final class BathScene {
 		ClientTickEvents.END_CLIENT_TICK.register(BathScene::tick);
 	}
 
+	private static CameraType camera;
+	private static boolean riding;
+
+	/** Quem monta no patinho passa a vê-lo por trás; quem desce volta para a câmera de antes. */
+	private static void saddle(Minecraft client) {
+		boolean now = client.player != null && client.player.getVehicle() instanceof DuckEntity;
+
+		if (now && !riding) {
+			camera = client.options.getCameraType();
+
+			if (camera.isFirstPerson()) {
+				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			}
+		} else if (!now && riding && camera != null && camera.isFirstPerson() && client.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
+			client.options.setCameraType(camera);
+		}
+
+		riding = now;
+	}
+
 	private static void tick(Minecraft client) {
+		saddle(client);
+
 		if (kind == 0) {
 			return;
 		}
