@@ -30,6 +30,19 @@
           "name": "minecraft:nautilus_shell"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:sea_glass"
+        }
+      ]
     }
   ],
   "random_sequence": "sab:entities/marujo_da_garrafa"

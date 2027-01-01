@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sab:anvil"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "sab:anvil"
+      }
+    ]
+  }
+}

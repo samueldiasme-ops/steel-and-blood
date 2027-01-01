@@ -30,6 +30,19 @@
           "name": "sab:storm_umbrella"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sab:electric_rib"
+        }
+      ]
     }
   ],
   "random_sequence": "sab:entities/guarda_chuva_viva"

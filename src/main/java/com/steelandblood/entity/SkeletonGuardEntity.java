@@ -120,6 +120,10 @@ public class SkeletonGuardEntity extends Monster {
 				.add(Attributes.FOLLOW_RANGE, 20);
 	}
 
+	public BlockPos home() {
+		return home;
+	}
+
 	public void setHome(BlockPos pos) {
 		home = pos;
 	}

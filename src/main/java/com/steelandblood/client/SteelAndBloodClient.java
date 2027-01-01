@@ -59,6 +59,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("peca_da_banheira"), bath);
 		EntityRendererProvider<com.steelandblood.entity.DuckEntity> duck = DuckRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("patinho_gigante"), duck);
+		EntityRendererProvider<com.steelandblood.entity.SparkEntity> spark = SparkRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("raio"), spark);
 		EntityRendererProvider<com.steelandblood.entity.CogEntity> cog = CogRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("engrenagem"), cog);
 		EntityRendererProvider<com.steelandblood.entity.CogMachineEntity> machine = CogMachineRenderer::new;
@@ -79,6 +81,9 @@ public class SteelAndBloodClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new HatLayer<>(avatar));
 				helper.register(new CogLayer<>(avatar));
+				helper.register(new PlateLayer<>(avatar));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.ArmorStandRenderer stand) {
+				helper.register(new PlateLayer<>(stand));
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);

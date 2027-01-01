@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "OOO",
+    "OMO"
+  ],
+  "key": {
+    "M": "sab:sea_glass",
+    "O": "sab:onirita_ingot"
+  },
+  "result": {
+    "id": "sab:diver_chestplate"
+  }
+}

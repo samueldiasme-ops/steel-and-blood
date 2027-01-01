@@ -428,6 +428,16 @@ public class BigorninhaEntity extends TamableAnimal {
 		return isTame() ? victim instanceof Enemy : victim instanceof Player player && !player.isCreative() && !player.isSpectator();
 	}
 
+	/** A selvagem solta uma Casca de Bigorna na metade das vezes. */
+	@Override
+	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+		super.dropCustomDeathLoot(level, source, byPlayer);
+
+		if (!isTame() && random.nextBoolean()) {
+			spawnAtLocation(level, new ItemStack(com.steelandblood.item.ModItems.ANVIL_SHELL));
+		}
+	}
+
 	/** Os martelos caem, o fogo engasga e apaga, as chapas se abrem e sobra uma bigorna no chão. */
 	@Override
 	protected void tickDeath() {
