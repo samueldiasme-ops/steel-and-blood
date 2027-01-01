@@ -690,9 +690,9 @@ public class CombateClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			if (client.level.getEntity(id) != null) {
 				client.gameMode.attack(client.player, client.level.getEntity(id));
-				client.player.swing(InteractionHand.MAIN_HAND);
 			}
 		});
+		context.getInput().pressKey(options -> options.keyAttack); // no vazio, só para o braço se mexer
 	}
 
 	private void back() {
@@ -782,7 +782,7 @@ public class CombateClientTest implements FabricClientGameTest {
 
 		// garra, na Noite sem Fim
 		server.runCommand("gamemode creative @p");
-		BlockPos bed = server.computeOnServer(s -> com.steelandblood.world.PaintedMap.get().point("cama"));
+		BlockPos bed = new BlockPos(112, 69, 174);
 		base = flat(bed.getX(), bed.getZ(), 20, true);
 		log("noite " + base);
 
