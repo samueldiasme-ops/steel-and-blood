@@ -4,7 +4,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -163,7 +162,7 @@ public final class SetBonus {
 				&& foe.distanceTo(player) < 7) {
 			foe.igniteForSeconds(SCORCH_SECONDS);
 			player.level().sendParticles(ParticleTypes.FLAME, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), 14, 0.3, 0.4, 0.3, 0.05);
-			player.level().playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 1.1F);
+			player.level().playSound(null, foe.getX(), foe.getY(), foe.getZ(), com.steelandblood.entity.ModEntities.ANVIL_BREATH, SoundSource.PLAYERS, 0.7F, 1.3F);
 		}
 	}
 }

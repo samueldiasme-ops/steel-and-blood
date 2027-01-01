@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -300,7 +299,7 @@ public final class BattleItems {
 
 			ServerLevel level = player.level();
 			Vec3 at = middle(target);
-			sound(level, at, SoundEvents.FIRECHARGE_USE, 0.5F, 1.3F);
+			sound(level, at, ModEntities.ANVIL_BREATH, 0.7F, 1.5F);
 			float damage = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * SPINE_SWEEP;
 			burn(level, player, target);
 			Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
