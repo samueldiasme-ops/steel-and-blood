@@ -308,10 +308,10 @@ public class BedClientTest implements FabricClientGameTest {
 		check("usa os dois ataques da fase 1", first.contains(BedAnim.JUMP) && first.contains(BedAnim.HIDDEN), first.toString());
 		server.runOnServer(s -> boss(s).setPassive(true));
 		settle();
-		server.runOnServer(s -> boss(s).setHealth(600));
+		server.runOnServer(s -> boss(s).setHealth(800));
 		double length = context.computeOnClient(c -> com.steelandblood.client.BossMusic.checkSong(true));
 		check("a música da cama abre e os laços não param", length > 157 && length < 159, "duração " + length);
-		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 600, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
+		check("vida do chefe", server.computeOnServer(s -> boss(s).getMaxHealth()) == 800, "vida " + server.computeOnServer(s -> boss(s).getMaxHealth()));
 	}
 
 	/** Vai até o desenho, tira foto e toca nele de verdade, com o botão direito. */
@@ -407,6 +407,28 @@ public class BedClientTest implements FabricClientGameTest {
 		tp(HOME.x + 12, HOME.y, HOME.z + 8, 90, 0);
 		context.waitTicks(20);
 		check("dá para fugir do pulo", health() == 20, "vida " + health());
+		settle();
+
+		// a onda do pulo: parado leva, pulando na hora não
+		stage(8);
+		begin(BedAnim.JUMP);
+		context.waitTicks(12);
+		tp(HOME.x + 7, HOME.y, HOME.z + 8, 90, 0);
+		context.waitTicks(8);
+		photo("c06b-onda");
+		context.waitTicks(3);
+		photo("c06c-onda");
+		context.waitTicks(9);
+		check("a onda pega quem fica no chão", took(WalkingBedEntity.RING_DAMAGE, 1), "vida " + health());
+		settle();
+		stage(8);
+		begin(BedAnim.JUMP);
+		context.waitTicks(12);
+		tp(HOME.x + 7, HOME.y, HOME.z + 8, 90, 0);
+		context.getInput().holdKey(options -> options.keyJump);
+		context.waitTicks(24);
+		context.getInput().releaseKey(options -> options.keyJump);
+		log("pulando sem parar na onda: vida " + health());
 		settle();
 
 		stage(9);
@@ -586,6 +608,10 @@ public class BedClientTest implements FabricClientGameTest {
 		Set<BedAnim> seen = watch(1300);
 		check("usa os três ataques da fase 2", seen.contains(BedAnim.CLUBS) && seen.contains(BedAnim.BLANKET)
 				&& seen.contains(BedAnim.BITE_AIM), seen.toString());
+		server.runOnServer(s -> boss(s).setHealth(190));
+		Set<BedAnim> mad = watch(500);
+		photo("c17-furia");
+		check("com um quarto da vida ele fica furioso", server.computeOnServer(s -> boss(s).isFurious()), mad.toString());
 		double far = server.computeOnServer(s -> boss(s).position().subtract(HOME).horizontalDistance());
 		check("não sai do tapete", far < 22, "a " + far + " do meio");
 		restore();
