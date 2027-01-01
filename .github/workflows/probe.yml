@@ -5,15 +5,48 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - shell: bash {0}
-        run: |
-          ./gradlew build > b.log 2>&1; r=$?
-          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
-          exit $r
+      - run: |
+          set +e
+          ./gradlew compileJava -q >/dev/null 2>&1
+          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
+          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
+          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
+          echo "=== INICIO"
+          p net.minecraft.world.item.BowItem
+          p net.minecraft.world.item.ProjectileWeaponItem
+          p net.minecraft.world.entity.projectile.arrow.AbstractArrow
+          p net.minecraft.world.entity.projectile.arrow.Arrow
+          p net.minecraft.world.entity.projectile.Projectile "onHit|deflect|setOwner|shoot"
+          p net.minecraft.world.item.Item "hurtEnemy|postHurt|inventoryTick|getAttackDamageBonus|getDamageSource|useOn|canDestroy|getUseDuration"
+          p 'net.minecraft.world.item.Item$Properties' "sword|attributes|component|humanoidArmor|repairable"
+          p net.minecraft.world.entity.ai.attributes.Attributes "static" 60
+          p net.minecraft.world.effect.MobEffects "static" 60
+          p net.minecraft.world.entity.player.Player "attack|sweep|getAttackStrength|crit|Crit|resetAttack|actuallyHurt|hurtServer" 40
+          p net.minecraft.world.entity.LivingEntity "hurtServer|actuallyHurt|invulner|getDamageAfter|lastHurt|getWaterSlow|knockback|igniteFor|heal\(|setAirSupply|isInvertedHeal" 40
+          p net.minecraft.world.entity.Entity "invulnerableTime|igniteFor|setRemainingFire|AirSupply|addTag|getTags|entityTags|isUnderWater|isEyeInFluid|fireImmune" 40
+          p net.minecraft.world.entity.LightningBolt
+          p net.minecraft.world.item.component.CustomModelData
+          p net.minecraft.world.level.Level "isBrightOutside|isDarkOutside|getDayTime|isMoonVisible|canSeeSky"
+          p net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
+          p 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDamage'
+          p 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDeath'
+          p net.fabricmc.fabric.api.event.player.AttackEntityCallback
+          p net.minecraft.client.renderer.entity.ArmorStandRenderer
+          p net.minecraft.client.renderer.entity.state.ArmorStandRenderState
+          p net.minecraft.client.renderer.entity.state.HumanoidRenderState
+          p net.minecraft.client.renderer.entity.LivingEntityRenderer "submit|Layer|extractRenderState|scale|setup"
+          p net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer
+          p net.minecraft.client.renderer.entity.HumanoidMobRenderer "extract"
+          p net.minecraft.core.particles.ParticleTypes "SPARK|FLAME|CRIT|SWEEP|HEART|DUST|TRAIL|DAMAGE|BUBBLE|GLOW" 40
+          p net.minecraft.core.particles.TrailParticleOption
+          p net.minecraft.sounds.SoundEvents "LIGHTNING|TRIDENT_THUNDER|TRIDENT_HIT|FIRECHARGE|BLAZE|ARMOR_EQUIP|ANVIL_LAND|RESPIRATION|CONDUIT_ACT|SWEEP" 60
+          p net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties
+          p net.minecraft.world.item.component.Weapon
+          for c in "net.minecraft.world.entity.player.Player attack" "net.minecraft.world.entity.LivingEntity hurtServer" "net.minecraft.world.item.BowItem releaseUsing" "net.minecraft.world.item.ProjectileWeaponItem shoot" "net.minecraft.world.entity.projectile.arrow.AbstractArrow onHitEntity"; do set -- $c; echo "=== codigo $c"; javap -p -c -constants -classpath "$CP" $1 | awk -v n=" $2\\(" '$0 ~ n && /^  [a-z]/ {on=1; print} /^$/ {on=0} on' | grep -E "invoke|if|ldc|getfield|putfield|goto|^  [a-z]" | head -190; done
+          echo "=== FIM"
