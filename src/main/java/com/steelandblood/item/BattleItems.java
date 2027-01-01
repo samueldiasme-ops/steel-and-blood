@@ -178,7 +178,7 @@ public final class BattleItems {
 			}
 
 			STINGS.remove(player.getUUID());
-			SparkEntity.draw(level, target.position().add(0.6, 16, -0.6), target.position(), 0.14F);
+			SparkEntity.draw(level, target.position().add(0.6, 16, -0.6), target.position(), 0.16F);
 			burst(level, ParticleTypes.ELECTRIC_SPARK, at, 40, 0.5, 0.5);
 			sound(level, at, ModEntities.UMBRELLA_BOLT, 1.4F, 1.05F);
 
@@ -356,7 +356,7 @@ public final class BattleItems {
 		level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BOW_REACH),
 				near -> near != target && isFoe(near, player) && near.distanceTo(target) <= BOW_REACH + 1 && target.hasLineOfSight(near))
 				.stream().sorted(Comparator.comparingDouble(near -> near.distanceToSqr(target))).limit(BOW_SPARKS).forEach(near -> {
-					SparkEntity.draw(level, from, middle(near), 0.05F);
+					SparkEntity.draw(level, from, middle(near), 0.08F);
 					burst(level, ParticleTypes.ELECTRIC_SPARK, middle(near), 8, 0.25, 0.2);
 					near.hurtServer(level, spark(level, player), BOW_SPARK);
 				});

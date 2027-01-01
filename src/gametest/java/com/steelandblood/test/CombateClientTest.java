@@ -89,6 +89,7 @@ public class CombateClientTest implements FabricClientGameTest {
 			anvil();
 			drops();
 			cave();
+			films();
 		}
 
 		log("FIM falhas=" + failures.size());
@@ -276,7 +277,7 @@ public class CombateClientTest implements FabricClientGameTest {
 
 	private void stands() {
 		server.runCommand("gamemode spectator @p");
-		tp(0.5, 1.9, 180, 6);
+		tp(0.5, 0.9, 180, 8);
 		stand("um", -0.6, ModItems.DIVER, ModItems.STORM_STING, ModItems.STORM_BOW);
 		stand("dois", 1.6, ModItems.ANVIL, ModItems.EMBER_SPINE, ModItems.NIGHTMARE_CLAW);
 		turn(0);
@@ -336,18 +337,6 @@ public class CombateClientTest implements FabricClientGameTest {
 		check("golpe fraco não conta", server.computeOnServer(s -> BattleItems.stings(player(s))) <= 1,
 				"guardados " + server.computeOnServer(s -> BattleItems.stings(player(s))));
 		server.runOnServer(s -> find(s, "um").setHealth(180));
-		camera(CameraType.THIRD_PERSON_BACK);
-		context.waitTicks(20);
-		film("vferrao");
-
-		for (int i = 0; i < 11; i++) {
-			hit();
-			ticks(13);
-		}
-
-		ticks(10);
-		film = null;
-		camera(CameraType.FIRST_PERSON);
 		clear();
 	}
 
@@ -373,17 +362,6 @@ public class CombateClientTest implements FabricClientGameTest {
 		context.waitTicks(15);
 		near("à noite, 20% a mais", before - life("um"), 12.96, 0.2);
 		near("e cura de novo", health(), 12, 0.01);
-		camera(CameraType.THIRD_PERSON_BACK);
-		context.waitTicks(10);
-		film("vgarra");
-
-		for (int i = 0; i < 6; i++) {
-			hit();
-			ticks(15);
-		}
-
-		film = null;
-		camera(CameraType.FIRST_PERSON);
 		server.runCommand("time set 6000");
 		context.waitTicks(25);
 		check("de dia ele apaga", server.computeOnServer(s -> !player(s).getMainHandItem().has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA)), "");
@@ -412,16 +390,6 @@ public class CombateClientTest implements FabricClientGameTest {
 		check("a vaca não se machuca", life("vaca") == cow && !burning("vaca"), "vida " + life("vaca"));
 		context.waitTicks(100);
 		check("o fogo dura 4 segundos", !burning("um") && life("um") < 150 - 14, "vida " + life("um"));
-		camera(CameraType.THIRD_PERSON_BACK);
-		film("vespinha");
-
-		for (int i = 0; i < 6; i++) {
-			hit();
-			ticks(20);
-		}
-
-		film = null;
-		camera(CameraType.FIRST_PERSON);
 		clear();
 	}
 
@@ -463,17 +431,6 @@ public class CombateClientTest implements FabricClientGameTest {
 		near("faísca no segundo", 150 - life("tres"), 4, 0.01);
 		near("faísca no terceiro", 150 - life("quatro"), 4, 0.01);
 		check("quem está longe escapa", life("longe") == 150, "vida " + life("longe"));
-		camera(CameraType.THIRD_PERSON_BACK);
-		context.waitTicks(10);
-		film("varco");
-
-		for (int i = 0; i < 4; i++) {
-			shoot(24);
-			ticks(14);
-		}
-
-		film = null;
-		camera(CameraType.FIRST_PERSON);
 		clear();
 		server.runCommand("kill @e[type=arrow]");
 	}
@@ -662,5 +619,196 @@ public class CombateClientTest implements FabricClientGameTest {
 		check("depois do tempo, eles voltam", back > 0 && now == back, back + " voltaram de " + first);
 		int again = server.computeOnServer(s -> CaveKeepers.check(level(s), 0));
 		check("e não nasce um a mais", again == 0, "nasceram " + again);
+	}
+
+	// ---------- vídeos, no reino, com a câmera de lado
+
+	/** Um chão plano perto do ponto, fora das áreas de chefe. */
+	private BlockPos flat(int cx, int cz, int from, boolean night) {
+		server.runCommand("execute in sab:quadro run tp @p " + cx + " 110 " + cz);
+		context.waitTicks(140);
+		return server.computeOnServer(s -> {
+			ServerLevel level = level(s);
+			var top = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING;
+
+			for (int r = from; r < from + 90; r += 3) {
+				for (int k = 0; k < 24; k++) {
+					int x = cx + (int) (Math.cos(k * Math.PI / 12) * r);
+					int z = cz + (int) (Math.sin(k * Math.PI / 12) * r);
+
+					if (!level.hasChunk(x >> 4, z >> 4)) {
+						continue;
+					}
+
+					int y = level.getHeight(top, x, z);
+					boolean ok = !com.steelandblood.world.BossAreas.contains(level, new BlockPos(x, y, z))
+							&& (!night || com.steelandblood.world.EndlessNight.night(new Vec3(x, y, z)) > 0.95F);
+
+					for (int dx = -7; dx <= 7 && ok; dx++) {
+						for (int dz = -7; dz <= 7 && ok; dz++) {
+							ok = Math.abs(level.getHeight(top, x + dx, z + dz) - y) <= 1
+									&& level.getFluidState(new BlockPos(x + dx, y - 1, z + dz)).isEmpty();
+						}
+					}
+
+					if (ok) {
+						return new BlockPos(x, y, z);
+					}
+				}
+			}
+
+			return null;
+		});
+	}
+
+	private void ktp(double x, double z, double yaw, double pitch) {
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %d %.2f %.1f %.1f", base.getX() + x, base.getY(),
+				base.getZ() + z, yaw, pitch));
+	}
+
+	private void foe(String tag, double x, double z) {
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run summon sab:esqueleto_guarda %.2f %d %.2f {NoAI:1b,Silent:1b,PersistenceRequired:1b,"
+				+ "Tags:[\"alvo\",\"%s\"],Health:190f,attributes:[{id:\"minecraft:max_health\",base:190}]}",
+				base.getX() + x, base.getY(), base.getZ() + z, tag));
+	}
+
+	/** Um olho invisível ao lado da luta. */
+	private void eye(double x, double y, double z, double tx, double ty, double tz) {
+		Vec3 way = new Vec3(tx - x, ty - y, tz - z);
+		server.runCommand("execute in sab:quadro run kill @e[tag=olho]");
+		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run summon minecraft:armor_stand %.2f %.2f %.2f {Marker:1b,Invisible:1b,NoGravity:1b,"
+				+ "Tags:[\"olho\"],Rotation:[%.1ff,%.1ff]}", base.getX() + x, base.getY() + y, base.getZ() + z,
+				Math.toDegrees(Math.atan2(-way.x, way.z)), -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))));
+		context.waitTicks(8);
+		int id = server.computeOnServer(s -> find(s, "olho").getId());
+		context.runOnClient(client -> client.setCameraEntity(client.level.getEntity(id)));
+		context.waitTicks(3);
+	}
+
+	private void strike(String tag) {
+		int id = server.computeOnServer(s -> find(s, tag) == null ? -1 : find(s, tag).getId());
+		context.runOnClient(client -> {
+			if (client.level.getEntity(id) != null) {
+				client.gameMode.attack(client.player, client.level.getEntity(id));
+				client.player.swing(InteractionHand.MAIN_HAND);
+			}
+		});
+	}
+
+	private void back() {
+		context.runOnClient(client -> client.setCameraEntity(client.player));
+		server.runCommand("execute in sab:quadro run kill @e[tag=olho]");
+		server.runCommand("execute in sab:quadro run kill @e[tag=alvo]");
+		context.waitTicks(5);
+		server.runCommand("execute in sab:quadro run kill @e[type=item]");
+	}
+
+	private void films() {
+		server.runCommand("gamemode creative @p");
+		base = flat(724, 222, 0, false);
+		log("praia " + base);
+		ktp(0.5, 2.6, 180, 0);
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:saturation 1000 1 true");
+		wear(ModItems.DIVER);
+		hold(ModItems.STORM_STING);
+		foe("um", 0.5, 0);
+		eye(5.2, 2.2, 3.2, 0.3, 1.5, 1.0);
+		film("vferrao");
+
+		for (int i = 0; i < 10; i++) {
+			strike("um");
+			ticks(3);
+
+			if (i == 4) {
+				photo("k1-ferrao");
+			}
+
+			ticks(10);
+		}
+
+		ticks(12);
+		film = null;
+		back();
+
+		// arco
+		ktp(0.5, 6.6, 180, 1);
+		hold(ModItems.STORM_BOW);
+		server.runOnServer(s -> player(s).getInventory().add(new ItemStack(Items.ARROW, 64)));
+		foe("um", 0.5, -3);
+		foe("dois", 3.4, -3.6);
+		foe("tres", -2.2, -4.2);
+		foe("quatro", 1.6, -6);
+		eye(6.6, 2.4, 3.4, -0.2, 1.1, -1.8);
+		film("varco");
+
+		for (int i = 0; i < 4; i++) {
+			shoot(24);
+			ticks(5);
+
+			if (i == 1) {
+				photo("k2-arco");
+			}
+
+			ticks(12);
+		}
+
+		film = null;
+		back();
+
+		// espinha
+		ktp(0.5, 2.6, 180, 0);
+		wear(ModItems.ANVIL);
+		hold(ModItems.EMBER_SPINE);
+		foe("um", 0.5, 0);
+		foe("dois", 2.7, -0.5);
+		foe("tres", -1.7, -0.6);
+		eye(4.6, 2.6, 5.0, 0.3, 1.1, 0.4);
+		film("vespinha");
+
+		for (int i = 0; i < 6; i++) {
+			strike("um");
+			ticks(4);
+
+			if (i == 1) {
+				photo("k3-espinha");
+			}
+
+			ticks(17);
+		}
+
+		film = null;
+		back();
+
+		// garra, na Noite sem Fim
+		server.runCommand("gamemode creative @p");
+		BlockPos bed = server.computeOnServer(s -> com.steelandblood.world.PaintedMap.get().point("cama"));
+		base = flat(bed.getX(), bed.getZ(), 20, true);
+		log("noite " + base);
+
+		if (base != null) {
+			ktp(0.5, 2.6, 180, 0);
+			server.runCommand("gamemode survival @p");
+			hold(ModItems.NIGHTMARE_CLAW);
+			context.waitTicks(25);
+			foe("um", 0.5, 0);
+			eye(4.4, 2.0, 3.0, 0.3, 1.5, 1.2);
+			health(6);
+			film("vgarra");
+
+			for (int i = 0; i < 8; i++) {
+				strike("um");
+				ticks(4);
+
+				if (i == 2) {
+					photo("k4-garra");
+				}
+
+				ticks(13);
+			}
+
+			film = null;
+			back();
+		}
 	}
 }

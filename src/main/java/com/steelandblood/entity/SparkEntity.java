@@ -64,6 +64,12 @@ public class SparkEntity extends Entity {
 		}
 	}
 
+	/** O raio nasce no alto: o tamanho da entidade não diz até onde ele se vê. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distance) {
+		return distance < 96 * 96;
+	}
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		return false;
