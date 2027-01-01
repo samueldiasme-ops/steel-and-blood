@@ -261,11 +261,7 @@ public class PapaSonhosEntity extends Monster {
 		super.aiStep();
 
 		if (level().isClientSide()) {
-			if (isGolden()) {
-			spawnAtLocation(level, new ItemStack(com.steelandblood.item.ModItems.NIGHTMARE_THREAD, 2)); // com o da tabela, 3
-		}
-
-		if (isGolden() && random.nextInt(3) == 0 && !isVanished(0)) {
+			if (isGolden() && random.nextInt(3) == 0 && !isVanished(0)) {
 				level().addParticle(ParticleTypes.WAX_ON, getRandomX(0.8), getRandomY(), getRandomZ(0.8), 0, 0.3, 0);
 			}
 
@@ -781,6 +777,10 @@ public class PapaSonhosEntity extends Monster {
 	@Override
 	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
 		super.dropCustomDeathLoot(level, source, byPlayer);
+
+		if (isGolden()) {
+			spawnAtLocation(level, new ItemStack(com.steelandblood.item.ModItems.NIGHTMARE_THREAD, 2)); // com o da tabela, 3
+		}
 
 		if (isGolden() && random.nextFloat() < GOLDEN_APPLE_CHANCE) {
 			spawnAtLocation(level, new ItemStack(Items.GOLDEN_APPLE));
