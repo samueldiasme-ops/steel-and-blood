@@ -20,6 +20,7 @@
       "com.steelandblood.test.DesertoClientTest",
       "com.steelandblood.test.BigornaClientTest",
       "com.steelandblood.test.CasteloClientTest",
+      "com.steelandblood.test.BailarinaClientTest",
       "com.steelandblood.test.AtelieClientTest",
       "com.steelandblood.test.EngrenagemClientTest"
     ]
