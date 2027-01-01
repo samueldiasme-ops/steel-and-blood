@@ -18,7 +18,7 @@ import com.steelandblood.world.PaintedKingdom;
 public final class BathScene {
 	/** Tick, câmera (x, y, z) e para onde ela olha (x, y, z), em lugares do mapa. */
 	private static final float[][] TOUR = {
-			{ 0, 637, 69, 258, 652, 71, 238 }, { 40, 646, 82, 252, 655, 67, 226 }, { 72, 646.5F, 78, 224, 656, 67, 212 }, { 104, 649, 74, 209, 659.5F, 66, 201 },
+			{ 0, 627, 79, 246, 650, 70, 234 }, { 40, 643, 84, 248, 655, 67, 227 }, { 72, 646.5F, 78, 224, 656, 67, 212 }, { 104, 649, 74, 209, 659.5F, 66, 201 },
 			{ 136, 647, 79, 192, 656, 64, 183 }, { 166, 650, 84, 183, 655.5F, 76, 171 }, { 192, 646, 90, 172, 630, 66, 138 }, { 216, 634, 80, 142, 667, 96, 131 } };
 	/** Depois de um corte, a cara do patinho. */
 	private static final float[][] FACE = {
