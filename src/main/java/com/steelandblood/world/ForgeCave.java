@@ -50,6 +50,7 @@ import com.steelandblood.entity.SkeletonGuardEntity;
  */
 public class ForgeCave {
 	public static final String TRADER_NAME = "Garimpeiro";
+	static final String TRADER_TAG = "sab_garimpeiro";
 
 	public static void initialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(

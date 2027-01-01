@@ -152,7 +152,7 @@ public final class Cogs extends SavedData {
 		return pos.getZ() == gate.getZ() && x >= 3 && x <= 11 && y >= 0 && y <= 6;
 	}
 
-	private static boolean isCave(Vec3 at) {
+	public static boolean isCave(Vec3 at) {
 		return at.x > 556 && at.x < 798 && at.y > 26 && at.y < 82 && at.z > 504 && at.z < 798;
 	}
 

@@ -50,6 +50,7 @@ public class SteelAndBlood implements ModInitializer {
 		DesertSun.initialize();
 		com.steelandblood.world.Atelier.initialize();
 		com.steelandblood.world.Cogs.initialize();
+		com.steelandblood.world.CaveMap.initialize();
 		com.steelandblood.world.ToyTower.initialize();
 		com.steelandblood.world.DuckBath.initialize();
 		// ninguém se machuca enquanto assiste a uma cena do chefe

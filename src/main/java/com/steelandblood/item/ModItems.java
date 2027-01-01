@@ -202,6 +202,10 @@ public class ModItems {
 	/** As quatro engrenagens do portão do Ferreiro: ferro, jade, cobre e latão. */
 	public static final List<Item> COGS = cogs("iron_cog", "jade_cog", "copper_cog", "brass_cog");
 
+	/** Vendido pelo Garimpeiro: o caminho, as engrenagens e onde o jogador está. */
+	public static final Item CAVE_MAP = register("cave_map", CaveMapItem::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.LORE, lore("cave_map")));
+
 	private static List<Item> cogs(String... names) {
 		java.util.ArrayList<Item> list = new java.util.ArrayList<>();
 
@@ -250,6 +254,7 @@ public class ModItems {
 			tab.accept(PATCHWORK_BLANKET);
 			HATS.forEach(tab::accept);
 			COGS.forEach(tab::accept);
+			tab.accept(CAVE_MAP);
 			tab.accept(KEEPER_LANTERN);
 			tab.accept(DRAIN_CHAIN);
 			tab.accept(STORM_UMBRELLA);
