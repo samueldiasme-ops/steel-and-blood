@@ -64,12 +64,12 @@ import com.steelandblood.item.ModItems;
 public class FerreiroEntity extends PathfinderMob implements FilmedBoss {
 	/** Tamanho em relação ao modelo original: meio bloco mais alto. */
 	public static final float SCALE = 1.15F;
-	/** Todos os golpes tiram 15% a mais do que na primeira versão. */
-	public static final float STRENGTH = 1.15F;
+	/** Todos os golpes tiram 15% a mais do que na primeira versão, mais a força geral dos chefes. */
+	public static final float STRENGTH = 1.15F * FORCE;
 	public static final float KICK_DAMAGE = 4 * STRENGTH;
 	public static final float HAMMER_DAMAGE = 6 * STRENGTH;
 	public static final float SLAM_DAMAGE = 6 * STRENGTH;
-	public static final float SPIN_DAMAGE = 14 * STRENGTH;
+	public static final float SPIN_DAMAGE = Math.min(FilmedBoss.STRONGEST, 14 * STRENGTH);
 	public static final float PULL_DAMAGE = 4 * STRENGTH;
 	public static final float CHARGE_DAMAGE = 10 * STRENGTH;
 	/** Brasa que acerta e brasa no chão (por segundo). */

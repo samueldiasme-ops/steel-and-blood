@@ -60,12 +60,12 @@ import com.steelandblood.world.Morning;
  * Danos em pontos de vida (2 pontos = 1 coração).
  */
 public class WalkingBedEntity extends PathfinderMob implements FilmedBoss {
-	public static final float JUMP_DAMAGE = 8;
-	public static final float HAND_DAMAGE = 4;
-	public static final float CLUB_DAMAGE = 6;
+	public static final float JUMP_DAMAGE = 8 * FilmedBoss.FORCE;
+	public static final float HAND_DAMAGE = 4 * FilmedBoss.FORCE;
+	public static final float CLUB_DAMAGE = 6 * FilmedBoss.FORCE;
 	/** O bocão tira 5 corações: três mordidas e a cuspida. */
-	public static final float CHEW_DAMAGE = 2;
-	public static final float SPIT_DAMAGE = 4;
+	public static final float CHEW_DAMAGE = 2 * FilmedBoss.FORCE;
+	public static final float SPIT_DAMAGE = 4 * FilmedBoss.FORCE;
 	public static final float HEAD_MULTIPLIER = 1.5F;
 	/** Raio do tapete onde a luta acontece. */
 	public static final double RADIUS = 21;

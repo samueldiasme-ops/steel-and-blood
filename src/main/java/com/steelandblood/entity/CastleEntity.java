@@ -54,12 +54,12 @@ public class CastleEntity extends AnimatedMob implements FilmedBoss {
 	public static final float HEALTH = 1000;
 	/** Vezes em que os capangas aparecem. */
 	public static final int ROUNDS = 3;
-	public static final float WAVE_DAMAGE = 6;
-	public static final float SLAM_DAMAGE = 10;
-	public static final float TOWER_DAMAGE = 8;
-	public static final float BITE_DAMAGE = 12;
-	public static final float SLIDE_DAMAGE = 10;
-	public static final float BALL_DAMAGE = 8;
+	public static final float WAVE_DAMAGE = 6 * FilmedBoss.FORCE;
+	public static final float SLAM_DAMAGE = 10 * FilmedBoss.FORCE;
+	public static final float TOWER_DAMAGE = 8 * FilmedBoss.FORCE;
+	public static final float BITE_DAMAGE = 12 * FilmedBoss.FORCE;
+	public static final float SLIDE_DAMAGE = 10 * FilmedBoss.FORCE;
+	public static final float BALL_DAMAGE = 8 * FilmedBoss.FORCE;
 	public static final float URCHIN_DAMAGE = 16;
 	public static final float URCHIN_CHANCE = 0.2F;
 	/** Tacadas que cada torre pede: sorteadas entre estes dois números. */

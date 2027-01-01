@@ -137,6 +137,19 @@ public class BedClientTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Perdeu de 1 a max golpes desse dano, com a vida cheia em 20? */
+	private boolean took(float damage, int max) {
+		float lost = 20 - health();
+
+		for (int n = 1; n <= max; n++) {
+			if (Math.abs(lost - n * damage) < 0.35F) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private float health() {
 		return server.computeOnServer(s -> player(s).getHealth());
 	}
@@ -384,7 +397,7 @@ public class BedClientTest implements FabricClientGameTest {
 		context.waitTicks(13);
 		photo("c06-pulo");
 		context.waitTicks(14);
-		check("pulo tira 4 corações", health() == 12, "vida " + health());
+		check("pulo tira o dano certo", took(WalkingBedEntity.JUMP_DAMAGE, 1), "vida " + health());
 		settle();
 
 		// quem sai de baixo não leva
@@ -405,7 +418,7 @@ public class BedClientTest implements FabricClientGameTest {
 		check("fechada, não leva dano", closed == server.computeOnServer(s -> boss(s).getHealth()), "vida " + closed);
 		context.waitTicks(7);
 		check("mãos seguram", server.computeOnServer(s -> player(s).isPassenger()), "preso");
-		check("mãos tiram 2 corações", health() == 16, "vida " + health());
+		check("mãos tiram o dano certo", took(WalkingBedEntity.HAND_DAMAGE, 1), "vida " + health());
 		outside(true);
 		context.waitTicks(4);
 		photo("c08-maos");
@@ -431,7 +444,7 @@ public class BedClientTest implements FabricClientGameTest {
 		context.waitTicks(8);
 		photo("c11-porretes");
 		context.waitTicks(8);
-		check("porretes tiram 3 corações", health() == 14, "vida " + health());
+		check("porretes tiram o dano certo", took(WalkingBedEntity.CLUB_DAMAGE, 1), "vida " + health());
 		settle();
 
 		stage(8);
@@ -458,7 +471,7 @@ public class BedClientTest implements FabricClientGameTest {
 		outside(false);
 		context.waitTicks(40);
 		check("cospe de volta", !server.computeOnServer(s -> player(s).isPassenger()), "solto");
-		check("bocão tira 5 corações", health() == 10, "vida " + health());
+		check("bocão tira o dano certo", took(3 * WalkingBedEntity.CHEW_DAMAGE + WalkingBedEntity.SPIT_DAMAGE, 1), "vida " + health());
 		settle();
 	}
 

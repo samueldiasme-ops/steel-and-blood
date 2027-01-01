@@ -36,10 +36,10 @@ public class HenchmanEntity extends AnimatedMob {
 	public static final int HOOK = 1;
 	public static final int RAKE = 2;
 	public static final float HEALTH = 100;
-	public static final float LID_DAMAGE = 8;
-	public static final float HOOK_DAMAGE = 4;
-	public static final float RAKE_DAMAGE = 10;
-	public static final float THROWN_DAMAGE = 8;
+	public static final float LID_DAMAGE = 8 * FilmedBoss.FORCE;
+	public static final float HOOK_DAMAGE = 4 * FilmedBoss.FORCE;
+	public static final float RAKE_DAMAGE = 10 * FilmedBoss.FORCE;
+	public static final float THROWN_DAMAGE = 8 * FilmedBoss.FORCE;
 
 	public static final int IDLE = 0;
 	public static final int WALK = 1;
