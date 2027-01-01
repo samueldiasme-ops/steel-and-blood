@@ -450,6 +450,10 @@ public class BuriedBearEntity extends AnimatedMob implements Enemy {
 			held.stopRiding();
 			held.setDeltaMovement(front.x * 0.55, 0.3, front.z * 0.55);
 			held.syncVelocity = true;
+
+			if (held instanceof Player player) {
+				player.sendOverlayMessage(Component.empty());
+			}
 		}
 
 		start(RELEASE);
