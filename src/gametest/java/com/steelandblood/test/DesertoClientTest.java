@@ -209,6 +209,10 @@ public class DesertoClientTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=item]");
 	}
 
+	private void hit() {
+		context.getInput().pressKey(options -> options.keyAttack);
+	}
+
 	private static LensLizardEntity lizard(MinecraftServer s) {
 		return level(s).getEntities(ModEntities.LENS_LIZARD, g -> true).stream()
 				.min(java.util.Comparator.comparingDouble(g -> g.distanceTo(player(s)))).orElse(null);
