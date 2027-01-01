@@ -52,6 +52,8 @@ public class DesertoClientTest implements FabricClientGameTest {
 	private ClientGameTestContext context;
 	private TestServerContext server;
 	private BlockPos base;
+	/** A câmera acompanha o urso e o jogador. */
+	private boolean follow;
 	private String world = "minecraft:overworld";
 	private String film;
 	private int frame;
@@ -145,6 +147,17 @@ public class DesertoClientTest implements FabricClientGameTest {
 
 	private void tick() {
 		context.waitTicks(1);
+
+		if (follow) {
+			Vec3[] two = server.computeOnServer(s -> new Vec3[] { bear(s) == null ? null : bear(s).position(), player(s).position() });
+
+			if (two[0] != null) {
+				Vec3 middle = two[0].lerp(two[1], 0.5);
+				Vec3 from = middle.add(-4.4, 2.3, 2.6);
+				from = FilmCamera.at == null ? from : FilmCamera.at.lerp(from, 0.12);
+				FilmCamera.look(from, from.add(4.4, -1.5, -2.6));
+			}
+		}
 
 		if (film != null) {
 			if (frame % 10 == 0) {
@@ -749,6 +762,9 @@ public class DesertoClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> com.steelandblood.item.Accessory.set(player(s), new ItemStack(ModItems.HATS.get(6))));
 		hold(ModItems.UMBRITA_SWORD);
 		wear(ModItems.KNIGHT);
+		// palco plano de areia, só para a câmera enxergar tudo
+		server.runCommand(fill(-7, 0, -5, 12, 7, 11, "air"));
+		server.runCommand(fill(-7, -1, -5, 12, -1, 11, "sand"));
 		// lagarto: aviso, raio, sombra, cabo e morte
 		server.runCommand(fill(7, 0, 4, 11, 6, 9, "air"));
 		server.runCommand(fill(7, 0, 4, 7, 3, 4, "sandstone"));
@@ -789,14 +805,16 @@ public class DesertoClientTest implements FabricClientGameTest {
 		film = null;
 		log("filme vlagarto " + frame);
 		// urso: orelha, salto, abraço, soltar, encolher e morte
-		tp(0.5, 9.5, 180, 6);
+		tp(0.5, 7.4, 180, 6);
 		server.runCommand(fill(7, 0, 4, 11, 6, 9, "air"));
 		put(ModEntities.BURIED_BEAR, 0.5, 0.5, 0, false);
 		health(20);
 		eye(-4.2, 2.4, 5.2, 0.9, 1.2, 1.8);
+		follow = true;
+		ticks(30);
 		film("vurso");
-		ticks(24);
-		press(options -> options.keyUp, 24);
+		ticks(30);
+		press(options -> options.keyUp, 16);
 		until(() -> bearAnim() == BuriedBearEntity.BURST, 40);
 		until(() -> bearAnim() == BuriedBearEntity.IDLE, 40);
 		server.runOnServer(s -> {
@@ -823,6 +841,7 @@ public class DesertoClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> bear(s).hurtServer(level(s), player(s).damageSources().playerAttack(player(s)), 200));
 		ticks(92);
 		film = null;
+		follow = false;
 		log("filme vurso " + frame);
 		back();
 	}
