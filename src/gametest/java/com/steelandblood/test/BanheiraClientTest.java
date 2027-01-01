@@ -338,6 +338,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		tp(new Vec3(640.5, 66.2, 262), 180, 0);
 		context.waitTicks(60);
 		check("longe da banheira não há apresentação", !isFilmed(), "cena");
+		server.runOnServer(s -> player(s).setHealth(20));
 		film("vintro");
 		ticks(4);
 		tp(new Vec3(646.5, 66.1, 249), 180, 0);
@@ -569,7 +570,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		ticks(30);
 		leave();
 		Vec3 plug = piece(BathEntity.PLUG, 0);
-		tp(at(60.5, 11, 13.05), -90, 0);
+		tp(at(58.7, 10, 13.05), -90, 0);
 		ticks(3);
 		face(plug.add(0, 0.6, 0));
 		ticks(2);
