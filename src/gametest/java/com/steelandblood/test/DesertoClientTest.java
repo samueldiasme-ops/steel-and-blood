@@ -745,14 +745,14 @@ public class DesertoClientTest implements FabricClientGameTest {
 		camera(CameraType.FIRST_PERSON);
 		mode("spectator");
 		double[][] views = { { 250, 79, 651, 72, 4 }, { 222, 84, 660, 84, 10 }, { 149, 74.5, 675, -14, 2 }, { 160, 74, 722, -14, 2 }, { 232, 90, 606, 60, 24 },
-				{ 146, 88, 626, 200, 10 }, { 112, 80, 560, 66, 0 }, { 66, 92, 606, 48, 22 }, { 194, 92, 694, 312, 18 }, { 190, 86, 664, 50, 14 }, { 128, 130, 590, 205, 40 },
-				{ 575, 82, 446, -6, 0 }, { 552, 74, 478, -52, -14 }, { 580, 72, 486, 0, -4 }, { 580.5, 71, 508.5, 0, 0 }, { 620, 112, 540, 130, 24 } };
+				{ 146, 88, 626, 200, 10 }, { 112, 80, 560, 66, 0 }, { 66, 92, 606, 48, 22 }, { 194, 92, 694, 312, 18 }, { 190, 86, 664, 50, 14 }, { 196, 100, 560, 62, 14 },
+				{ 575, 82, 446, -6, 0 }, { 552, 74, 478, -52, -14 }, { 580, 72, 486, 0, -4 }, { 580.5, 71, 508.5, 0, 0 }, { 556, 120, 540, 200, 34 } };
 
 		for (int i = 0; i < views.length; i++) {
 			double[] v = views[i];
 			server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run tp @p %.2f %.2f %.2f %.1f %.1f", v[0], v[1], v[2], v[3], v[4]));
 			context.waitTicks(i == 0 || i == 11 ? 160 : 90);
-			photo(String.format(Locale.ROOT, "v%02d-lugar", i));
+			photo(String.format(Locale.ROOT, "x%02d-lugar", i));
 		}
 
 		context.runOnClient(client -> client.options.renderDistance().set(8));
