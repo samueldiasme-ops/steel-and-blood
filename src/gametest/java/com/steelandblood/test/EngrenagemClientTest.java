@@ -314,7 +314,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		check("encaixada sai do mapa", context.computeOnClient(client -> (CaveMapScreen.state().bits() & 1) == 1), "bits");
 		Vec3 loose = context.computeOnClient(client -> CaveMapScreen.state().spots().get(1));
 		check("a que caiu aparece onde está agora", loose.distanceTo(Cogs.home(1)) > 40 && loose.distanceTo(spot(1)) < 0.6, "em " + loose);
-		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(256);
 		context.waitTicks(4);
 		check("Esc fecha o mapa", !isMapOpen(), "aberto");
 
