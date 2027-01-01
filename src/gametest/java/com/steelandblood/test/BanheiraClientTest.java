@@ -646,6 +646,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		film("vdescida");
 		int crashes = 0;
 		String last = "";
+		double side = 0;
 
 		for (int i = 0; i < 1500 && !mode().equals("LAND"); i++) {
 			String mode = mode();
@@ -659,9 +660,15 @@ public class BanheiraClientTest implements FabricClientGameTest {
 			last = mode;
 			double[] d = duck();
 			double want = dodge(d[2], d[1]);
-			hold("a", d[1] > want + 0.25);
-			hold("d", d[1] < want - 0.25);
+			double soon = d[1] + (d[1] - side) * 2.8;
+			side = d[1];
+			hold("a", soon > want + 0.2);
+			hold("d", soon < want - 0.2);
 			tick();
+
+			if (i % 8 == 0) {
+				log(String.format(Locale.ROOT, "desce d=%.1f s=%.2f quer=%.2f %s", d[2], d[1], want, mode));
+			}
 		}
 
 		letGo();
@@ -693,19 +700,19 @@ public class BanheiraClientTest implements FabricClientGameTest {
 	/** Para que lado ir agora. */
 	private double dodge(double way, double side) {
 		for (DuckBath.Track.Obstacle thing : DuckBath.Track.get().obstacles) {
-			if (thing.at() + thing.half() + 1.9 < way) {
+			if (thing.at() + thing.half() + 1.3 < way) {
 				continue;
 			}
 
 			if (thing.right() > 7) {
-				return thing.left() - 3.1;
+				return thing.left() - 2.7;
 			}
 
 			if (thing.left() < -7) {
-				return thing.right() + 3.1;
+				return thing.right() + 2.7;
 			}
 
-			return side < 0 ? -4.45 : 4.45;
+			return side < 0 ? -4.1 : 4.1;
 		}
 
 		return 0;

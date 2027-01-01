@@ -1442,8 +1442,8 @@ public final class DuckBath extends SavedData {
 
 		Input input = input(duck);
 		double side = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
-		speed = Math.min(0.56, speed + 0.006);
-		speedS = Math.clamp((speedS + side * 0.075) * 0.86, -0.42, 0.42);
+		speed = Math.min(0.5, speed + 0.006);
+		speedS = (speedS + side * 0.15) * 0.74;
 		way += speed;
 		ds = Math.clamp(ds + speedS, -LANE, LANE);
 
@@ -1468,7 +1468,7 @@ public final class DuckBath extends SavedData {
 		}
 
 		for (Track.Obstacle thing : track.obstacles) {
-			if (Math.abs(way - thing.at) < thing.half + 1.8 && ds + SIDE - 0.5 > thing.left && ds - SIDE + 0.5 < thing.right) {
+			if (Math.abs(way - thing.at) < thing.half + 1.2 && ds + SIDE - 0.8 > thing.left && ds - SIDE + 0.8 < thing.right) {
 				mode = Mode.CRASH;
 				timer = 0;
 				sound(level, duck.position(), ModEntities.BATH_CRASH, 2.4F, 1);
