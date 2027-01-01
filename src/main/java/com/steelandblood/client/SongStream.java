@@ -30,9 +30,13 @@ public final class SongStream implements AudioStream {
 	}
 
 	/** Os três programas da música de um chefe. */
-	record Score(Program phaseOne, Program phaseTwo, Program finale) {
+	record Score(Program phaseOne, Program phaseTwo, Program finale, Program phaseThree) {
+		Score(Program phaseOne, Program phaseTwo, Program finale) {
+			this(phaseOne, phaseTwo, finale, phaseTwo);
+		}
+
 		Program of(int state) {
-			return state == 1 ? phaseOne : state == 2 ? phaseTwo : finale;
+			return state == 1 ? phaseOne : state == 2 ? phaseTwo : state == 4 ? phaseThree : finale;
 		}
 	}
 
@@ -60,6 +64,14 @@ public final class SongStream implements AudioStream {
 			new Program("cama_luta", new Part[] {
 					new Part(box(38), box(56)), new Part(box(68), box(76)), new Part(box(40), box(56))}, 1),
 			new Program("cama_luta", new Part[] {new Part(box(86), 1000)}, -1));
+
+	/** A valsa da caixinha de música: quatro trechos de 19,2 s, um por momento da luta. */
+	static final Score BAILARINA = new Score(waltz(0, 1), waltz(1, 1), new Program("bailarina_luta", new Part[] {new Part(3 * 19.2, 1000)}, -1),
+			waltz(2, 1));
+
+	private static Program waltz(int from, int parts) {
+		return new Program("bailarina_luta", new Part[] {new Part(19.2 * from, 19.2 * (from + parts))}, 0);
+	}
 
 	/** A música aberta na memória (amostras intercaladas). */
 	record Song(short[] samples, int channels, float rate) {

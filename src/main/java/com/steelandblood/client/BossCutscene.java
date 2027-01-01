@@ -18,6 +18,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import com.steelandblood.SteelAndBlood;
+import com.steelandblood.entity.BallerinaAnim;
+import com.steelandblood.entity.BallerinaEntity;
 import com.steelandblood.entity.BedAnim;
 import com.steelandblood.entity.BossAnim;
 import com.steelandblood.entity.CastleAnim;
@@ -32,7 +34,10 @@ import com.steelandblood.entity.WalkingBedEntity;
 /** Apresentação e morte dos chefes: câmera com roteiro, barras pretas e o nome do chefe. */
 public final class BossCutscene {
 	/** Câmera num instante. */
-	public record Shot(Vec3 position, float yaw, float pitch) {
+	public record Shot(Vec3 position, float yaw, float pitch, float lens) {
+		public Shot(Vec3 position, float yaw, float pitch) {
+			this(position, yaw, pitch, 60);
+		}
 	}
 
 	/** Roteiro das cenas de um chefe: câmeras, tremidas, quando o nome entra e sai, e as cores do letreiro. */
@@ -113,6 +118,11 @@ public final class BossCutscene {
 			new float[][] { { 0, 54, 0.14F, 0 }, { 54, 20, 0.2F, 1 } }, new float[][] {},
 			CastleAnim.FORT_RISE.length, CastleAnim.DEATH.length, 50, 74, "boss.sab.castelo.fortress", "boss.sab.castelo.place", null, 0, 0, 0xD8404A,
 			0xFFE0A0);
+
+	/** A câmera da Bailarina vem gravada do filme dela; aqui ficam só o letreiro e a frase final. */
+	private static final Film LAKE = new Film(1, null, null, null, null, BallerinaAnim.INTRO.length, BallerinaAnim.DEATH.length,
+			BallerinaAnim.TITLE_IN, BallerinaAnim.TITLE_OUT, "entity.sab.bailarina_de_gelo", "boss.sab.bailarina.place", "boss.sab.bailarina.end",
+			132, 178, 0x6FC8F0, 0xD6F4FF);
 
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
@@ -198,7 +208,16 @@ public final class BossCutscene {
 			return castle.anim() == CastleAnim.FORT_RISE ? FORTRESS : SAND;
 		}
 
+		if (boss instanceof BallerinaEntity) {
+			return LAKE;
+		}
+
 		return boss instanceof WalkingBedEntity ? BEDROOM : boss instanceof OctopusEntity ? DRAIN : FORGE;
+	}
+
+	/** O campo de visão da cena. */
+	public static float lens(float partial) {
+		return showing instanceof BallerinaEntity dancer && !dancer.isRemoved() ? BallerinaFilm.shot(dancer, partial).lens() : 60;
 	}
 
 	/** Onde a câmera está agora; nulo quando não há cena. */
@@ -215,6 +234,10 @@ public final class BossCutscene {
 
 		if (boss == null || boss.isRemoved()) {
 			return null;
+		}
+
+		if (boss instanceof BallerinaEntity dancer) {
+			return BallerinaFilm.shot(dancer, partial);
 		}
 
 		Film film = film(boss);

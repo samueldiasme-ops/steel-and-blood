@@ -53,7 +53,9 @@ public final class MapPatch extends SavedData {
 		/** A Banheira do Patinho, o James na ilha do farol e o Polvo sem o pier. */
 		BATH("remendo7", "remendo_7"),
 		/** A entrada dos Dois Gigantes na caverna e as Areias Vazias cheias, com baús. */
-		GIANTS("remendo8", "remendo_8");
+		GIANTS("remendo8", "remendo_8"),
+		/** O Lago Espelhado, no vale dos Picos. */
+		ICE("remendo9", "remendo_9");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -244,6 +246,7 @@ public final class MapPatch extends SavedData {
 		PaintedMap map = PaintedMap.get();
 
 		boolean middle = change == Change.BATH ? holds(chunk, map.point("faroleiro"))
+				: change == Change.ICE ? holds(chunk, map.point("bailarina"))
 				: change == Change.LAKE ? holds(chunk, map.point("polvo"))
 				: holds(chunk, map.point("castelo")) || holds(chunk, map.point("templo"));
 
@@ -251,7 +254,7 @@ public final class MapPatch extends SavedData {
 			return true;
 		}
 
-		int reach = change == Change.SAND ? 3 : 1;
+		int reach = change == Change.SAND ? 3 : change == Change.ICE ? 2 : 1;
 
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
@@ -295,6 +298,16 @@ public final class MapPatch extends SavedData {
 				if (holds(chunk, chest)) {
 					Treasure.fillEmpty(level, chest);
 				}
+			}
+
+			return;
+		}
+
+		if (change == Change.ICE) {
+			signs(level, map, set, chunk);
+
+			if (holds(chunk, map.point("bailarina"))) {
+				MirrorLake.place(level, map.point("bailarina"));
 			}
 
 			return;

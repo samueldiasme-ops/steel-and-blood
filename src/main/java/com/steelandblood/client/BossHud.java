@@ -17,6 +17,8 @@ import com.steelandblood.entity.FerreiroEntity;
 import com.steelandblood.entity.KeeperEntity;
 import com.steelandblood.entity.OctoAnim;
 import com.steelandblood.entity.OctopusEntity;
+import com.steelandblood.entity.BallerinaAnim;
+import com.steelandblood.entity.BallerinaEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
 /** Barra de vida do chefe (com o risco na metade) e a vida dos outros jogadores e das Bigorninhas aliadas. */
@@ -43,6 +45,12 @@ final class BossHud {
 			if (entity instanceof CastleEntity castle && castle.isAlive() && castle.anim() != CastleAnim.SLEEP
 					&& castle.distanceTo(client.player) < 62) {
 				castle(graphics, client, castle);
+				return;
+			}
+
+			if (entity instanceof BallerinaEntity dancer && !dancer.isTwin() && dancer.isAlive() && dancer.anim() != BallerinaAnim.SLEEP
+					&& client.player.position().distanceTo(dancer.home()) < 40) {
+				ballerina(graphics, client, dancer);
 				return;
 			}
 
@@ -100,6 +108,25 @@ final class BossHud {
 		pets(graphics, client, party(graphics, client, boss));
 	}
 
+	/** Três fases, cada uma com a sua cor: dança, dueto e escuro. */
+	private static void ballerina(GuiGraphicsExtractor graphics, Minecraft client, BallerinaEntity boss) {
+		int width = Math.min(240, graphics.guiWidth() - 120);
+		int left = (graphics.guiWidth() - width) / 2;
+		int top = 18;
+		float ratio = Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0, 1);
+		graphics.centeredText(client.font, boss.getDisplayName(), graphics.guiWidth() / 2, top - 12, 0xFFCFF0FF);
+		graphics.fill(left - 2, top - 2, left + width + 2, top + 8, 0xFF0A1220);
+		graphics.fill(left, top, left + width, top + 6, 0xFF1C3350);
+		graphics.fill(left, top, left + Math.round(width * ratio), top + 6, boss.phase() == 1 ? 0xFF8FD6F5 : boss.phase() == 2 ? 0xFF4E9BE8 : 0xFFF4F8FF);
+
+		for (int i = 1; i < 3; i++) {
+			int mark = left + width * i / 3;
+			graphics.fill(mark - 1, top - 4, mark + 1, top + 10, 0xFFFFE9B0);
+		}
+
+		pets(graphics, client, party(graphics, client, boss));
+	}
+
 	/** Primeira fase: a vida em três rodadas, cinza com a redoma de pé. Segunda: uma parte para cada torre. */
 	private static void castle(GuiGraphicsExtractor graphics, Minecraft client, CastleEntity boss) {
 		int width = Math.min(240, graphics.guiWidth() - 120);
@@ -145,7 +172,7 @@ final class BossHud {
 		int y = MeiCall.below(40);
 
 		for (AbstractClientPlayer player : client.level.players()) {
-			if (player == client.player || player.isSpectator() || player.position().distanceTo(center) > (boss instanceof CastleEntity ? 70 : 36)) {
+			if (player == client.player || player.isSpectator() || player.position().distanceTo(center) > (boss instanceof CastleEntity ? 70 : boss instanceof BallerinaEntity ? 50 : 36)) {
 				continue;
 			}
 
