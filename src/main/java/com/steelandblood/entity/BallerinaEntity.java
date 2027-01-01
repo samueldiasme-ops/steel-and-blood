@@ -753,6 +753,14 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 			case SWEEP -> {
 				sweep(level, players, before, position(), 1.7, SWEEP_DAMAGE, true);
 
+				if (t == Mth.ceil(entityData.get(MIDDLE_AT))) {
+					turnTo(yawTo(get(TO)));
+
+					if (twin() != null) {
+						twin.turnTo(twin.yawTo(twin.get(TO)));
+					}
+				}
+
 				if (twin() != null) {
 					sweep(level, players, twin.pathAt(t - 1), twin.pathAt(t), 1.7, SWEEP_DAMAGE, true);
 				}
@@ -1096,9 +1104,15 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 				// chegam juntas, cada uma na sua velocidade
 				float meet = (float) Math.max(13, Math.max(position().distanceTo(goal), twin.position().distanceTo(goal)) / speed());
 
+				// vindo quase do mesmo lado, cada uma vira para um canto depois de cruzar
+				Vec3 mine = flat(goal.subtract(position())), hers = flat(goal.subtract(twin.position()));
+				boolean apart = mine.length() < 1 || hers.length() < 1 || mine.normalize().dot(hers.normalize()) < 0.5;
+
 				for (BallerinaEntity dancer : List.of(this, twin)) {
 					Vec3 from = dancer.position();
-					Vec3 far = rim(goal, goal.add(goal.subtract(from)));
+					Vec3 on = flat(goal.subtract(from));
+					on = on.length() < 1 ? new Vec3(0, 0, dancer == this ? 1 : -1) : on.yRot(apart ? 0 : dancer == this ? 0.9F : -0.9F);
+					Vec3 far = rim(goal, goal.add(on));
 					Vec3 to = far.distanceTo(goal) > 13 ? goal.add(far.subtract(goal).normalize().scale(13)) : far;
 					dancer.go(from, goal, to, meet, meet + (float) to.distanceTo(goal) / speed());
 					dancer.turnTo(dancer.yawTo(goal.distanceTo(from) < 0.5 ? to : goal));

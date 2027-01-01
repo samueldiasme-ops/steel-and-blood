@@ -74,6 +74,7 @@ public class BailarinaClientTest implements FabricClientGameTest {
 			dance();
 			duet();
 			darkness();
+			fight();
 			death();
 			items();
 			recall();
@@ -410,6 +411,7 @@ public class BailarinaClientTest implements FabricClientGameTest {
 		perform(3);
 		check("o dueto recomeça", until(BallerinaAnim.WATCH, 600), "" + anim());
 		restore();
+		context.waitTicks(14);
 		before = bossHealth();
 		server.runOnServer(s -> boss(s).twin().hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 10));
 		context.waitTicks(3);
@@ -459,6 +461,44 @@ public class BailarinaClientTest implements FabricClientGameTest {
 		FilmCamera.at = null;
 		server.runOnServer(s -> boss(s).setPassive(true));
 		context.waitTicks(40);
+	}
+
+	/** A luta inteira, sem ninguém mandar: o jogador fica no gelo e bate sempre que dá. */
+	private void fight() {
+		server.runOnServer(s -> {
+			boss(s).skipTo(player(s).level(), 1);
+			boss(s).setPassive(false);
+		});
+		tp(HOME.x, HOME.y, HOME.z + 6, 180, 0);
+		restore();
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
+		java.util.Set<BallerinaAnim> seen = java.util.EnumSet.noneOf(BallerinaAnim.class);
+		int ticks = 0;
+		int[] phase = { 0, 0, 0, 0 };
+		double widest = 0;
+		double closest = 99;
+
+		while (ticks < 4000 && bossHealth() > 30) {
+			context.waitTicks(5);
+			ticks += 5;
+			seen.add(anim());
+			phase[ask(BallerinaEntity::phase)] += 5;
+			widest = Math.max(widest, ask(boss -> boss.position().distanceTo(HOME)));
+
+			if (anim() == BallerinaAnim.WATCH) {
+				closest = Math.min(closest, ask(boss -> boss.twin() == null ? 99 : boss.position().distanceTo(boss.twin().position())));
+			}
+
+			if (ticks % 20 == 0) {
+				hitBoss(Math.min(14, bossHealth() - 20));
+			}
+		}
+
+		check("a luta corre sozinha até o fim", bossHealth() <= 30, ticks + " ticks, fases " + phase[1] + " " + phase[2] + " " + phase[3]);
+		check("ela usa todos os números", seen.containsAll(List.of(BallerinaAnim.GLIDE, BallerinaAnim.TURN, BallerinaAnim.LUNGE, BallerinaAnim.SPIN,
+				BallerinaAnim.LEAP, BallerinaAnim.STUCK, BallerinaAnim.MERGE, BallerinaAnim.SWEEP, BallerinaAnim.LIGHTS_OUT)), seen.toString());
+		check("nunca sai do gelo", widest < 23, "longe " + widest);
+		log("parada das duas: distância menor " + closest);
 	}
 
 	private void death() {

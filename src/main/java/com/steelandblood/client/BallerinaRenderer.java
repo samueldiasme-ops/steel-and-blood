@@ -84,7 +84,10 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 			state.gaps[i] = boss.gapAt(i);
 		}
 
-		state.lightCoords = state.lightCoords & ~0xFF | Math.max(state.dark ? 2 : 7, state.lightCoords >> 4 & 15) << 4;
+		// no escuro, debaixo do holofote ela fica branca; fora dele, só se vê o que brilha
+		int lamp = state.dark ? state.light.subtract(state.offset).horizontalDistance() < BallerinaEntity.LIGHT_RADIUS + 0.8 ? 15 : 2
+				: Math.max(7, state.lightCoords >> 4 & 15);
+		state.lightCoords = state.lightCoords & ~0xFF | lamp << 4;
 	}
 
 	@Override
@@ -139,6 +142,14 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 
 			if (state.anim == BallerinaAnim.LEAP && state.time < BallerinaAnim.LEAP_DOWN) {
 				Rings.dots(pose, collector, state.landing.add(0, 0.05, 0), 2.3F, state.ageInTicks * 3, 0xFFFF5A3A);
+				pose.pushPose();
+				pose.translate(state.landing);
+				float grown = Math.clamp(state.time / BallerinaAnim.LEAP_DOWN, 0, 1);
+				collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(Flat.WHITE), (entry, consumer) -> {
+					Ice.slice(consumer, entry, 0, Math.PI * 2, 0, 2.3 * grown, 0.03, 0x80FF5A3A, 0x80FF5A3A, Flat.BRIGHT);
+					Ice.slice(consumer, entry, 0, Math.PI * 2, 2.2, 2.35, 0.04, 0xD0FF5A3A, 0xD0FF5A3A, Flat.BRIGHT);
+				});
+				pose.popPose();
 			}
 
 			if (state.waved >= 0 && state.waved < 21) {
