@@ -1221,7 +1221,10 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 
 	/** Só para os testes: põe ela num lugar, parada. */
 	public void place(Vec3 at) {
-		plan.clear();
+		if (level() instanceof ServerLevel level) {
+			clear(level);
+		}
+
 		stay(at);
 		play(BallerinaAnim.IDLE);
 	}
@@ -1330,7 +1333,7 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 
 		seen = true;
 		// como no filme: o jogador fica um pouco de lado, na frente dela
-		Vec3 front = ahead(8.8, 0).subtract(position()).add(ahead(0, -2.3).subtract(position()));
+		Vec3 front = ahead(8.8, 0).subtract(position()).add(ahead(0, 2.3).subtract(position()));
 		Vec3 spot = home().add(front);
 		finder.stopRiding();
 		finder.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), getYRot() + 180, 0, true);

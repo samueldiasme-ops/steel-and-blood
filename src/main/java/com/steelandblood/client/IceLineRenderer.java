@@ -38,6 +38,12 @@ public class IceLineRenderer extends EntityRenderer<IceLineEntity, IceLineRender
 		return new AABB(line.position(), line.position().add(line.way())).inflate(3);
 	}
 
+	/** O risco é comprido e a entidade é um pontinho: aqui vale o risco inteiro. */
+	@Override
+	public boolean shouldRender(IceLineEntity line, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z, float partial) {
+		return frustum.isVisible(getBoundingBoxForCulling(line, partial));
+	}
+
 	@Override
 	public void extractRenderState(IceLineEntity line, State state, float partial) {
 		super.extractRenderState(line, state, partial);
