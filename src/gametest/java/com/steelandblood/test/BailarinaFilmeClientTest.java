@@ -134,7 +134,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 	}
 
 	private void swing(float amount) {
-		server.runOnServer(s -> player(s).swing(InteractionHand.MAIN_HAND, true));
+		server.runOnServer(s -> player(s).swing(InteractionHand.MAIN_HAND));
 		hitBoss(amount);
 	}
 

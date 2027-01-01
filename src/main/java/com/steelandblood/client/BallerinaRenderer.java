@@ -121,7 +121,7 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 		pose.rotateDegrees(Axis.YP, -state.yaw);
 
 		if (!under) {
-			body(parts, pose, collector, state.lightCoords, overlay, state.twin ? REFLECTION : -1, false);
+			body(parts, pose, collector, state.lightCoords, overlay, state.twin ? copy(state, time) : -1, false);
 		}
 
 		// só a falsa (e ela mesma, antes de sair) aparece no espelho
@@ -168,6 +168,12 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 		}
 
 		super.submit(state, pose, collector, camera);
+	}
+
+	/** Sai do gelo azul, como reflexo, e vai ficando igualzinha: depois disso só o gelo entrega qual é a falsa. */
+	private static int copy(State state, float time) {
+		float u = state.anim == BallerinaAnim.MERGE ? Math.clamp((time - BallerinaAnim.TWIN_OUT) / 22, 0, 1) : 1;
+		return net.minecraft.util.ARGB.colorFromFloat(1, 0.49F + 0.51F * u, 0.78F + 0.22F * u, 1);
 	}
 
 	private static void body(float[] parts, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, int color, boolean mirrored) {
