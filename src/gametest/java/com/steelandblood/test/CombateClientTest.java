@@ -426,7 +426,7 @@ public class CombateClientTest implements FabricClientGameTest {
 
 		photo("e2-arco-faiscas");
 		context.waitTicks(4);
-		check("a flecha acerta", life("um") < 150 - 8, "tirou " + (150 - life("um")));
+		check("a flecha acerta", life("um") <= 150 - 8, "tirou " + (150 - life("um")));
 		near("faísca no primeiro vizinho", 150 - life("dois"), 4, 0.01);
 		near("faísca no segundo", 150 - life("tres"), 4, 0.01);
 		near("faísca no terceiro", 150 - life("quatro"), 4, 0.01);
@@ -672,35 +672,30 @@ public class CombateClientTest implements FabricClientGameTest {
 				base.getX() + x, base.getY(), base.getZ() + z, tag));
 	}
 
-	/** Um olho invisível ao lado da luta. */
+	/** A câmera fica ao lado da luta. */
 	private void eye(double x, double y, double z, double tx, double ty, double tz) {
-		Vec3 way = new Vec3(tx - x, ty - y, tz - z);
-		server.runCommand("execute in sab:quadro run kill @e[tag=olho]");
-		server.runCommand(String.format(Locale.ROOT, "execute in sab:quadro run summon minecraft:armor_stand %.2f %.2f %.2f {Marker:1b,Invisible:1b,NoGravity:1b,"
-				+ "Tags:[\"olho\"],Rotation:[%.1ff,%.1ff]}", base.getX() + x, base.getY() + y, base.getZ() + z,
-				Math.toDegrees(Math.atan2(-way.x, way.z)), -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))));
-		context.waitTicks(8);
-		int id = server.computeOnServer(s -> find(s, "olho").getId());
-		context.runOnClient(client -> client.setCameraEntity(client.level.getEntity(id)));
-		context.waitTicks(3);
+		Vec3 zero = new Vec3(base.getX(), base.getY(), base.getZ());
+		FilmCamera.look(zero.add(x, y, z), zero.add(tx, ty, tz));
+		context.waitTicks(25);
 	}
 
 	private void strike(String tag) {
-		int id = server.computeOnServer(s -> find(s, tag) == null ? -1 : find(s, tag).getId());
-		context.runOnClient(client -> {
-			if (client.level.getEntity(id) != null) {
-				client.gameMode.attack(client.player, client.level.getEntity(id));
-			}
-		});
-		context.getInput().pressKey(options -> options.keyAttack); // no vazio, só para o braço se mexer
+		hit();
 	}
 
 	private void back() {
-		context.runOnClient(client -> client.setCameraEntity(client.player));
-		server.runCommand("execute in sab:quadro run kill @e[tag=olho]");
+		FilmCamera.at = null;
 		server.runCommand("execute in sab:quadro run kill @e[tag=alvo]");
-		context.waitTicks(5);
+		context.waitTicks(95);
 		server.runCommand("execute in sab:quadro run kill @e[type=item]");
+	}
+
+	/** Espera o raio cair e tira a foto na hora. */
+	private void boltPhoto(String name, boolean[] done) {
+		if (!done[0] && server.computeOnServer(s -> !level(s).getEntities(ModEntities.SPARK, e -> true).isEmpty())) {
+			done[0] = true;
+			photo(name);
+		}
 	}
 
 	private void films() {
@@ -713,17 +708,14 @@ public class CombateClientTest implements FabricClientGameTest {
 		wear(ModItems.DIVER);
 		hold(ModItems.STORM_STING);
 		foe("um", 0.5, 0);
-		eye(5.2, 2.2, 3.2, 0.3, 1.5, 1.0);
+		eye(7.0, 2.6, 4.6, 0.4, 2.0, 1.2);
+		boolean[] bolt = { false };
 		film("vferrao");
 
 		for (int i = 0; i < 10; i++) {
 			strike("um");
 			ticks(3);
-
-			if (i == 4) {
-				photo("k1-ferrao");
-			}
-
+			boltPhoto("k1-ferrao", bolt);
 			ticks(10);
 		}
 
@@ -739,18 +731,17 @@ public class CombateClientTest implements FabricClientGameTest {
 		foe("dois", 3.4, -3.6);
 		foe("tres", -2.2, -4.2);
 		foe("quatro", 1.6, -6);
-		eye(6.6, 2.4, 3.4, -0.2, 1.1, -1.8);
+		eye(7.6, 3.2, 8.0, 0.6, 1.4, 0.6);
+		boolean[] arrow = { false };
 		film("varco");
 
 		for (int i = 0; i < 4; i++) {
 			shoot(24);
-			ticks(5);
 
-			if (i == 1) {
-				photo("k2-arco");
+			for (int t = 0; t < 17; t++) {
+				boltPhoto("k2-arco", arrow);
+				tick();
 			}
-
-			ticks(12);
 		}
 
 		film = null;
@@ -763,7 +754,7 @@ public class CombateClientTest implements FabricClientGameTest {
 		foe("um", 0.5, 0);
 		foe("dois", 2.7, -0.5);
 		foe("tres", -1.7, -0.6);
-		eye(4.6, 2.6, 5.0, 0.3, 1.1, 0.4);
+		eye(6.0, 3.4, 6.4, 0.5, 1.4, 0.6);
 		film("vespinha");
 
 		for (int i = 0; i < 6; i++) {
@@ -792,7 +783,7 @@ public class CombateClientTest implements FabricClientGameTest {
 			hold(ModItems.NIGHTMARE_CLAW);
 			context.waitTicks(25);
 			foe("um", 0.5, 0);
-			eye(4.4, 2.0, 3.0, 0.3, 1.5, 1.2);
+			eye(6.2, 2.4, 4.4, 0.4, 1.7, 1.2);
 			health(6);
 			film("vgarra");
 

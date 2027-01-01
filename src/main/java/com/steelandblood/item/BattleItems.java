@@ -178,7 +178,7 @@ public final class BattleItems {
 			}
 
 			STINGS.remove(player.getUUID());
-			SparkEntity.draw(level, target.position().add(0.6, 16, -0.6), target.position(), 0.16F);
+			SparkEntity.draw(level, target.position().add(0.6, 16, -0.6), target.position(), 0.12F);
 			burst(level, ParticleTypes.ELECTRIC_SPARK, at, 40, 0.5, 0.5);
 			sound(level, at, ModEntities.UMBRELLA_BOLT, 1.4F, 1.05F);
 

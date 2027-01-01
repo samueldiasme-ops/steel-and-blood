@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "com.steelandblood.test.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["TestCameraMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
