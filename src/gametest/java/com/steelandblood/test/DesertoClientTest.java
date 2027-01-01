@@ -709,12 +709,12 @@ public class DesertoClientTest implements FabricClientGameTest {
 			bears = server.computeOnServer(s -> level(s).getEntities(ModEntities.BURIED_BEAR, g -> true).size());
 			wrong |= server.computeOnServer(s -> level(s).getEntities(ModEntities.BURIED_BEAR, g -> BossAreas.contains(level(s), g.blockPosition())).size()) > 0;
 
-			if (lizards >= 3 && bears >= 3) {
+			if (lizards >= 5 && bears >= 5) {
 				break;
 			}
 		}
 
-		check("os dois nascem sozinhos nas Areias Vazias", lizards >= 2 && bears >= 2, lizards + " lagartos e " + bears + " ursos");
+		check("os dois nascem sozinhos nas Areias Vazias", lizards >= 4 && bears >= 4, lizards + " lagartos e " + bears + " ursos");
 		check("nenhum nasce em área de boss", !wrong, "áreas");
 		check("o urso nasce enterrado", bearAnim() == BuriedBearEntity.BURIED, "gesto " + bearAnim());
 		server.runOnServer(s -> {

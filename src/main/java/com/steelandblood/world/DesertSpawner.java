@@ -33,8 +33,8 @@ final class DesertSpawner {
 				continue;
 			}
 
-			fill(level, player, ModEntities.LENS_LIZARD, 3);
-			fill(level, player, ModEntities.BURIED_BEAR, 3);
+			fill(level, player, ModEntities.LENS_LIZARD, 5);
+			fill(level, player, ModEntities.BURIED_BEAR, 5);
 		}
 	}
 
