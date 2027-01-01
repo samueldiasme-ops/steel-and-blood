@@ -344,6 +344,8 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		tp(new Vec3(646.5, 66.1, 249), 180, 0);
 		ticks(20);
 		check("perto da banheira começa a apresentação", isFilmed(), "nada em " + where() + " pronta=" + server.computeOnServer(s -> DuckBath.isReady(level(s))));
+		log("vida ao começar " + health());
+		server.runOnServer(s -> player(s).setHealth(20));
 		server.runCommand("damage @p 6 minecraft:generic");
 		ticks(DuckBath.SCENE[DuckBath.INTRO] - 40);
 		float unhurt = health();
@@ -719,6 +721,8 @@ public class BanheiraClientTest implements FabricClientGameTest {
 	}
 
 	private void after() {
+		server.runOnServer(s -> player(s).setHealth(20));
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
 		tp(new Vec3(640, 66, 262), 180, 0);
 		context.waitTicks(420);
 		tp(at(10, 10, 13.05), 90, 20);
