@@ -310,7 +310,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 	private void calls() {
 		server.runCommand("gamemode survival @p");
 		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
-		tp(new Vec3(640.5, 67.1, 262.5), 180, 0);
+		tp(new Vec3(628.5, 67.1, 256.5), 180, 0);
 		context.waitTicks(140);
 
 		for (int i = 0; i < 150 && (i < 6 || context.computeOnClient(client -> com.steelandblood.client.MeiCall.active())); i++) {
@@ -329,13 +329,13 @@ public class BanheiraClientTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		check("sem a lanterna, a correnteza leva para longe do Polvo", where().z > 220, "em " + where());
 		int james = server.computeOnServer(s -> level(s).getEntities(ModEntities.KEEPER, k -> true).size());
-		tp(new Vec3(640.5, 67.1, 262.5), 180, 0);
+		tp(new Vec3(628.5, 67.1, 256.5), 180, 0);
 		context.waitTicks(10);
 		log("James na ilha: " + james);
 	}
 
 	private void intro() {
-		tp(new Vec3(640.5, 67.1, 262.5), 180, 0);
+		tp(new Vec3(628.5, 67.1, 256.5), 180, 0);
 		context.waitTicks(60);
 		check("longe da banheira não há apresentação", !isFilmed(), "cena");
 		server.runOnServer(s -> player(s).setHealth(20));
@@ -722,7 +722,7 @@ public class BanheiraClientTest implements FabricClientGameTest {
 
 	private void after() {
 		server.runOnServer(s -> player(s).setHealth(20));
-		tp(new Vec3(640.5, 67.1, 262.5), 180, 0);
+		tp(new Vec3(628.5, 67.1, 256.5), 180, 0);
 		context.waitTicks(420);
 		tp(at(10, 10, 13.05), 90, 20);
 		context.waitTicks(40);
