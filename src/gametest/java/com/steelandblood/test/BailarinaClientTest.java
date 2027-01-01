@@ -236,7 +236,7 @@ public class BailarinaClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			boss(s).discard();
 
-			for (BlockPos pos : BlockPos.betweenClosed(ANCHOR.offset(-6, -1, -6), ANCHOR.offset(6, 3, 6))) {
+			for (BlockPos pos : BlockPos.betweenClosed(ANCHOR.offset(-6, -1, -6), ANCHOR.offset(6, -1, 6))) {
 				player(s).level().setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
 			}
 
@@ -271,9 +271,10 @@ public class BailarinaClientTest implements FabricClientGameTest {
 			photo(String.format(Locale.ROOT, "b%02d-cena-%03d", 2 + now++, at));
 		}
 
-		context.waitTicks(20);
-		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
+		until(boss -> boss.anim() != BallerinaAnim.INTRO, 60);
 		server.runOnServer(s -> boss(s).setPassive(true));
+		context.waitTicks(4);
+		check("a cena termina", !context.computeOnClient(c -> BossCutscene.active()), "câmera");
 		photo("b20-luta-comeca");
 	}
 
@@ -303,12 +304,14 @@ public class BailarinaClientTest implements FabricClientGameTest {
 		// pião: dentro da falha nada acontece
 		stage(Vec3.ZERO, new Vec3(0, 0, 9));
 		look(new Vec3(0, 17, 21), new Vec3(0, 1, 1));
+		server.runCommand("effect give @p minecraft:resistance infinite 2 true");
 		perform(1);
 		until(boss -> boss.anim() == BallerinaAnim.SPIN && boss.animTime(0) >= 26, 60);
 		photo("c04-piao-a");
 		until(boss -> boss.animTime(0) >= 52, 40);
 		photo("c05-piao-b");
-		check("parado, a falha passa e as lascas pegam", until(boss -> health() < 20, 60), "vida " + health());
+		context.waitTicks(40);
+		check("parado, a falha passa e as lascas pegam", health() < 20, "vida " + health());
 		stage(Vec3.ZERO, new Vec3(0, 0, 6));
 		perform(1);
 

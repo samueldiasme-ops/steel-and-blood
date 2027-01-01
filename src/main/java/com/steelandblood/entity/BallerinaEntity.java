@@ -1329,7 +1329,12 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		seen = true;
-		FerreiroEntity.gather(level, finder, flat(finder.position().subtract(home())), getYRot());
+		// como no filme: o jogador fica um pouco de lado, na frente dela
+		Vec3 front = ahead(8.8, 0).subtract(position()).add(ahead(0, -2.3).subtract(position()));
+		Vec3 spot = home().add(front);
+		finder.stopRiding();
+		finder.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), getYRot() + 180, 0, true);
+		FerreiroEntity.gather(level, finder, front, getYRot());
 		play(BallerinaAnim.INTRO);
 	}
 
