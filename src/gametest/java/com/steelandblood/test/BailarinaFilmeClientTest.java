@@ -107,7 +107,15 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 			log("MUS " + film + " " + frame + " " + now);
 		}
 
-		context.takeScreenshot(String.format(Locale.ROOT, "%s-%04d", film, frame++));
+		// a foto do sistema de testes gasta dois ticks: aqui vai o próprio quadro que o jogo acabou de desenhar
+		String name = String.format("%05d_%s-%04d.png", 10000 + frame, film, frame++);
+		context.runOnClient(client -> net.minecraft.client.Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
+			try (image) {
+				image.writeToFile(client.gameDirectory.toPath().resolve("screenshots").resolve(name));
+			} catch (java.io.IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+		}));
 	}
 
 	private void ready(Vec3 dancer, Vec3 player, Vec3 eye, Vec3 target) {
@@ -151,7 +159,9 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 	}
 
 	private void movie() {
+		context.runOnClient(client -> new java.io.File(client.gameDirectory, "screenshots").mkdirs());
 		film = "vbaila";
+		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
 		tp(HOME.x + 1, HOME.y, HOME.z + 14, 180, 0);
 		FilmCamera.look(HOME.add(-7, 7, 12), HOME.add(0, -2, 0));
 
