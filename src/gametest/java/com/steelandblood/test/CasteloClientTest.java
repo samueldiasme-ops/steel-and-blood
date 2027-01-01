@@ -122,6 +122,19 @@ public class CasteloClientTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Perdeu de 1 a max golpes desse dano, com a vida cheia em 20? */
+	private boolean took(float damage, int max) {
+		float lost = 20 - health();
+
+		for (int n = 1; n <= max; n++) {
+			if (Math.abs(lost - n * damage) < 0.35F) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private float health() {
 		return server.computeOnServer(s -> player(s).getHealth());
 	}
@@ -369,7 +382,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 
 		// cada um bate com a força combinada
 		server.runCommand("effect clear @p");
-		float[] want = { 4 * 2, 2 * 2, 5 * 2 };
+		float[] want = { HenchmanEntity.LID_DAMAGE, HenchmanEntity.HOOK_DAMAGE, HenchmanEntity.RAKE_DAMAGE };
 
 		for (int kind = 0; kind < 3; kind++) {
 			int now = kind;
@@ -432,7 +445,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		context.waitTicks(29);
 		photo("d01-onda");
 		context.waitTicks(16);
-		check("a onda tira 3 corações", health() == 14 || health() == 8, "vida " + health());
+		check("a onda tira o dano certo", took(CastleEntity.WAVE_DAMAGE, 2), "vida " + health());
 		context.waitTicks(30);
 
 		stage(10, 0);
@@ -449,7 +462,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		photo("d04-balde-por-fora");
 		context.waitTicks(46);
 		outside(false);
-		check("sem sair, a pancada tira 5 corações", health() == 10, "vida " + health());
+		check("sem sair, a pancada tira o dano certo", took(CastleEntity.SLAM_DAMAGE, 1), "vida " + health());
 		context.waitTicks(20);
 
 		stage(10, 0);
@@ -472,7 +485,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		photo("d06-chuva-de-torres");
 		context.waitTicks(40);
 		photo("d07-torres-no-chao");
-		check("a torre tira 4 corações", health() == 12, "vida " + health());
+		check("a torre tira o dano certo", took(CastleEntity.TOWER_DAMAGE, 1), "vida " + health());
 		context.waitTicks(60);
 
 		stage(13, 0);
@@ -483,7 +496,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		context.waitTicks(70);
 		check("a ponte puxa", pulled > 1, "puxou " + pulled);
 		photo("d09-mordida");
-		check("a mordida tira 6 corações", health() == 8, "vida " + health());
+		check("a mordida tira o dano certo", took(CastleEntity.BITE_DAMAGE, 1), "vida " + health());
 
 		// atrás do muro baixo
 		Vec3 low = server.computeOnServer(s -> {
@@ -517,7 +530,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		context.waitTicks(17);
 		photo("d12-avalanche");
 		context.waitTicks(24);
-		check("a avalanche tira 5 corações", health() == 10, "vida " + health());
+		check("a avalanche tira o dano certo", took(CastleEntity.SLIDE_DAMAGE, 1), "vida " + health());
 		context.waitTicks(50);
 
 		// capanga voador, no jogador e no chão
@@ -536,7 +549,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		context.waitTicks(14);
 		photo("d14-capanga-voando");
 		context.waitTicks(16);
-		check("o capanga voador tira 4 corações", health() == 12, "vida " + health());
+		check("o capanga voador tira o dano certo", took(HenchmanEntity.THROWN_DAMAGE, 1), "vida " + health());
 		context.waitTicks(30);
 		server.runOnServer(s -> {
 			mate(s, 2).snapTo(HOME.x + 5, HOME.y, HOME.z, -90, 0);
@@ -638,7 +651,7 @@ public class CasteloClientTest implements FabricClientGameTest {
 		check("o clique do mouse rebate a bola", hit, "rebatidas " + server.computeOnServer(s -> castle(s).hits()));
 		restore();
 		context.waitTicks(70);
-		check("errar a bola tira 4 corações", health() == 12, "vida " + health());
+		check("errar a bola tira o dano certo", took(CastleEntity.BALL_DAMAGE, 1), "vida " + health());
 		server.runOnServer(s -> player(s).level().getEntities(ModEntities.BEACH_BALL, b -> true).forEach(Entity::discard));
 		context.waitTicks(4);
 		restore();

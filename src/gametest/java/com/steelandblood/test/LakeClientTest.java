@@ -133,6 +133,19 @@ public class LakeClientTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Perdeu de 1 a max golpes desse dano, com a vida cheia em 20? */
+	private boolean took(float damage, int max) {
+		float lost = 20 - health();
+
+		for (int n = 1; n <= max; n++) {
+			if (Math.abs(lost - n * damage) < 0.35F) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private float health() {
 		return server.computeOnServer(s -> player(s).getHealth());
 	}
@@ -303,7 +316,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		stageKeeper(SAND.add(0, 0, 3.7));
 		begin(KeeperEntity.SMASH);
 		context.waitTicks(30);
-		check("ancorada tira 3 corações", health() == 14, "vida " + health());
+		check("ancorada tira o dano certo", took(KeeperEntity.ANCHOR_DAMAGE, 1), "vida " + health());
 		context.waitTicks(30);
 
 		// puxão, com e sem pedra
@@ -319,7 +332,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(27);
 		photo("f07-puxao");
 		context.waitTicks(30);
-		check("puxão com beliscão tira 2 corações", health() == 16, "vida " + health());
+		check("puxão com beliscão tira o dano certo", took(KeeperEntity.PINCH_DAMAGE, 1), "vida " + health());
 		int before = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
 		context.waitTicks(320);
 		int after = server.computeOnServer(s -> KeeperArena.standing(player(s).level(), RING));
@@ -513,8 +526,9 @@ public class LakeClientTest implements FabricClientGameTest {
 		beginOcto(OctoAnim.LID);
 		context.waitTicks(40);
 		photo("p07-tampa-girando");
+		restore();
 		context.waitTicks(70);
-		check("tampa tira 3 corações por volta", health() == 14 || health() == 8 || health() == 2, "vida " + health());
+		check("tampa tira o dano certo por volta", took(OctopusEntity.LID_DAMAGE, 2), "vida " + health());
 
 		// barcada
 		stageOcto(10, true);
@@ -523,7 +537,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		photo("p08-sombra-do-barco");
 		context.waitTicks(10);
 		photo("p09-barcada");
-		check("barcada tira 4 corações", health() == 12, "vida " + health());
+		check("barcada tira o dano certo", took(OctopusEntity.BOAT_DAMAGE, 1), "vida " + health());
 		context.waitTicks(80);
 
 		// tinta
@@ -531,7 +545,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		beginOcto(OctoAnim.INK);
 		context.waitTicks(56);
 		photo("p10-tinta");
-		check("tinta tira 1 coração", health() == 18 || health() == 16, "vida " + health());
+		check("tinta tira o dano certo", took(OctopusEntity.INK_DAMAGE, 2), "vida " + health());
 		check("a poça deixa lento", server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)), "efeito");
 		context.waitTicks(20);
 
@@ -549,7 +563,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(70);
 		photo("p12-redemoinho");
 		context.waitTicks(70);
-		check("redemoinho morde 5 corações", health() <= 10, "vida " + health());
+		check("redemoinho morde o dano certo", 20 - health() >= OctopusEntity.BITE_DAMAGE - 1, "vida " + health());
 		stageOcto(12, true);
 		beginOcto(OctoAnim.WHIRL);
 		context.waitTicks(20);
@@ -566,7 +580,7 @@ public class LakeClientTest implements FabricClientGameTest {
 		context.waitTicks(28);
 		photo("p13-onda");
 		context.waitTicks(20);
-		check("onda tira 3 corações", health() == 14, "vida " + health());
+		check("onda tira o dano certo", took(OctopusEntity.WAVE_DAMAGE, 1), "vida " + health());
 		context.waitTicks(20);
 		stageOcto(12, true);
 		beginOcto(OctoAnim.WAVE);

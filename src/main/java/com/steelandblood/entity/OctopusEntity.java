@@ -54,11 +54,11 @@ import com.steelandblood.world.Storm;
 public class OctopusEntity extends AnimatedMob implements FilmedBoss {
 	/** O dobro do modelo original. */
 	public static final float SCALE = 2;
-	public static final float LID_DAMAGE = 6;
-	public static final float BOAT_DAMAGE = 8;
-	public static final float INK_DAMAGE = 2;
-	public static final float BITE_DAMAGE = 10;
-	public static final float WAVE_DAMAGE = 6;
+	public static final float LID_DAMAGE = 6 * FilmedBoss.FORCE;
+	public static final float BOAT_DAMAGE = 8 * FilmedBoss.FORCE;
+	public static final float INK_DAMAGE = 2 * FilmedBoss.FORCE;
+	public static final float BITE_DAMAGE = 10 * FilmedBoss.FORCE;
+	public static final float WAVE_DAMAGE = 6 * FilmedBoss.FORCE;
 	public static final float HEAD_MULTIPLIER = 1.5F;
 	/** Quem chega a essa distância do ralo no redemoinho é mordido. */
 	public static final double MOUTH = 7.2;

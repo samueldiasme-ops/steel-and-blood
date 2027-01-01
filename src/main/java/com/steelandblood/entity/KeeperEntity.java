@@ -51,9 +51,9 @@ import com.steelandblood.world.KeeperArena;
 public class KeeperEntity extends AnimatedMob {
 	/** Tamanho em relação ao modelo original: 2 blocos mais alto. */
 	public static final float SCALE = 1.31F;
-	public static final float LIGHT_DAMAGE = 2;
-	public static final float ANCHOR_DAMAGE = 6;
-	public static final float PINCH_DAMAGE = 4;
+	public static final float LIGHT_DAMAGE = 2 * FilmedBoss.FORCE;
+	public static final float ANCHOR_DAMAGE = 6 * FilmedBoss.FORCE;
+	public static final float PINCH_DAMAGE = 4 * FilmedBoss.FORCE;
 	public static final double RADIUS = 13;
 	/** Metade da largura do facho, em graus. */
 	public static final float BEAM_WIDTH = 9;
