@@ -269,7 +269,7 @@ public class LastAppleEntity extends AnimatedMob implements Enemy {
 			fromYaw = getYRot();
 		}
 
-		float done = Mth.clamp(ticks / (float) length, 0, 1);
+		float done = Math.clamp(ticks / (float) length, 0.0F, 1.0F);
 		done = done * done * (3 - 2 * done);
 		Vec3 middle = Vec3.atBottomCenterOf(blockPosition());
 		setDeltaMovement(0, 0, 0);
