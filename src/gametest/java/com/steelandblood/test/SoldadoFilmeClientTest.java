@@ -177,7 +177,7 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 		// o portão
 		tp(411.6, 112, 121.2, 155, 8);
 		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WIND_UP_KEY)));
-		FilmCamera.look(new Vec3(419, 116.5, 131), new Vec3(409, 114, 117));
+		FilmCamera.look(new Vec3(415.5, 115.6, 126.5), new Vec3(409, 114, 116));
 		context.waitTicks(20);
 
 		for (int i = 0; i < 74; i++) {
@@ -185,7 +185,7 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 				server.runOnServer(s -> SoldierYard.open(player(s).level()));
 			}
 
-			FilmCamera.look(new Vec3(419 - i * 0.05, 116.5 - i * 0.02, 131 - i * 0.05), new Vec3(409, 114, 117));
+			FilmCamera.look(new Vec3(415.5 - i * 0.03, 115.6 - i * 0.012, 126.5 - i * 0.02), new Vec3(409, 114, 116));
 			tick();
 		}
 
@@ -269,7 +269,7 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 		// sequências e pausas
 		for (int round = 0; round < 3; round++) {
 			int pick = round;
-			ready(new Vec3(0, 0, -3), new Vec3(0, 0, 4), new Vec3(-8, 3.4, 5), new Vec3(0, 1, 1));
+			ready(new Vec3(0, 0, -3), new Vec3(0, 0, 4), new Vec3(-5.6, 2.7, 4), new Vec3(0, 1, 1));
 			perform(10 + pick);
 
 			for (int i = 0; i < 60 && (anim().isCombo() || i < 3); i++) {
@@ -278,8 +278,8 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 				hop(me.add(away.scale(1.2)).add(-away.z * 2, 0, away.x * 2), 0.26, 0);
 				Vec3 middle = me.add(his).scale(0.5);
 				Vec3 seen = FilmCamera.at.subtract(HOME);
-				Vec3 want = middle.add(-7.5, 3.3, 4.5);
-				look(seen.lerp(want, 0.08), middle.add(0, 1, 0));
+				Vec3 want = middle.add(-5.4, 2.6, 2.6);
+				look(seen.lerp(want, 0.14), middle.add(0, 1, 0));
 			}
 
 			perform(13);
@@ -407,7 +407,7 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 			player.getFoodData().setFoodLevel(10);
 			player.setTicksFrozen(0);
 			player.setDeltaMovement(Vec3.ZERO);
-			player.setInvulnerableTime(0);
+			player.damageCooldownTime = 0;
 		});
 	}
 
@@ -449,7 +449,7 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 
 	private void hitBoss(float amount) {
 		server.runOnServer(s -> {
-			boss(s).setInvulnerableTime(0);
+			boss(s).damageCooldownTime = 0;
 			boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), amount);
 		});
 	}

@@ -113,7 +113,7 @@ public class BigornaClientTest implements FabricClientGameTest {
 	private void heal() {
 		server.runOnServer(s -> {
 			player(s).setHealth(20);
-			player(s).setInvulnerableTime(0);
+			player(s).damageCooldownTime = 0;
 			player(s).getFoodData().setFoodLevel(20);
 		});
 	}

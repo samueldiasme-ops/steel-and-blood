@@ -495,7 +495,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		hit.put(player.getUUID(), tickCount);
-		player.setInvulnerableTime(0);
+		player.damageCooldownTime = 0;
 
 		if (!damage(level, player, ATTACK, amount)) {
 			return false;
@@ -746,7 +746,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 			double distance = flat(player.position().subtract(ringAt)).length();
 
 			if (Math.abs(distance - radius) < 0.9 && player.getY() < home().y + 0.5 && ringed.add(player.getUUID())) {
-				player.setInvulnerableTime(0);
+				player.damageCooldownTime = 0;
 
 				if (damage(level, player, ATTACK, RING_DAMAGE)) {
 					player.setDeltaMovement(player.getDeltaMovement().x, 0.55, player.getDeltaMovement().z);

@@ -590,7 +590,7 @@ public class PapaSonhosEntity extends Monster {
 					other -> other == target || other instanceof Player player && !player.isCreative() && !player.isSpectator())) {
 				if (distanceTo(victim) <= 3.9 && isAhead(victim, 80)) {
 					// a segunda garra vem logo depois: sem isto, o jogador ainda estaria protegido da primeira
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(level, damageSources().mobAttack(this), SCRATCH_DAMAGE);
 				}
 			}
@@ -645,7 +645,7 @@ public class PapaSonhosEntity extends Monster {
 		if (ticks == BITE_TICK) {
 			for (var held : List.copyOf(getPassengers())) {
 				if (held instanceof LivingEntity victim) {
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(level, damageSources().mobAttack(this), BITE_DAMAGE);
 					victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
 					Vec3 mouth = victim.position().add(0, 1, 0);
