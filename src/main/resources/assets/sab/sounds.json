@@ -1590,5 +1590,150 @@
     "sounds": [
       "sab:urso/morte"
     ]
+  },
+  "bailarina_dor": {
+    "subtitle": "subtitles.sab.bailarina_dor",
+    "sounds": [
+      "sab:bailarina/dor0",
+      "sab:bailarina/dor1",
+      "sab:bailarina/dor2"
+    ]
+  },
+  "bailarina_cantiga": {
+    "subtitle": "subtitles.sab.bailarina_cantiga",
+    "sounds": [
+      "sab:bailarina/cantiga"
+    ]
+  },
+  "bailarina_estoura": {
+    "subtitle": "subtitles.sab.bailarina_estoura",
+    "sounds": [
+      "sab:bailarina/estoura0",
+      "sab:bailarina/estoura1"
+    ]
+  },
+  "bailarina_gira": {
+    "subtitle": "subtitles.sab.bailarina_gira",
+    "sounds": [
+      "sab:bailarina/gira0",
+      "sab:bailarina/gira1"
+    ]
+  },
+  "bailarina_patina": {
+    "subtitle": "subtitles.sab.bailarina_patina",
+    "sounds": [
+      "sab:bailarina/patina0",
+      "sab:bailarina/patina1",
+      "sab:bailarina/patina2"
+    ]
+  },
+  "bailarina_lamina": {
+    "subtitle": "subtitles.sab.bailarina_lamina",
+    "sounds": [
+      "sab:bailarina/lamina0",
+      "sab:bailarina/lamina1"
+    ]
+  },
+  "bailarina_piao": {
+    "subtitle": "subtitles.sab.bailarina_piao",
+    "sounds": [
+      "sab:bailarina/piao"
+    ]
+  },
+  "bailarina_lascas": {
+    "subtitle": "subtitles.sab.bailarina_lascas",
+    "sounds": [
+      "sab:bailarina/lascas0",
+      "sab:bailarina/lascas1",
+      "sab:bailarina/lascas2"
+    ]
+  },
+  "bailarina_salta": {
+    "subtitle": "subtitles.sab.bailarina_salta",
+    "sounds": [
+      "sab:bailarina/salta"
+    ]
+  },
+  "bailarina_cai": {
+    "subtitle": "subtitles.sab.bailarina_cai",
+    "sounds": [
+      "sab:bailarina/cai"
+    ]
+  },
+  "bailarina_racha": {
+    "subtitle": "subtitles.sab.bailarina_racha",
+    "sounds": [
+      "sab:bailarina/racha0",
+      "sab:bailarina/racha1",
+      "sab:bailarina/racha2"
+    ]
+  },
+  "bailarina_presa": {
+    "subtitle": "subtitles.sab.bailarina_presa",
+    "sounds": [
+      "sab:bailarina/presa"
+    ]
+  },
+  "bailarina_reflexo": {
+    "subtitle": "subtitles.sab.bailarina_reflexo",
+    "sounds": [
+      "sab:bailarina/reflexo"
+    ]
+  },
+  "bailarina_estilhaca": {
+    "subtitle": "subtitles.sab.bailarina_estilhaca",
+    "sounds": [
+      "sab:bailarina/estilhaca"
+    ]
+  },
+  "bailarina_holofote": {
+    "subtitle": "subtitles.sab.bailarina_holofote",
+    "sounds": [
+      "sab:bailarina/holofote"
+    ]
+  },
+  "bailarina_grito": {
+    "subtitle": "subtitles.sab.bailarina_grito",
+    "sounds": [
+      "sab:bailarina/grito"
+    ]
+  },
+  "bailarina_rosto": {
+    "subtitle": "subtitles.sab.bailarina_rosto",
+    "sounds": [
+      "sab:bailarina/rosto"
+    ]
+  },
+  "bailarina_tique": {
+    "subtitle": "subtitles.sab.bailarina_tique",
+    "sounds": [
+      "sab:bailarina/tique"
+    ]
+  },
+  "bailarina_neve": {
+    "subtitle": "subtitles.sab.bailarina_neve",
+    "sounds": [
+      "sab:bailarina/neve"
+    ]
+  },
+  "bailarina_chave": {
+    "subtitle": "subtitles.sab.bailarina_chave",
+    "sounds": [
+      "sab:bailarina/chave"
+    ]
+  },
+  "bailarina_degrau": {
+    "subtitle": "subtitles.sab.bailarina_degrau",
+    "sounds": [
+      "sab:bailarina/degrau0",
+      "sab:bailarina/degrau1",
+      "sab:bailarina/degrau2"
+    ]
+  },
+  "bailarina_caixinha": {
+    "subtitle": "subtitles.sab.bailarina_caixinha",
+    "sounds": [
+      "sab:bailarina/caixinha"
+    ]
   }
 }

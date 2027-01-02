@@ -26,7 +26,7 @@ import com.steelandblood.world.BossDrawings;
 /** O desenho da criança na porta de cada chefe: quando ele morre, volta para o papel; tocando, ele sai de novo. */
 public class BossDrawingBlock extends Block {
 	public enum Boss implements StringRepresentable {
-		FERREIRO, CAMA, POLVO, JAMES, CASTELO;
+		FERREIRO, CAMA, POLVO, JAMES, CASTELO, BAILARINA;
 
 		@Override
 		public String getSerializedName() {

@@ -336,6 +336,10 @@ public final class PaintedKingdom {
 			CastleArena.place(level, map.point("castelo"));
 		}
 
+		if (inside(chunk, map.point("bailarina"))) {
+			MirrorLake.place(level, map.point("bailarina"));
+		}
+
 		if (inside(chunk, map.point("templo"))) {
 			temple = level;
 		}

@@ -60,6 +60,12 @@ public class ModItems {
 	public static final Item SAND_BUCKET = register("sand_bucket", SandBucketItem::new,
 			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("sand_bucket")));
 
+	// Itens da Bailarina de Gelo: a chave abre o portão do Soldado; a caixinha segura quem estiver perto
+	public static final Item WIND_UP_KEY = register("wind_up_key", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("wind_up_key")));
+	public static final Item MUSIC_BOX = register("music_box", MusicBoxItem::new,
+			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("music_box", "music_box2")));
+
 	private static ItemLore lore(String... lines) {
 		return new ItemLore(java.util.Arrays.stream(lines).map(line -> (Component) Component.translatable("tooltip.sab." + line)
 				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))).toList());
@@ -242,10 +248,12 @@ public class ModItems {
 					tab.accept(TEDDY_BUTTON);
 					tab.accept(DRAIN_PLUG);
 					tab.accept(CASTLE_FLAG);
+					tab.accept(WIND_UP_KEY);
 				});
 		PatchworkBlanketItem.initialize();
 		LakeItems.initialize();
 		SandBucketItem.initialize();
+		MusicBoxItem.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(ONIRITA_INGOT);
 			tab.accept(UMBRITA_INGOT);
@@ -258,6 +266,7 @@ public class ModItems {
 			tab.accept(PATCHWORK_BLANKET);
 			HATS.forEach(tab::accept);
 			COGS.forEach(tab::accept);
+			tab.accept(MUSIC_BOX);
 			tab.accept(CAVE_MAP);
 			tab.accept(KINGDOM_MAP);
 			tab.accept(KEEPER_LANTERN);

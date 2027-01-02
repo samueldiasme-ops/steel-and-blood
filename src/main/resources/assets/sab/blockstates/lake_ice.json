@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "sab:block/lake_ice_0"
+      },
+      {
+        "model": "sab:block/lake_ice_0",
+        "y": 90
+      },
+      {
+        "model": "sab:block/lake_ice_0",
+        "y": 180
+      },
+      {
+        "model": "sab:block/lake_ice_0",
+        "y": 270
+      },
+      {
+        "model": "sab:block/lake_ice_1"
+      },
+      {
+        "model": "sab:block/lake_ice_1",
+        "y": 90
+      },
+      {
+        "model": "sab:block/lake_ice_1",
+        "y": 180
+      },
+      {
+        "model": "sab:block/lake_ice_1",
+        "y": 270
+      },
+      {
+        "model": "sab:block/lake_ice_2"
+      },
+      {
+        "model": "sab:block/lake_ice_2",
+        "y": 90
+      },
+      {
+        "model": "sab:block/lake_ice_2",
+        "y": 180
+      },
+      {
+        "model": "sab:block/lake_ice_2",
+        "y": 270
+      },
+      {
+        "model": "sab:block/lake_ice_3"
+      },
+      {
+        "model": "sab:block/lake_ice_3",
+        "y": 90
+      },
+      {
+        "model": "sab:block/lake_ice_3",
+        "y": 180
+      },
+      {
+        "model": "sab:block/lake_ice_3",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -18,5 +18,6 @@ abstract class SkyLayersMixin {
 	private void sab$endlessNight(Level level, CallbackInfoReturnable<EnvironmentAttributeSystem.Builder> info) {
 		EndlessNight.addTo((EnvironmentAttributeSystem.Builder) (Object) this, level);
 		DesertSun.addTo((EnvironmentAttributeSystem.Builder) (Object) this, level);
+		com.steelandblood.world.MirrorLake.addTo((EnvironmentAttributeSystem.Builder) (Object) this, level);
 	}
 }

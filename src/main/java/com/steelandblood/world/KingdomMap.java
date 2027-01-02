@@ -32,7 +32,7 @@ public final class KingdomMap {
 	public static final List<Place> PLACES = List.of(new Place("vila", 390, 670, -1), new Place("caverna", 580, 524, 0),
 			new Place("mobile", 176, 178, -1), new Place("berco", 112, 174, 1), new Place("banheira", 655, 246, -1),
 			new Place("farol", 666, 106, -1), new Place("ralo", 706, 184, 2), new Place("atelie", 268, 625, -1),
-			new Place("templo", 122, 747, -1), new Place("castelo", 70, 736, 3), new Place("gigante", 400, 98, -1),
+			new Place("templo", 122, 747, -1), new Place("castelo", 70, 736, 3), new Place("gigante", 400, 98, -1), new Place("bailarina", 458, 146, 4),
 			new Place("sino", 470, 96, -1), new Place("arvore", 199, 437, -1), new Place("labirinto", 303, 693, -1));
 
 	/** As regiões, com o nome do bioma. */
@@ -74,7 +74,7 @@ public final class KingdomMap {
 		}
 
 		boolean morning = Morning.isPeaceful(kingdom);
-		int beaten = (ForgeData.isQuiet(kingdom) ? 1 : 0) | (morning ? 2 : 0) | (Storm.isCalm() ? 4 : 0) | (DesertSun.isCalm() ? 8 : 0);
+		int beaten = (ForgeData.isQuiet(kingdom) ? 1 : 0) | (morning ? 2 : 0) | (Storm.isCalm() ? 4 : 0) | (DesertSun.isCalm() ? 8 : 0) | (MirrorLake.isCalm() ? 16 : 0);
 		ServerPlayNetworking.send(player, new State(open, beaten, morning, others));
 	}
 

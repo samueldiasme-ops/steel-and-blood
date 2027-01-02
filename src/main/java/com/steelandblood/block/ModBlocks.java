@@ -89,6 +89,18 @@ public class ModBlocks {
 	public static final Block BATH_ICE = register("bath_ice", BathIceBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(-1, 3600000).noLootTable());
 
+	/** O gelo do Lago Espelhado: deixa ver o que dança embaixo, não escorrega e ninguém quebra. */
+	public static final Block LAKE_ICE = register("lake_ice", net.minecraft.world.level.block.TransparentBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(-1, 3600000).noLootTable()
+					.isValidSpawn((state, level, pos, type) -> false));
+	/** O fundo e as paredes do lago, escuros, para o gelo parecer um espelho. */
+	public static final Block LAKE_DEEP = register("lake_deep", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).friction(0.6F).strength(-1, 3600000).noLootTable());
+	/** Os degraus que sobem do lago quando a Bailarina cai. */
+	public static final Block ICE_STEP = register("ice_step", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).friction(0.6F).strength(-1, 3600000).noLootTable()
+					.lightLevel(state -> 6));
+
 	public static final Block LEAVES_ORANGE = leaves("dream_leaves_orange");
 	public static final Block LEAVES_RED = leaves("dream_leaves_red");
 	public static final Block LEAVES_BLUE = leaves("dream_leaves_blue");

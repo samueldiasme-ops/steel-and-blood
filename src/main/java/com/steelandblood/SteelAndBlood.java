@@ -48,6 +48,7 @@ public class SteelAndBlood implements ModInitializer {
 		Morning.initialize();
 		Storm.initialize();
 		DesertSun.initialize();
+		com.steelandblood.world.MirrorLake.initialize();
 		com.steelandblood.world.Atelier.initialize();
 		com.steelandblood.world.Cogs.initialize();
 		com.steelandblood.world.CaveMap.initialize();
@@ -58,6 +59,7 @@ public class SteelAndBlood implements ModInitializer {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player
 						&& (FerreiroEntity.isWatching(player) || WalkingBedEntity.isWatching(player)
-								|| OctopusEntity.isWatching(player) || CastleEntity.isWatching(player))));
+								|| OctopusEntity.isWatching(player) || CastleEntity.isWatching(player)
+								|| com.steelandblood.entity.BallerinaEntity.isWatching(player))));
 	}
 }

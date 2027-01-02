@@ -223,6 +223,31 @@ public final class ModEntities {
 					.noLootTable()
 					.build(CASTLE_KEY));
 
+	private static final ResourceKey<EntityType<?>> BALLERINA_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("bailarina_de_gelo"));
+
+	public static final EntityType<BallerinaEntity> BALLERINA = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			BALLERINA_KEY, EntityType.Builder.<BallerinaEntity>of(BallerinaEntity::new, MobCategory.MONSTER)
+					.sized(1.7F, 6.2F)
+					.eyeHeight(5.6F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(BALLERINA_KEY));
+
+	private static final ResourceKey<EntityType<?>> ICE_LINE_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("risco_no_gelo"));
+
+	public static final EntityType<IceLineEntity> ICE_LINE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			ICE_LINE_KEY, EntityType.Builder.<IceLineEntity>of(IceLineEntity::new, MobCategory.MISC)
+					.sized(0.2F, 0.2F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(20)
+					.noLootTable()
+					.build(ICE_LINE_KEY));
+
 	private static final ResourceKey<EntityType<?>> TAILOR_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("atelie"));
 
@@ -595,6 +620,28 @@ public final class ModEntities {
 	public static final SoundEvent COG_GATE = register("engrenagem_portao");
 	public static final SoundEvent COG_TICK = register("engrenagem_tique");
 	public static final SoundEvent COG_STEP = register("engrenagem_passo");
+	public static final SoundEvent BALLERINA_HURT = register("bailarina_dor");
+	public static final SoundEvent BALLERINA_TUNE = register("bailarina_cantiga");
+	public static final SoundEvent BALLERINA_BURST = register("bailarina_estoura");
+	public static final SoundEvent BALLERINA_TURN = register("bailarina_gira");
+	public static final SoundEvent BALLERINA_GLIDE = register("bailarina_patina");
+	public static final SoundEvent BALLERINA_BLADE = register("bailarina_lamina");
+	public static final SoundEvent BALLERINA_SPIN = register("bailarina_piao");
+	public static final SoundEvent BALLERINA_SHARDS = register("bailarina_lascas");
+	public static final SoundEvent BALLERINA_JUMP = register("bailarina_salta");
+	public static final SoundEvent BALLERINA_LAND = register("bailarina_cai");
+	public static final SoundEvent BALLERINA_CRACK = register("bailarina_racha");
+	public static final SoundEvent BALLERINA_STUCK = register("bailarina_presa");
+	public static final SoundEvent BALLERINA_TWIN = register("bailarina_reflexo");
+	public static final SoundEvent BALLERINA_SHATTER = register("bailarina_estilhaca");
+	public static final SoundEvent BALLERINA_LIGHT = register("bailarina_holofote");
+	public static final SoundEvent BALLERINA_CRY = register("bailarina_grito");
+	public static final SoundEvent BALLERINA_FACE = register("bailarina_rosto");
+	public static final SoundEvent BALLERINA_TICK = register("bailarina_tique");
+	public static final SoundEvent BALLERINA_SNOW = register("bailarina_neve");
+	public static final SoundEvent BALLERINA_KEY_FALL = register("bailarina_chave");
+	public static final SoundEvent BALLERINA_STAIR = register("bailarina_degrau");
+	public static final SoundEvent BALLERINA_BOX = register("bailarina_caixinha");
 	public static final SoundEvent TEMPLE_MIRROR = register("templo_espelho");
 	public static final SoundEvent TEMPLE_SEAL = register("templo_selo");
 	public static final SoundEvent TEMPLE_DARK = register("templo_apaga");
@@ -628,6 +675,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(LENS_LIZARD, LensLizardEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BURIED_BEAR, BuriedBearEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(BALLERINA, BallerinaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(TAILOR, TailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(HENCHMAN, HenchmanEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BIGORNINHA, BigorninhaEntity.createAttributes());

@@ -38,7 +38,7 @@ abstract class CameraMixin {
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void sab$lens(float partial, CallbackInfoReturnable<Float> info) {
 		if (BossCutscene.active()) {
-			info.setReturnValue(60.0F);
+			info.setReturnValue(BossCutscene.lens(partial));
 		}
 	}
 }
