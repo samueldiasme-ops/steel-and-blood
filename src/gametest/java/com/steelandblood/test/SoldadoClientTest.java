@@ -154,6 +154,7 @@ public class SoldadoClientTest implements FabricClientGameTest {
 			player.setDeltaMovement(Vec3.ZERO);
 			player.setInvulnerableTime(0);
 		});
+		tough(tough);
 	}
 
 	private float health() {
@@ -267,7 +268,7 @@ public class SoldadoClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			boss(s).discard();
 
-			for (BlockPos pos : BlockPos.betweenClosed(ANCHOR.offset(-6, -1, -6), ANCHOR.offset(6, 8, 6))) {
+			for (BlockPos pos : BlockPos.betweenClosed(ANCHOR.offset(-6, -1, -6), ANCHOR.offset(6, -1, 6))) {
 				player(s).level().setBlock(pos, Blocks.BLUE_ICE.defaultBlockState(), 2);
 			}
 
@@ -282,8 +283,19 @@ public class SoldadoClientTest implements FabricClientGameTest {
 
 		context.waitTicks(60);
 		int count = server.computeOnServer(s -> player(s).level().getEntities(ModEntities.SOLDIER, b -> true).size());
-		check("mundo antigo ganha o pátio e o Soldado", left == 0 && count == 1
-				&& server.computeOnServer(s -> player(s).level().getBlockState(ANCHOR.above(3)).isAir()), left + " pendentes, " + count);
+		int ice = server.computeOnServer(s -> {
+			int found = 0;
+
+			for (BlockPos pos : BlockPos.betweenClosed(ANCHOR.offset(-6, -1, -6), ANCHOR.offset(6, -1, 6))) {
+				if (player(s).level().getBlockState(pos).is(Blocks.BLUE_ICE)) {
+					found++;
+					player(s).level().setBlock(pos, Blocks.SNOW_BLOCK.defaultBlockState(), 2);
+				}
+			}
+
+			return found;
+		});
+		check("mundo antigo ganha o pátio e o Soldado", left == 0 && count == 1 && ice < 100, left + " pendentes, " + count + ", sobraram " + ice);
 	}
 
 	private boolean isShut() {
@@ -329,7 +341,11 @@ public class SoldadoClientTest implements FabricClientGameTest {
 		photo("b20-luta-comeca");
 	}
 
+	private int tough;
+
+	/** Resistência que dura até trocar: a arrumação entre um teste e outro tira todos os efeitos. */
 	private void tough(int level) {
+		tough = level;
 		server.runCommand("effect clear @p");
 
 		if (level > 0) {

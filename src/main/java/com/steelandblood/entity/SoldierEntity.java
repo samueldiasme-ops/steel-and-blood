@@ -1395,7 +1395,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 		}
 
 		seen = true;
-		Vec3 front = new Vec3(1.9, 0, 12.2);
+		Vec3 front = new Vec3(-1.7, 0, 10);
 		Vec3 spot = home().add(front);
 		finder.stopRiding();
 		finder.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), 180, 0, true);
