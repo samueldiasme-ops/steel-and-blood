@@ -53,7 +53,6 @@ public class SoldierRenderer extends EntityRenderer<SoldierEntity, SoldierRender
 		float power;
 		Vec3 ring = Vec3.ZERO;
 		float ringed;
-		Vec3 landing;
 	}
 
 	public SoldierRenderer(EntityRendererProvider.Context context) {
@@ -92,10 +91,7 @@ public class SoldierRenderer extends EntityRenderer<SoldierEntity, SoldierRender
 		state.quaked = boss.sinceQuake(partial);
 		state.power = boss.quakePower();
 		state.ringed = boss.sinceRing(partial);
-
-		if (state.ringed < 1.5F) {
-			state.ring = boss.ringAt();
-		}
+		state.ring = boss.ringAt().subtract(at);
 	}
 
 	private static void load() {
@@ -173,7 +169,7 @@ public class SoldierRenderer extends EntityRenderer<SoldierEntity, SoldierRender
 
 		if (state.ringed >= 0 && state.ringed < 25) {
 			pose.pushPose();
-			pose.translate(state.ring.subtract(new Vec3(state.x, state.y, state.z)));
+			pose.translate(state.ring);
 			ring(state, pose, collector);
 			pose.popPose();
 		}

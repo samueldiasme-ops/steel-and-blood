@@ -95,6 +95,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 	private static final EntityDataAccessor<Vector3fc> QUAKE_AT = define(EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Float> QUAKE_POWER = define(EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> QUAKES = define(EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Vector3fc> RING_AT = define(EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Integer> RINGS = define(EntityDataSerializers.INT);
 
 	private static <T> EntityDataAccessor<T> define(net.minecraft.network.syncher.EntityDataSerializer<T> serializer) {
@@ -177,6 +178,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 		builder.define(QUAKE_AT, new Vector3f());
 		builder.define(QUAKE_POWER, 1F);
 		builder.define(QUAKES, 0);
+		builder.define(RING_AT, new Vector3f());
 		builder.define(RINGS, 0);
 	}
 
@@ -375,7 +377,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 		boolean done = super.hurtServer(level, source, end ? Math.max(0.01F, getHealth() - 0.5F) : amount);
 
 		if (done && open) {
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_TERRACOTTA.defaultBlockState()), getX(), getY() + 1.2, getZ(),
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, com.steelandblood.block.ModBlocks.TOY_GATE.defaultBlockState()), getX(), getY() + 1.2, getZ(),
 					12, 0.25, 0.4, 0.25, 0.1);
 		}
 
@@ -1081,6 +1083,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 			slam(level, players, 1.15F);
 			ringAt = ahead(4, 0);
 			ringAge = 0;
+			entityData.set(RING_AT, ringAt.toVector3f());
 			entityData.set(RINGS, entityData.get(RINGS) + 1);
 			sound(ModEntities.SOLDIER_RING, 3.4F, 1);
 		}
@@ -1090,7 +1093,7 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 	private static final int[] SPINS = { 27, 45, 62, 75, 84 };
 
 	public Vec3 ringAt() {
-		return ahead(4, 0);
+		return get(RING_AT);
 	}
 
 	private void walk(ServerPlayer target) {
