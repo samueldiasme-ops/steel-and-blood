@@ -122,6 +122,7 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 	private boolean seen;
 	private boolean dropped;
 	private boolean taught;
+	private final List<Integer> bag = new ArrayList<>();
 	private int last = -1;
 	private Vec3 goal = Vec3.ZERO;
 	private Vec3 lightGoal = Vec3.ZERO;
@@ -924,13 +925,21 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 			return;
 		}
 
-		int pick;
+		solo(draw());
+	}
 
-		do {
-			pick = random.nextInt(3);
-		} while (pick == last);
+	/** Os três números saem em ordem sorteada, e nenhum volta antes de todos aparecerem. */
+	private int draw() {
+		if (bag.isEmpty()) {
+			bag.addAll(List.of(0, 1, 2));
+			java.util.Collections.shuffle(bag, new java.util.Random(random.nextLong()));
 
-		solo(pick);
+			if (bag.get(0) == last) {
+				java.util.Collections.swap(bag, 0, 2);
+			}
+		}
+
+		return bag.remove(0);
 	}
 
 	/** Um dos três números da dança: 0 risco, 1 pião, 2 salto. */
@@ -1162,7 +1171,7 @@ public class BallerinaEntity extends AnimatedMob implements FilmedBoss {
 		shatter(level);
 		pose(BallerinaAnim.HURT);
 		plan.add((l, target) -> pose(BallerinaAnim.STUCK));
-		solo(random.nextInt(3));
+		solo(draw());
 	}
 
 	private void shatter(ServerLevel level) {
