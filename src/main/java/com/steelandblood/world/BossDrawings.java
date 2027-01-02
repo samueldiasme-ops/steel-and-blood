@@ -33,7 +33,8 @@ public final class BossDrawings {
 			new Place(Boss.POLVO, new BlockPos(701, 65, 211), Direction.WEST),
 			new Place(Boss.JAMES, new BlockPos(652, 65, 102), Direction.SOUTH),
 			new Place(Boss.CASTELO, new BlockPos(114, 72, 747), Direction.SOUTH),
-			new Place(Boss.BAILARINA, new BlockPos(438, 69, 169), Direction.WEST) };
+			new Place(Boss.BAILARINA, new BlockPos(438, 69, 169), Direction.WEST),
+			new Place(Boss.SOLDADO, new BlockPos(403, 112, 123), Direction.SOUTH) };
 	private static final int EVERY = 20;
 	private static final double NEAR = 48;
 
@@ -53,6 +54,7 @@ public final class BossDrawings {
 			case JAMES -> ModEntities.KEEPER;
 			case CASTELO -> ModEntities.CASTLE;
 			case BAILARINA -> ModEntities.BALLERINA;
+			case SOLDADO -> ModEntities.SOLDIER;
 		};
 	}
 
@@ -64,6 +66,7 @@ public final class BossDrawings {
 			case JAMES -> "faroleiro";
 			case CASTELO -> "castelo";
 			case BAILARINA -> "bailarina";
+			case SOLDADO -> "soldado";
 		});
 	}
 
@@ -71,7 +74,9 @@ public final class BossDrawings {
 		Vec3 arena = Vec3.atBottomCenterOf(arena(boss));
 
 		for (Entity entity : level.getAllEntities()) {
-			if (entity.getType() == type(boss) && entity.position().distanceTo(arena) < 60) {
+			// sentado no fim, o Soldado não conta mais como solto
+			if (entity.getType() == type(boss) && entity.position().distanceTo(arena) < 60
+					&& !(entity instanceof com.steelandblood.entity.SoldierEntity soldier && soldier.isResting())) {
 				return true;
 			}
 		}
@@ -166,6 +171,10 @@ public final class BossDrawings {
 				MirrorLake.place(level, arena);
 				MirrorLake.set(level, false);
 			}
+			case SOLDADO -> {
+				SoldierYard.place(level, arena);
+				SoldierYard.set(level, false);
+			}
 		}
 
 		level.setBlock(pos, state.setValue(BossDrawingBlock.FULL, false), Block.UPDATE_ALL);
@@ -180,6 +189,7 @@ public final class BossDrawings {
 			case JAMES -> ModEntities.KEEPER_ROAR;
 			case CASTELO -> ModEntities.CASTLE_LAUGH;
 			case BAILARINA -> ModEntities.BALLERINA_CRY;
+			case SOLDADO -> ModEntities.SOLDIER_ROAR;
 		}, SoundSource.HOSTILE, 1.6F, 0.8F);
 
 		for (ServerPlayer near : level.players()) {

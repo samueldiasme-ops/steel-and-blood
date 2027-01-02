@@ -215,6 +215,7 @@ public final class PaintedKingdom {
 		KingdomMap.tick(level);
 		ToyTower.tick(level);
 		DuckBath.tick(level);
+		SoldierYard.tick(level);
 		BossDrawings.tick(level);
 
 		if (server.getTickCount() % 4 != 0) {
@@ -338,6 +339,10 @@ public final class PaintedKingdom {
 
 		if (inside(chunk, map.point("bailarina"))) {
 			MirrorLake.place(level, map.point("bailarina"));
+		}
+
+		if (inside(chunk, map.point("soldado"))) {
+			SoldierYard.place(level, map.point("soldado"));
 		}
 
 		if (inside(chunk, map.point("templo"))) {

@@ -102,7 +102,7 @@ public final class LakeItems {
 
 			if (found instanceof OctopusEntity || found instanceof KeeperEntity || found instanceof FerreiroEntity
 					|| found instanceof WalkingBedEntity || found instanceof com.steelandblood.entity.CastleEntity
-					|| found instanceof com.steelandblood.entity.BallerinaEntity) {
+					|| found instanceof com.steelandblood.entity.BallerinaEntity || found instanceof com.steelandblood.entity.SoldierEntity) {
 				if (player instanceof ServerPlayer reader) {
 					reader.sendOverlayMessage(Component.translatable("message.sab.too_heavy"));
 				}

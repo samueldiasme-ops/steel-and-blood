@@ -323,6 +323,60 @@
   },
   "boss=bailarina,facing=west,full=false,top=true": {
    "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=north,full=true,top=false": {
+   "model": "sab:block/boss_drawing_soldado"
+  },
+  "boss=soldado,facing=east,full=true,top=false": {
+   "model": "sab:block/boss_drawing_soldado",
+   "y": 90
+  },
+  "boss=soldado,facing=south,full=true,top=false": {
+   "model": "sab:block/boss_drawing_soldado",
+   "y": 180
+  },
+  "boss=soldado,facing=west,full=true,top=false": {
+   "model": "sab:block/boss_drawing_soldado",
+   "y": 270
+  },
+  "boss=soldado,facing=north,full=false,top=false": {
+   "model": "sab:block/boss_drawing_soldado_empty"
+  },
+  "boss=soldado,facing=east,full=false,top=false": {
+   "model": "sab:block/boss_drawing_soldado_empty",
+   "y": 90
+  },
+  "boss=soldado,facing=south,full=false,top=false": {
+   "model": "sab:block/boss_drawing_soldado_empty",
+   "y": 180
+  },
+  "boss=soldado,facing=west,full=false,top=false": {
+   "model": "sab:block/boss_drawing_soldado_empty",
+   "y": 270
+  },
+  "boss=soldado,facing=north,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=east,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=south,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=west,full=true,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=north,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=east,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=south,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
+  },
+  "boss=soldado,facing=west,full=false,top=true": {
+   "model": "sab:block/boss_drawing_top"
   }
  }
 }

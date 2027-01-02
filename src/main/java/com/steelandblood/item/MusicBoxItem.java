@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import com.steelandblood.entity.FilmedBoss;
 import com.steelandblood.entity.ModEntities;
+import com.steelandblood.entity.SoldierEntity;
 
 /** Caixinha de Música da Bailarina: enquanto ela toca, os inimigos comuns em volta ficam parados, escutando. */
 public class MusicBoxItem extends Item {
@@ -99,6 +100,17 @@ public class MusicBoxItem extends Item {
 			player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN_TICKS);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), ModEntities.BALLERINA_BOX, SoundSource.PLAYERS, 1.6F, 1.0F);
 			server.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 50, 2.5, 0.6, 2.5, 0.05);
+
+			// de todos os chefes, só o soldadinho de dentro do gigante para para ouvir
+			for (SoldierEntity soldier : server.getEntitiesOfClass(SoldierEntity.class, player.getBoundingBox().inflate(REACH + 7))) {
+				if (soldier.isOver() || soldier.distanceTo(player) > (soldier.isSmall() ? REACH + 1 : REACH + 7)) {
+					continue;
+				}
+
+				if (!soldier.listen(server) && !soldier.isSmall() && player instanceof net.minecraft.server.level.ServerPlayer reader) {
+					reader.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.sab.soldier_big"));
+				}
+			}
 
 			for (Mob mob : server.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(REACH),
 					mob -> mob instanceof Enemy && !(mob instanceof FilmedBoss) && mob.isAlive() && mob.distanceTo(player) <= REACH)) {

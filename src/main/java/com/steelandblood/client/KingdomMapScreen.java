@@ -136,7 +136,7 @@ public final class KingdomMapScreen extends Screen {
 	/** Os nomes de lugares vizinhos não ficam um em cima do outro. */
 	private static int under(KingdomMap.Place place) {
 		return switch (place.name()) {
-			case "berco", "templo", "gigante" -> -13;
+			case "berco", "templo", "soldado" -> -13;
 			case "sino" -> 13;
 			default -> 13;
 		};
@@ -186,7 +186,7 @@ public final class KingdomMapScreen extends Screen {
 			Component under = isBeaten(place) ? Component.translatable("gui.sab.reino.vencido")
 					: inside ? Component.translatable("gui.sab.reino.blocos", Math.round(far(player, place))) : Component.empty();
 			fit(graphics, under, LEGEND_X + 21, y + 7, 1.05F, isBeaten(place) ? CaveMapScreen.GREEN : 0xFF7A5630, false, LEGEND_WIDE - 24);
-			y += 30;
+			y += 28;
 		}
 
 		CaveMapScreen.arrow(graphics, LEGEND_X + 12, 560, 0, 1.3F, CaveMapScreen.ME);

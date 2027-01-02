@@ -1735,5 +1735,221 @@
     "sounds": [
       "sab:bailarina/caixinha"
     ]
+  },
+  "soldado_passo": {
+    "subtitle": "subtitles.sab.soldado_passo",
+    "sounds": [
+      "sab:soldado/passo0",
+      "sab:soldado/passo1",
+      "sab:soldado/passo2",
+      "sab:soldado/passo3"
+    ]
+  },
+  "soldado_range": {
+    "subtitle": "subtitles.sab.soldado_range",
+    "sounds": [
+      "sab:soldado/range0",
+      "sab:soldado/range1",
+      "sab:soldado/range2"
+    ]
+  },
+  "soldado_acorda": {
+    "subtitle": "subtitles.sab.soldado_acorda",
+    "sounds": [
+      "sab:soldado/acorda"
+    ]
+  },
+  "soldado_catraca": {
+    "subtitle": "subtitles.sab.soldado_catraca",
+    "sounds": [
+      "sab:soldado/catraca0",
+      "sab:soldado/catraca1",
+      "sab:soldado/catraca2",
+      "sab:soldado/catraca3"
+    ]
+  },
+  "soldado_segura": {
+    "subtitle": "subtitles.sab.soldado_segura",
+    "sounds": [
+      "sab:soldado/segura"
+    ]
+  },
+  "soldado_lamina": {
+    "subtitle": "subtitles.sab.soldado_lamina",
+    "sounds": [
+      "sab:soldado/lamina0",
+      "sab:soldado/lamina1",
+      "sab:soldado/lamina2"
+    ]
+  },
+  "soldado_volta": {
+    "subtitle": "subtitles.sab.soldado_volta",
+    "sounds": [
+      "sab:soldado/volta"
+    ]
+  },
+  "soldado_raspa": {
+    "subtitle": "subtitles.sab.soldado_raspa",
+    "sounds": [
+      "sab:soldado/raspa0",
+      "sab:soldado/raspa1"
+    ]
+  },
+  "soldado_impacto": {
+    "subtitle": "subtitles.sab.soldado_impacto",
+    "sounds": [
+      "sab:soldado/impacto0",
+      "sab:soldado/impacto1",
+      "sab:soldado/impacto2"
+    ]
+  },
+  "soldado_anel": {
+    "subtitle": "subtitles.sab.soldado_anel",
+    "sounds": [
+      "sab:soldado/anel"
+    ]
+  },
+  "soldado_ombro": {
+    "subtitle": "subtitles.sab.soldado_ombro",
+    "sounds": [
+      "sab:soldado/ombro"
+    ]
+  },
+  "soldado_dor": {
+    "subtitle": "subtitles.sab.soldado_dor",
+    "sounds": [
+      "sab:soldado/dor0",
+      "sab:soldado/dor1",
+      "sab:soldado/dor2"
+    ]
+  },
+  "soldado_quebra": {
+    "subtitle": "subtitles.sab.soldado_quebra",
+    "sounds": [
+      "sab:soldado/quebra"
+    ]
+  },
+  "soldado_batida": {
+    "subtitle": "subtitles.sab.soldado_batida",
+    "sounds": [
+      "sab:soldado/batida0",
+      "sab:soldado/batida1",
+      "sab:soldado/batida2"
+    ]
+  },
+  "soldado_pulo": {
+    "subtitle": "subtitles.sab.soldado_pulo",
+    "sounds": [
+      "sab:soldado/pulo0",
+      "sab:soldado/pulo1"
+    ]
+  },
+  "soldado_toque": {
+    "subtitle": "subtitles.sab.soldado_toque",
+    "sounds": [
+      "sab:soldado/toque0",
+      "sab:soldado/toque1",
+      "sab:soldado/toque2",
+      "sab:soldado/toque3",
+      "sab:soldado/toque4"
+    ]
+  },
+  "soldado_corte": {
+    "subtitle": "subtitles.sab.soldado_corte",
+    "sounds": [
+      "sab:soldado/corte0",
+      "sab:soldado/corte1",
+      "sab:soldado/corte2",
+      "sab:soldado/corte3",
+      "sab:soldado/corte4"
+    ]
+  },
+  "soldado_estocada": {
+    "subtitle": "subtitles.sab.soldado_estocada",
+    "sounds": [
+      "sab:soldado/estocada0",
+      "sab:soldado/estocada1"
+    ]
+  },
+  "soldado_apara": {
+    "subtitle": "subtitles.sab.soldado_apara",
+    "sounds": [
+      "sab:soldado/apara0",
+      "sab:soldado/apara1",
+      "sab:soldado/apara2"
+    ]
+  },
+  "soldado_cansa": {
+    "subtitle": "subtitles.sab.soldado_cansa",
+    "sounds": [
+      "sab:soldado/cansa0",
+      "sab:soldado/cansa1",
+      "sab:soldado/cansa2"
+    ]
+  },
+  "soldado_madeira": {
+    "subtitle": "subtitles.sab.soldado_madeira",
+    "sounds": [
+      "sab:soldado/madeira0",
+      "sab:soldado/madeira1",
+      "sab:soldado/madeira2",
+      "sab:soldado/madeira3"
+    ]
+  },
+  "soldado_desperta": {
+    "subtitle": "subtitles.sab.soldado_desperta",
+    "sounds": [
+      "sab:soldado/desperta"
+    ]
+  },
+  "soldado_tique": {
+    "subtitle": "subtitles.sab.soldado_tique",
+    "sounds": [
+      "sab:soldado/tique0",
+      "sab:soldado/tique1",
+      "sab:soldado/tique2"
+    ]
+  },
+  "soldado_sentido": {
+    "subtitle": "subtitles.sab.soldado_sentido",
+    "sounds": [
+      "sab:soldado/sentido"
+    ]
+  },
+  "soldado_descanso": {
+    "subtitle": "subtitles.sab.soldado_descanso",
+    "sounds": [
+      "sab:soldado/descanso"
+    ]
+  },
+  "soldado_senta": {
+    "subtitle": "subtitles.sab.soldado_senta",
+    "sounds": [
+      "sab:soldado/senta"
+    ]
+  },
+  "soldado_medalha": {
+    "subtitle": "subtitles.sab.soldado_medalha",
+    "sounds": [
+      "sab:soldado/medalha"
+    ]
+  },
+  "soldado_portao": {
+    "subtitle": "subtitles.sab.soldado_portao",
+    "sounds": [
+      "sab:soldado/portao"
+    ]
+  },
+  "soldado_corneta": {
+    "subtitle": "subtitles.sab.soldado_corneta",
+    "sounds": [
+      "sab:soldado/corneta"
+    ]
+  },
+  "soldado_grito": {
+    "subtitle": "subtitles.sab.soldado_grito",
+    "sounds": [
+      "sab:soldado/grito"
+    ]
   }
 }

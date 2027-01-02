@@ -32,6 +32,15 @@ abstract class CameraMixin {
 			detached = true;
 			setRotation(shot.yaw(), shot.pitch());
 			setPosition(shot.position());
+			return;
+		}
+
+		Vec3 shake = com.steelandblood.client.Quake.shake(partial);
+
+		if (shake != Vec3.ZERO) {
+			Camera self = (Camera) (Object) this;
+			setRotation(self.yRot() + (float) shake.x, self.xRot() + (float) shake.y);
+			setPosition(self.position().add(0, shake.z, 0));
 		}
 	}
 
