@@ -1493,7 +1493,8 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 
 		if (t == SoldierAnim.LAND) {
 			Vec3 at = position().add(0, 0, SoldierAnim.LANDS);
-			level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 26, 0.6, 0.05, 0.6, 0.06);
+			level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 9, 0.7, 0.05, 0.7, 0.03);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), at.x, at.y + 0.2, at.z, 60, 0.8, 0.1, 0.8, 0.2);
 			soundAt(at, ModEntities.SOLDIER_WOOD, 2, 1);
 			soundAt(at, ModEntities.SOLDIER_TAP, 2, 0.9F);
 		}
@@ -1620,6 +1621,17 @@ public class SoldierEntity extends AnimatedMob implements FilmedBoss {
 
 	/** "Pode descansar." */
 	public void dismiss(ServerLevel level) {
+		// quem deu a ordem assiste de lado, sem ficar na frente da câmera
+		List<ServerPlayer> players = fighters(level);
+
+		if (!players.isEmpty()) {
+			ServerPlayer first = players.get(0);
+			Vec3 front = new Vec3(-3.7, 0, 9.4);
+			Vec3 spot = husk().add(front);
+			first.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), -130, 8, true);
+			FerreiroEntity.gather(level, first, front, 50);
+		}
+
 		play(SoldierAnim.REST);
 		sound(ModEntities.SOLDIER_ATEASE, 3, 1);
 	}

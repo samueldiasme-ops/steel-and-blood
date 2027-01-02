@@ -83,7 +83,7 @@ public class SoldierRenderer extends EntityRenderer<SoldierEntity, SoldierRender
 		state.before = SoldierAnim.values()[boss.previousAnim()];
 		state.beforeTime = boss.previousTime();
 		state.yaw = boss.getViewYRot(partial);
-		state.hurt = boss.hurtTime > 0 && !boss.isOver() && (!boss.isSmall() || boss.isOpen());
+		state.hurt = boss.hurtTime > 0 && !boss.isOver() && !boss.anim().isScene() && (!boss.isSmall() || boss.isOpen());
 		state.small = boss.anim().small;
 		state.offset = boss.pathAt(state.time).subtract(at);
 		state.husk = boss.husk().subtract(at);

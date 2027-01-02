@@ -57,7 +57,7 @@ public enum SoldierAnim {
 	/** Quantos blocos à frente do gigante o soldadinho cai, e onde ele para no fim. */
 	public static final double LANDS = 7.87, RESTS = 6.29;
 	// o fim
-	public static final int SIT = 70, GIFT = 104;
+	public static final int SIT = 70, GIFT = 158;
 
 	public final String file;
 	public final int length;
