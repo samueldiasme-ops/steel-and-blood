@@ -57,6 +57,10 @@ public class MacaClientTest implements FabricClientGameTest {
 	private String world = "minecraft:overworld";
 	private String film;
 	private int frame;
+	/** A câmera do filme acompanha os dois. */
+	private boolean follow;
+	private Vec3 aim;
+	private Vec3 last;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -143,6 +147,15 @@ public class MacaClientTest implements FabricClientGameTest {
 
 	private void tick() {
 		context.waitTicks(1);
+
+		if (follow) {
+			Vec3[] two = server.computeOnServer(s -> new Vec3[] { tree(s) == null ? null : tree(s).position(), player(s).position() });
+			Vec3 tree = two[0] == null ? last : two[0];
+			last = tree;
+			Vec3 middle = tree.lerp(two[1], Math.min(0.42, 3 / Math.max(0.1, tree.distanceTo(two[1])))).add(0, 2.9, 0);
+			aim = aim == null ? middle : aim.lerp(middle, 0.09);
+			FilmCamera.look(aim.add(7.4, 0.7, 6.4), aim);
+		}
 
 		if (film != null) {
 			String name = String.format("%05d_%s-%04d.png", 10000 + frame, film, frame++);
@@ -307,6 +320,9 @@ public class MacaClientTest implements FabricClientGameTest {
 		tp(7.5, 3.4, 180, -48);
 		context.waitTicks(15);
 		photo("a05-arvore-por-baixo");
+		tp(4.3, 9, 180, -18);
+		context.waitTicks(15);
+		photo("a06-lado-a-lado");
 		put(0.5, 0.5, 0, LastAppleEntity.SLEEP);
 		context.waitTicks(10);
 		tp(0.5, 4, 180, 0);
@@ -558,17 +574,18 @@ public class MacaClientTest implements FabricClientGameTest {
 		server.runCommand("effect give @p minecraft:resistance infinite 2 true");
 		hold(ModItems.UMBRITA_SWORD);
 		wear(ModItems.KNIGHT);
-		double[][] spots = { { -8, -3 }, { 9, -4 }, { -3, -9 }, { 5, -11 }, { -12, -10 }, { 14, -12 }, { -14, 3 } };
+		double[][] spots = { { -8, -3 }, { -2, -9 }, { 5, -12 }, { -11, -11 }, { -9, 6 }, { -14, 1 }, { 11, -10 } };
 
 		for (int i = 0; i < spots.length; i++) {
 			oak(spots[i][0], spots[i][1], i);
 		}
 
-		server.runCommand("weather rain");
+		context.runOnClient(client -> client.options.fov().set(58));
 		tp(0.5, 11.5, 180, -2);
 		put(0.5, 0.5, 0, LastAppleEntity.SLEEP);
 		health(20);
-		eye(-7.6, 3.2, 10.6, 1.4, 2.7, 1.2);
+		eye(8.6, 3.3, 9.4, 0.2, 3, 2.2);
+		follow = true;
 		context.waitTicks(20);
 		film("vmaca");
 		ticks(24);
@@ -605,7 +622,8 @@ public class MacaClientTest implements FabricClientGameTest {
 		ticks(90);
 		film = null;
 		log("filme vmaca " + frame);
-		server.runCommand("weather clear");
+		follow = false;
+		context.runOnClient(client -> client.options.fov().set(70));
 		FilmCamera.at = null;
 		camera(CameraType.FIRST_PERSON);
 		server.runCommand("effect clear @p");
