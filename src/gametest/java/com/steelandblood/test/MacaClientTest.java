@@ -154,7 +154,7 @@ public class MacaClientTest implements FabricClientGameTest {
 			last = tree;
 			Vec3 middle = tree.lerp(two[1], Math.min(0.42, 3 / Math.max(0.1, tree.distanceTo(two[1])))).add(0, 2.9, 0);
 			aim = aim == null ? middle : aim.lerp(middle, 0.09);
-			FilmCamera.look(aim.add(7.4, 0.7, 6.4), aim);
+			FilmCamera.look(aim.add(-6.9, 0.5, 6.1), aim);
 		}
 
 		if (film != null) {
@@ -574,7 +574,7 @@ public class MacaClientTest implements FabricClientGameTest {
 		server.runCommand("effect give @p minecraft:resistance infinite 2 true");
 		hold(ModItems.UMBRITA_SWORD);
 		wear(ModItems.KNIGHT);
-		double[][] spots = { { -8, -3 }, { -2, -9 }, { 5, -12 }, { -11, -11 }, { -9, 6 }, { -14, 1 }, { 11, -10 } };
+		double[][] spots = { { 8, -3 }, { 2, -9 }, { -5, -12 }, { 11, -11 }, { 9, 6 }, { 14, 1 }, { -11, -10 } };
 
 		for (int i = 0; i < spots.length; i++) {
 			oak(spots[i][0], spots[i][1], i);
@@ -584,7 +584,8 @@ public class MacaClientTest implements FabricClientGameTest {
 		tp(0.5, 11.5, 180, -2);
 		put(0.5, 0.5, 0, LastAppleEntity.SLEEP);
 		health(20);
-		eye(8.6, 3.3, 9.4, 0.2, 3, 2.2);
+		eye(-7.6, 3.3, 9.4, 0.8, 3, 2.2);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 		follow = true;
 		context.waitTicks(20);
 		film("vmaca");
@@ -623,6 +624,7 @@ public class MacaClientTest implements FabricClientGameTest {
 		film = null;
 		log("filme vmaca " + frame);
 		follow = false;
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 		context.runOnClient(client -> client.options.fov().set(70));
 		FilmCamera.at = null;
 		camera(CameraType.FIRST_PERSON);
@@ -687,12 +689,32 @@ public class MacaClientTest implements FabricClientGameTest {
 			log("nasceu em " + place);
 			server.runOnServer(s -> {
 				var one = tree(s);
-				float yaw = one.getYRot();
-				Vec3 eye = one.position().add(one.ahead(9, 5).subtract(one.position()));
+				Vec3 eye = one.position().add(one.ahead(8, 4).subtract(one.position()));
+
+				for (int turn = 0; turn < 24; turn++) {
+					// de um lugar de onde dá para ver o tronco e a copa
+					double a = Math.toRadians(one.getYRot() + 90 + (turn % 2 == 0 ? 7.5 : -7.5) * turn);
+					double x = one.getX() + Math.cos(a) * 8.5, z = one.getZ() + Math.sin(a) * 8.5;
+					int y = level(s).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+					Vec3 at = new Vec3(x, Math.max(y, one.getY()) + 0.6, z);
+					boolean clear = true;
+
+					for (double high : new double[] { 0.7, 2.5, 4.5 }) {
+						clear &= level(s).clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.6, 0), one.position().add(0, high, 0),
+								net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player(s)))
+								.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+					}
+
+					if (clear) {
+						eye = at;
+						break;
+					}
+				}
+
 				float look = (float) Math.toDegrees(Math.atan2(one.getZ() - eye.z, one.getX() - eye.x)) - 90;
 				player(s).getAbilities().flying = true;
 				player(s).onUpdateAbilities();
-				player(s).teleportTo(level(s), eye.x, one.getY() + 1.5, eye.z, java.util.Set.of(), look, -4, true);
+				player(s).teleportTo(level(s), eye.x, eye.y, eye.z, java.util.Set.of(), look, -6, true);
 			});
 			context.waitTicks(60);
 			photo("i01-escondida");

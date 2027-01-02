@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lista: ['Maca']
+        lista: ['Maca', 'Deserto', 'Modelos', 'Combate', 'Banheira', 'Torre', 'Engrenagem', 'Atelie', 'Castelo', 'Bailarina', 'Soldado', 'Bed Kingdom Ajustes', 'Ferreiro Cave Moldureiro Bigorna', 'Lake', 'Guarda Papa Chuva Marujo']
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6

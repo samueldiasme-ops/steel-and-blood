@@ -530,11 +530,11 @@ final class LastAppleRenderer extends EntityRenderer<LastAppleEntity, LastAppleR
 		int[][] points = points(side);
 		float shade = shade(pose, side);
 		// o desenho dos blocos não tem o vermelho de quem apanha: ele vai na cor
-		float less = brush.sprite != null && overlay != OverlayTexture.NO_OVERLAY ? 0.42F : 1;
+		float less = brush.sprite != null && overlay != OverlayTexture.NO_OVERLAY ? 0.5F : 1;
 
 		for (int i = 0; i < 4; i++) {
 			float s = shade * corners[i];
-			int color = ARGB.color(255, (int) (ARGB.red(tint) * s + (1 - less) * (255 - ARGB.red(tint) * s) * 0.6F), (int) (ARGB.green(tint) * s * less),
+			int color = ARGB.color(255, (int) (ARGB.red(tint) * s + (1 - less) * (255 - ARGB.red(tint) * s) * 0.95F), (int) (ARGB.green(tint) * s * less),
 					(int) (ARGB.blue(tint) * s * less));
 			float u = i < 2 ? u0 : u1, v = i == 0 || i == 3 ? v0 : v1;
 			brush.out.addVertex(pose, x + points[i][0] * w, y + points[i][1] * h, z + points[i][2] * d).setColor(color)
