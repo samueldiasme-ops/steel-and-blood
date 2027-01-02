@@ -49,6 +49,8 @@ public class SteelAndBlood implements ModInitializer {
 		Storm.initialize();
 		DesertSun.initialize();
 		com.steelandblood.world.MirrorLake.initialize();
+		com.steelandblood.world.SoldierYard.initialize();
+		((com.steelandblood.mixin.RangedAttributeAccessor) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).sab$setMaxValue(4096);
 		com.steelandblood.world.Atelier.initialize();
 		com.steelandblood.world.Cogs.initialize();
 		com.steelandblood.world.CaveMap.initialize();
@@ -60,6 +62,7 @@ public class SteelAndBlood implements ModInitializer {
 				!(entity instanceof ServerPlayer player
 						&& (FerreiroEntity.isWatching(player) || WalkingBedEntity.isWatching(player)
 								|| OctopusEntity.isWatching(player) || CastleEntity.isWatching(player)
-								|| com.steelandblood.entity.BallerinaEntity.isWatching(player))));
+								|| com.steelandblood.entity.BallerinaEntity.isWatching(player)
+								|| com.steelandblood.entity.SoldierEntity.isWatching(player))));
 	}
 }

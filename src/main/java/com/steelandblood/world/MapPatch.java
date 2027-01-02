@@ -55,7 +55,9 @@ public final class MapPatch extends SavedData {
 		/** A entrada dos Dois Gigantes na caverna e as Areias Vazias cheias, com baús. */
 		GIANTS("remendo8", "remendo_8"),
 		/** O Lago Espelhado, no vale dos Picos. */
-		ICE("remendo9", "remendo_9");
+		ICE("remendo9", "remendo_9"),
+		/** O pátio do Soldado, no lugar do gigante congelado. */
+		YARD("remendo10", "remendo_10");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -247,6 +249,7 @@ public final class MapPatch extends SavedData {
 
 		boolean middle = change == Change.BATH ? holds(chunk, map.point("faroleiro"))
 				: change == Change.ICE ? holds(chunk, map.point("bailarina"))
+				: change == Change.YARD ? holds(chunk, map.point("soldado"))
 				: change == Change.LAKE ? holds(chunk, map.point("polvo"))
 				: holds(chunk, map.point("castelo")) || holds(chunk, map.point("templo"));
 
@@ -254,7 +257,7 @@ public final class MapPatch extends SavedData {
 			return true;
 		}
 
-		int reach = change == Change.SAND ? 3 : change == Change.ICE ? 2 : 1;
+		int reach = change == Change.SAND ? 3 : change == Change.ICE || change == Change.YARD ? 2 : 1;
 
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
@@ -308,6 +311,16 @@ public final class MapPatch extends SavedData {
 
 			if (holds(chunk, map.point("bailarina"))) {
 				MirrorLake.place(level, map.point("bailarina"));
+			}
+
+			return;
+		}
+
+		if (change == Change.YARD) {
+			signs(level, map, set, chunk);
+
+			if (holds(chunk, map.point("soldado"))) {
+				SoldierYard.place(level, map.point("soldado"));
 			}
 
 			return;

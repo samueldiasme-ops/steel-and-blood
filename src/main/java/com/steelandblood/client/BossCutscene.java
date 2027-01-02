@@ -29,6 +29,8 @@ import com.steelandblood.entity.FilmedBoss;
 import com.steelandblood.entity.OctoAnim;
 import com.steelandblood.entity.OctopusEntity;
 import com.steelandblood.entity.ShadowHandsEntity;
+import com.steelandblood.entity.SoldierAnim;
+import com.steelandblood.entity.SoldierEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
 /** Apresentação e morte dos chefes: câmera com roteiro, barras pretas e o nome do chefe. */
@@ -124,6 +126,14 @@ public final class BossCutscene {
 			BallerinaAnim.TITLE_IN, BallerinaAnim.TITLE_OUT, "entity.sab.bailarina_de_gelo", "boss.sab.bailarina.place", "boss.sab.bailarina.end",
 			132, 178, 0x6FC8F0, 0xD6F4FF);
 
+	/** As câmeras do Soldado também vêm gravadas: a apresentação, o soldadinho saindo do peito e as duas partes do fim. */
+	private static final Film PARADE = new Film(1, null, null, null, null, SoldierAnim.INTRO.length, SoldierAnim.DEATH.length, SoldierAnim.TITLE_IN,
+			SoldierAnim.TITLE_OUT, "entity.sab.soldado_que_esperou", "boss.sab.soldado.place", null, 0, 0, 0xB04A24, 0xFFD08A);
+	private static final Film INNER = new Film(1, null, null, null, null, SoldierAnim.BREAK.length, 0, 92, 112, "boss.sab.soldado.inner",
+			"boss.sab.soldado.inner_place", null, 0, 0, 0xC8322C, 0xFFE2A8);
+	private static final Film AT_EASE = new Film(1, null, null, null, null, 0, SoldierAnim.REST.length, 0, 0, "entity.sab.soldado_que_esperou",
+			"boss.sab.soldado.place", "boss.sab.soldado.end", 2, 46, 0xC8322C, 0xFFF0D0);
+
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
 			VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
@@ -212,11 +222,20 @@ public final class BossCutscene {
 			return LAKE;
 		}
 
+		if (boss instanceof SoldierEntity soldier) {
+			return soldier.anim() == SoldierAnim.BREAK ? INNER : soldier.anim() == SoldierAnim.REST ? AT_EASE : PARADE;
+		}
+
 		return boss instanceof WalkingBedEntity ? BEDROOM : boss instanceof OctopusEntity ? DRAIN : FORGE;
 	}
 
 	/** O campo de visão da cena. */
 	public static float lens(float partial) {
+		if (showing instanceof SoldierEntity soldier && !soldier.isRemoved()) {
+			Shot shot = SoldierFilm.shot(soldier, partial);
+			return shot == null ? 60 : shot.lens();
+		}
+
 		return showing instanceof BallerinaEntity dancer && !dancer.isRemoved() ? BallerinaFilm.shot(dancer, partial).lens() : 60;
 	}
 
@@ -238,6 +257,10 @@ public final class BossCutscene {
 
 		if (boss instanceof BallerinaEntity dancer) {
 			return BallerinaFilm.shot(dancer, partial);
+		}
+
+		if (boss instanceof SoldierEntity soldier) {
+			return SoldierFilm.shot(soldier, partial);
 		}
 
 		Film film = film(boss);

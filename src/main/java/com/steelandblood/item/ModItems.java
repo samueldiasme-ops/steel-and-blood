@@ -66,6 +66,12 @@ public class ModItems {
 	public static final Item MUSIC_BOX = register("music_box", MusicBoxItem::new,
 			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("music_box", "music_box2")));
 
+	// Itens do Soldado que Esperou: o coração é a quinta peça da espada; a corneta anima quem estiver por perto
+	public static final Item SOLDIER_HEART = register("soldier_heart", Item::new,
+			new Item.Properties().fireResistant().component(DataComponents.LORE, lore("piece")));
+	public static final Item SOLDIER_BUGLE = register("soldier_bugle", BugleItem::new,
+			new Item.Properties().stacksTo(1).fireResistant().component(DataComponents.LORE, lore("soldier_bugle", "soldier_bugle2")));
+
 	private static ItemLore lore(String... lines) {
 		return new ItemLore(java.util.Arrays.stream(lines).map(line -> (Component) Component.translatable("tooltip.sab." + line)
 				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))).toList());
@@ -249,6 +255,7 @@ public class ModItems {
 					tab.accept(DRAIN_PLUG);
 					tab.accept(CASTLE_FLAG);
 					tab.accept(WIND_UP_KEY);
+					tab.accept(SOLDIER_HEART);
 				});
 		PatchworkBlanketItem.initialize();
 		LakeItems.initialize();
@@ -267,6 +274,7 @@ public class ModItems {
 			HATS.forEach(tab::accept);
 			COGS.forEach(tab::accept);
 			tab.accept(MUSIC_BOX);
+			tab.accept(SOLDIER_BUGLE);
 			tab.accept(CAVE_MAP);
 			tab.accept(KINGDOM_MAP);
 			tab.accept(KEEPER_LANTERN);

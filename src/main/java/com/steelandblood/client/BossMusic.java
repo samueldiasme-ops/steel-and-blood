@@ -6,6 +6,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.steelandblood.entity.BallerinaEntity;
 import com.steelandblood.entity.FerreiroEntity;
+import com.steelandblood.entity.SoldierEntity;
 import com.steelandblood.entity.WalkingBedEntity;
 
 /** Decide qual parte da música tocar, olhando o estado do chefe. */
@@ -85,18 +86,18 @@ public final class BossMusic {
 
 		for (Entity entity : client.level.entitiesForRendering()) {
 			int song = entity instanceof FerreiroEntity boss ? boss.song() : entity instanceof WalkingBedEntity bed ? bed.song()
-					: entity instanceof BallerinaEntity dancer ? dancer.song() : 0;
+					: entity instanceof BallerinaEntity dancer ? dancer.song() : entity instanceof SoldierEntity soldier ? soldier.song() : 0;
 
 			if (song > 0) {
 				Vec3 home = Vec3.atBottomCenterOf(entity instanceof FerreiroEntity boss ? boss.anchor()
-						: entity instanceof BallerinaEntity dancer ? dancer.anchor() : ((WalkingBedEntity) entity).anchor());
+						: entity instanceof BallerinaEntity dancer ? dancer.anchor() : entity instanceof SoldierEntity soldier ? soldier.anchor() : ((WalkingBedEntity) entity).anchor());
 				double distance = client.player.position().distanceTo(home);
 
 				if (distance < nearest) {
 					nearest = distance;
 					wanted = song;
 					wantedScore = entity instanceof FerreiroEntity ? SongStream.FERREIRO
-							: entity instanceof BallerinaEntity ? SongStream.BAILARINA : SongStream.CAMA;
+							: entity instanceof BallerinaEntity ? SongStream.BAILARINA : entity instanceof SoldierEntity ? SongStream.SOLDADO : SongStream.CAMA;
 				}
 			}
 		}

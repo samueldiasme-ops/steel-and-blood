@@ -51,6 +51,8 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("castelo_esquecido"), castle);
 		EntityRendererProvider<com.steelandblood.entity.BallerinaEntity> ballerina = BallerinaRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("bailarina_de_gelo"), ballerina);
+		EntityRendererProvider<com.steelandblood.entity.SoldierEntity> soldier = SoldierRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("soldado_que_esperou"), soldier);
 		EntityRendererProvider<com.steelandblood.entity.IceLineEntity> line = IceLineRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, SteelAndBlood.id("risco_no_gelo"), line);
 		EntityRendererProvider<com.steelandblood.entity.TailorEntity> tailor = TailorRenderer::new;
@@ -84,6 +86,7 @@ public class SteelAndBloodClient implements ClientModInitializer {
 		StormSky.initialize();
 		NoonSky.initialize();
 		DarkStage.initialize();
+		Quake.initialize();
 		AccessorySlot.initialize();
 		AtelierScreen.initialize();
 		CaveMapScreen.initialize();

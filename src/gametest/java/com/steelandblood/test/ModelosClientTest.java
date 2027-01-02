@@ -181,7 +181,7 @@ public class ModelosClientTest implements FabricClientGameTest {
 	private void health(float value) {
 		server.runOnServer(s -> {
 			player(s).setHealth(value);
-			player(s).setInvulnerableTime(0);
+			player(s).damageCooldownTime = 0;
 			player(s).getFoodData().setFoodLevel(10);
 		});
 	}

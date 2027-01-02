@@ -69,6 +69,10 @@ public final class SongStream implements AudioStream {
 	static final Score BAILARINA = new Score(waltz(0, 1), waltz(1, 1), new Program("bailarina_luta", new Part[] {new Part(3 * 19.2, 1000)}, -1),
 			waltz(2, 1));
 
+	/** A marcha do gigante, a mesma marcha correndo com o soldadinho e a cantiga do fim. */
+	static final Score SOLDADO = new Score(new Program("soldado_luta", new Part[] {new Part(0, 20)}, 0),
+			new Program("soldado_luta", new Part[] {new Part(20, 40)}, 0), new Program("soldado_luta", new Part[] {new Part(40, 1000)}, -1));
+
 	private static Program waltz(int from, int parts) {
 		return new Program("bailarina_luta", new Part[] {new Part(19.2 * from, 19.2 * (from + parts))}, 0);
 	}

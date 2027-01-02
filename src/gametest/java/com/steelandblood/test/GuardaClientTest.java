@@ -106,7 +106,7 @@ public class GuardaClientTest implements FabricClientGameTest {
 	private void heal() {
 		server.runOnServer(s -> {
 			player(s).setHealth(20);
-			player(s).setInvulnerableTime(0);
+			player(s).damageCooldownTime = 0;
 			player(s).getFoodData().setFoodLevel(20);
 		});
 	}
@@ -201,7 +201,7 @@ public class GuardaClientTest implements FabricClientGameTest {
 			Vec3 front = guard.position().add(Vec3.directionFromRotation(0, guard.yBodyRot).scale(3));
 			player.teleportTo(player.level(), front.x, base.getY(), front.z, java.util.Set.of(), guard.getYRot() + 180, 0, true);
 			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(axe ? Items.IRON_AXE : Items.IRON_SWORD));
-			guard.setInvulnerableTime(0);
+			guard.damageCooldownTime = 0;
 			float before = guard.getHealth();
 			guard.hurtServer(player.level(), player.damageSources().playerAttack(player), 4);
 			return guard.getHealth() < before;

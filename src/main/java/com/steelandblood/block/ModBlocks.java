@@ -101,6 +101,12 @@ public class ModBlocks {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).friction(0.6F).strength(-1, 3600000).noLootTable()
 					.lightLevel(state -> 6));
 
+	/** O portão do pátio do Soldado e a fechadura da Chave de Corda. */
+	public static final Block TOY_GATE = register("toy_gate", Block::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).strength(-1, 3600000).noLootTable());
+	public static final Block TOY_LOCK = register("toy_lock", ToyLockBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).strength(-1, 3600000).noLootTable());
+
 	public static final Block LEAVES_ORANGE = leaves("dream_leaves_orange");
 	public static final Block LEAVES_RED = leaves("dream_leaves_red");
 	public static final Block LEAVES_BLUE = leaves("dream_leaves_blue");

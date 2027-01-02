@@ -331,7 +331,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 			player.getFoodData().setFoodLevel(10);
 			player.setTicksFrozen(0);
 			player.setDeltaMovement(Vec3.ZERO);
-			player.setInvulnerableTime(0);
+			player.damageCooldownTime = 0;
 		});
 	}
 
@@ -385,7 +385,7 @@ public class BailarinaFilmeClientTest implements FabricClientGameTest {
 
 	private void hitBoss(float amount) {
 		server.runOnServer(s -> {
-			boss(s).setInvulnerableTime(0);
+			boss(s).damageCooldownTime = 0;
 			boss(s).hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), amount);
 		});
 	}

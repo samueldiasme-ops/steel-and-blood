@@ -236,6 +236,19 @@ public final class ModEntities {
 					.noLootTable()
 					.build(BALLERINA_KEY));
 
+	private static final ResourceKey<EntityType<?>> SOLDIER_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("soldado_que_esperou"));
+
+	public static final EntityType<SoldierEntity> SOLDIER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			SOLDIER_KEY, EntityType.Builder.<SoldierEntity>of(SoldierEntity::new, MobCategory.MONSTER)
+					.sized(4.4F, 13)
+					.eyeHeight(11.2F)
+					.fireImmune()
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.noLootTable()
+					.build(SOLDIER_KEY));
+
 	private static final ResourceKey<EntityType<?>> ICE_LINE_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("risco_no_gelo"));
 
@@ -620,6 +633,36 @@ public final class ModEntities {
 	public static final SoundEvent COG_GATE = register("engrenagem_portao");
 	public static final SoundEvent COG_TICK = register("engrenagem_tique");
 	public static final SoundEvent COG_STEP = register("engrenagem_passo");
+	public static final SoundEvent SOLDIER_HURT = register("soldado_dor");
+	public static final SoundEvent SOLDIER_CREAK = register("soldado_range");
+	public static final SoundEvent SOLDIER_WAKES = register("soldado_acorda");
+	public static final SoundEvent SOLDIER_STEP = register("soldado_passo");
+	public static final SoundEvent SOLDIER_RATCHET = register("soldado_catraca");
+	public static final SoundEvent SOLDIER_HOLD = register("soldado_segura");
+	public static final SoundEvent SOLDIER_BLADE = register("soldado_lamina");
+	public static final SoundEvent SOLDIER_RETURN = register("soldado_volta");
+	public static final SoundEvent SOLDIER_SCRAPE = register("soldado_raspa");
+	public static final SoundEvent SOLDIER_IMPACT = register("soldado_impacto");
+	public static final SoundEvent SOLDIER_RING = register("soldado_anel");
+	public static final SoundEvent SOLDIER_SHOULDER = register("soldado_ombro");
+	public static final SoundEvent SOLDIER_BREAK = register("soldado_quebra");
+	public static final SoundEvent SOLDIER_KNOCK = register("soldado_batida");
+	public static final SoundEvent SOLDIER_LEAP = register("soldado_pulo");
+	public static final SoundEvent SOLDIER_TAP = register("soldado_toque");
+	public static final SoundEvent SOLDIER_CUT = register("soldado_corte");
+	public static final SoundEvent SOLDIER_THRUST = register("soldado_estocada");
+	public static final SoundEvent SOLDIER_PARRY = register("soldado_apara");
+	public static final SoundEvent SOLDIER_BREATH = register("soldado_cansa");
+	public static final SoundEvent SOLDIER_WOOD = register("soldado_madeira");
+	public static final SoundEvent SOLDIER_WAKE = register("soldado_desperta");
+	public static final SoundEvent SOLDIER_TICK = register("soldado_tique");
+	public static final SoundEvent SOLDIER_SALUTE = register("soldado_sentido");
+	public static final SoundEvent SOLDIER_ATEASE = register("soldado_descanso");
+	public static final SoundEvent SOLDIER_SIT = register("soldado_senta");
+	public static final SoundEvent SOLDIER_GIFT = register("soldado_medalha");
+	public static final SoundEvent SOLDIER_GATE = register("soldado_portao");
+	public static final SoundEvent SOLDIER_BUGLE = register("soldado_corneta");
+	public static final SoundEvent SOLDIER_ROAR = register("soldado_grito");
 	public static final SoundEvent BALLERINA_HURT = register("bailarina_dor");
 	public static final SoundEvent BALLERINA_TUNE = register("bailarina_cantiga");
 	public static final SoundEvent BALLERINA_BURST = register("bailarina_estoura");
@@ -675,6 +718,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(LENS_LIZARD, LensLizardEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BURIED_BEAR, BuriedBearEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(SOLDIER, SoldierEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BALLERINA, BallerinaEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(TAILOR, TailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(HENCHMAN, HenchmanEntity.createAttributes());
