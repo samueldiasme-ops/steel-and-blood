@@ -340,6 +340,7 @@ public class EngrenagemClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.options.guiScale().set(0));
 		context.runOnClient(client -> client.resizeGui());
 		server.runCommand("clear @p");
+		server.runCommand("gamemode creative @p");
 		server.runCommand("effect clear @p");
 		server.runOnServer(s -> Cogs.reset(player(s).level()));
 		context.waitTicks(20);
