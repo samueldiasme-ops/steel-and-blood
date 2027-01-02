@@ -443,18 +443,6 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 		return until(boss -> boss.anim() == anim, most);
 	}
 
-	/** Ela parada num ponto, o jogador em outro, os dois contados a partir do meio do lago. */
-	private void stage(Vec3 dancer, Vec3 me) {
-		server.runOnServer(s -> {
-			boss(s).setPassive(true);
-			boss(s).place(HOME.add(dancer), yaw + 180);
-		});
-		float yaw = (float) Math.toDegrees(Math.atan2(-(dancer.x - me.x), dancer.z - me.z));
-		tp(HOME.x + me.x, HOME.y, HOME.z + me.z, yaw, -8);
-		context.waitTicks(12);
-		restore();
-	}
-
 	private void perform(int number) {
 		server.runOnServer(s -> boss(s).perform(player(s).level(), number, player(s)));
 	}
