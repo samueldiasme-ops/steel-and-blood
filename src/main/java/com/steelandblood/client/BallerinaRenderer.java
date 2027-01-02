@@ -247,13 +247,14 @@ public class BallerinaRenderer extends EntityRenderer<BallerinaEntity, Ballerina
 	private static void spotlight(PoseStack pose, SubmitNodeCollector collector) {
 		float radius = (float) BallerinaEntity.LIGHT_RADIUS;
 		collector.submitCustomGeometry(pose, RenderTypes.lightning(), (entry, consumer) -> {
-			for (int layer = 0; layer < 3; layer++) {
-				cone(consumer, entry, radius * (1 - layer * 0.22F), 30, 0.05F);
-			}
-
+			// a roda vem antes: o facho tapa tudo o que for desenhado depois dele
 			pool(consumer, entry, 0, radius * 0.75F, 0.40F, 0.34F);
 			pool(consumer, entry, radius * 0.75F, radius - 0.12F, 0.34F, 0.24F);
 			pool(consumer, entry, radius - 0.12F, radius, 0.95F, 0.95F);
+
+			for (int layer = 0; layer < 3; layer++) {
+				cone(consumer, entry, radius * (1 - layer * 0.22F), 30, 0.05F);
+			}
 		});
 	}
 
