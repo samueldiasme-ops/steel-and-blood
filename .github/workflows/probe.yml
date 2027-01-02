@@ -5,36 +5,15 @@ on:
 jobs:
   client:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: |
-          set +e
-          ./gradlew compileJava -q >/dev/null 2>&1
-          JAR=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
-          CP=$JAR:$(find ~/.gradle -name '*.jar' ! -name 'minecraft*' | tr '\n' ':')
-          p() { echo "=== $1"; javap -p -classpath "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-          echo "=== INICIO"
-          p net.minecraft.client.renderer.rendertype.RenderTypes '(entity|utout)' 60
-          p net.minecraft.client.renderer.BiomeColors
-          p net.minecraft.client.renderer.item.ItemModelResolver
-          p net.minecraft.client.renderer.item.ItemStackRenderState '(submit|clear|isEmpty|public)' 40
-          p net.minecraft.client.renderer.entity.ItemEntityRenderer
-          p net.minecraft.client.renderer.entity.EntityRendererProvider\$Context 
-          p net.minecraft.world.entity.LivingEntity '(drop|Loot|xperience|collided)' 40
-          p net.minecraft.world.entity.Entity '(spawnAtLocation|canBeCollidedWith|isPushable|snapTo|canCollideWith|Frozen)' 40
-          p net.minecraft.world.entity.Mob '(removeWhen|checkDespawn|requiresCustom|isPersist|FarAway)' 
-          p net.minecraft.world.level.gamerules.GameRules '(GRIEF|DROPS|LOOT)'
-          p net.minecraft.world.level.gamerules.GameRules 'get' 
-          p net.minecraft.server.level.ServerLevel 'GameRules'
-          p net.minecraft.world.level.block.LeavesBlock
-          p net.minecraft.world.entity.EntityDimensions
-          p net.minecraft.world.level.CardinalLighting
-          javap -p -c -constants -classpath "$CP" net.minecraft.client.renderer.rendertype.RenderTypes | grep -A30 'entityCutout' | grep -E 'ENTITY|RenderPipelines|entityCutout' | head -30
-          javap -p -c -constants -classpath "$CP" net.minecraft.client.renderer.RenderPipelines | grep -B14 -A2 'ENTITY_CUTOUT' | grep -E 'ldc|Cull|ENTITY' | head -60
-          javap -p -c -constants -classpath "$CP" net.minecraft.world.entity.LivingEntity | awk '/ dropAllDeathLoot\(/ {on=1} /^$/ {on=0} on' | grep -E 'invoke|if' | head -30
-          javap -p -c -constants -classpath "$CP" net.minecraft.client.renderer.entity.LivingEntityRenderer >/dev/null
-          echo "=== FIM"
+      - shell: bash {0}
+        run: |
+          ./gradlew build > b.log 2>&1; r=$?
+          sed -E 's#/home/runner/work/steel-and-blood/steel-and-blood/src/##' b.log | grep -vE '^(Downloading|$)' | tail -400
+          exit $r

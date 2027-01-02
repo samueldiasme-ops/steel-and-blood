@@ -797,5 +797,22 @@
   "message.sab.soldier_order": "Ele espera a última ordem. Clique nele para dizer: “Pode descansar.”",
   "death.attack.sab.soldado": "%1$s não aguentou a marcha do Soldado que Esperou",
   "death.attack.sab.soldado.player": "%1$s não aguentou a marcha do Soldado que Esperou",
-  "gui.sab.reino.local.soldado": "Pátio do Soldado"
+  "gui.sab.reino.local.soldado": "Pátio do Soldado",
+  "entity.sab.ultima_maca": "A Última Maçã",
+  "death.attack.sab.ultima_maca": "%1$s levou uma galhada da Última Maçã",
+  "death.attack.sab.ultima_maca.player": "%1$s levou uma galhada da Última Maçã",
+  "death.attack.sab.neve_da_copa": "%1$s foi soterrado pela neve da copa",
+  "death.attack.sab.neve_da_copa.player": "%1$s foi soterrado pela neve da copa",
+  "subtitles.sab.ultima_maca_folhas": "Folhas farfalham",
+  "subtitles.sab.ultima_maca_acorda": "Uma árvore acorda",
+  "subtitles.sab.ultima_maca_passo": "Raízes pisam na neve",
+  "subtitles.sab.ultima_maca_canto": "A Última Maçã range",
+  "subtitles.sab.ultima_maca_braco": "Um galho estica para trás",
+  "subtitles.sab.ultima_maca_acerta": "O galho acerta",
+  "subtitles.sab.ultima_maca_treme": "A copa treme",
+  "subtitles.sab.ultima_maca_neve": "Neve desaba da copa",
+  "subtitles.sab.ultima_maca_raiz": "Raízes se fincam no chão",
+  "subtitles.sab.ultima_maca_cai": "Uma maçã dourada cai",
+  "subtitles.sab.ultima_maca_dor": "A Última Maçã lasca",
+  "subtitles.sab.ultima_maca_morte": "A Última Maçã adormece"
 }

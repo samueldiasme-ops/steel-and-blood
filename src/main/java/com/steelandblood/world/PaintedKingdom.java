@@ -206,6 +206,7 @@ public final class PaintedKingdom {
 		CaveKeepers.tick(level);
 		LakeSpawner.tick(level);
 		DesertSpawner.tick(level);
+		PeakSpawner.tick(level);
 		Morning.tick(level);
 		Storm.tick(level);
 		DesertSun.tick(level);

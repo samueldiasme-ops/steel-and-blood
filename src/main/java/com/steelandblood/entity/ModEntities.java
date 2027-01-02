@@ -186,6 +186,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(BURIED_BEAR_KEY));
 
+	private static final ResourceKey<EntityType<?>> LAST_APPLE_KEY =
+			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("ultima_maca"));
+
+	public static final EntityType<LastAppleEntity> LAST_APPLE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+			LAST_APPLE_KEY, EntityType.Builder.<LastAppleEntity>of(LastAppleEntity::new, MobCategory.MONSTER)
+					.sized(1.25F, 3.6F)
+					.eyeHeight(2.9F)
+					.clientTrackingRange(10)
+					.build(LAST_APPLE_KEY));
+
 	private static final ResourceKey<EntityType<?>> LAKE_SHOT_KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, SteelAndBlood.id("tiro_do_lago"));
 
@@ -696,6 +706,19 @@ public final class ModEntities {
 	public static final SoundEvent BED_FIRE = register("cama_fogo");
 	public static final SoundEvent BED_ASH = register("cama_cinza");
 
+	public static final SoundEvent LAST_APPLE_LEAVES = register("ultima_maca_folhas");
+	public static final SoundEvent LAST_APPLE_WAKE = register("ultima_maca_acorda");
+	public static final SoundEvent LAST_APPLE_STEP = register("ultima_maca_passo");
+	public static final SoundEvent LAST_APPLE_IDLE = register("ultima_maca_canto");
+	public static final SoundEvent LAST_APPLE_ARM = register("ultima_maca_braco");
+	public static final SoundEvent LAST_APPLE_HIT = register("ultima_maca_acerta");
+	public static final SoundEvent LAST_APPLE_SHAKE = register("ultima_maca_treme");
+	public static final SoundEvent LAST_APPLE_SNOW = register("ultima_maca_neve");
+	public static final SoundEvent LAST_APPLE_ROOT = register("ultima_maca_raiz");
+	public static final SoundEvent LAST_APPLE_FALLS = register("ultima_maca_cai");
+	public static final SoundEvent LAST_APPLE_HURT = register("ultima_maca_dor");
+	public static final SoundEvent LAST_APPLE_DEATH = register("ultima_maca_morte");
+
 	private static SoundEvent register(String name) {
 		Identifier id = SteelAndBlood.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
@@ -717,6 +740,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(SAILOR, SailorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(LENS_LIZARD, LensLizardEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BURIED_BEAR, BuriedBearEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(LAST_APPLE, LastAppleEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(CASTLE, CastleEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SOLDIER, SoldierEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BALLERINA, BallerinaEntity.createAttributes());

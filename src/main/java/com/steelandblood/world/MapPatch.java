@@ -57,7 +57,9 @@ public final class MapPatch extends SavedData {
 		/** O Lago Espelhado, no vale dos Picos. */
 		ICE("remendo9", "remendo_9"),
 		/** O pátio do Soldado, no lugar do gigante congelado. */
-		YARD("remendo10", "remendo_10");
+		YARD("remendo10", "remendo_10"),
+		/** Os bosques de carvalho nevado dos Picos. */
+		GROVE("remendo11", "remendo_11");
 
 		private final String file;
 		private final SavedDataType<MapPatch> type;
@@ -241,7 +243,7 @@ public final class MapPatch extends SavedData {
 	/** O chunk do meio de uma arena fica por último: é ele que põe o chefe no lugar. */
 	private boolean isTurn(ServerLevel level, Change change, ChunkPos chunk) {
 		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD
-				|| change == Change.GIANTS) {
+				|| change == Change.GIANTS || change == Change.GROVE) {
 			return true;
 		}
 
@@ -289,7 +291,8 @@ public final class MapPatch extends SavedData {
 			}
 		}
 
-		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD) {
+		if (change == Change.HOUSE || change == Change.COGS || change == Change.TOYS || change == Change.HARD
+				|| change == Change.GROVE) {
 			signs(level, map, set, chunk);
 			return;
 		}

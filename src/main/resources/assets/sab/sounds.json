@@ -1951,5 +1951,90 @@
     "sounds": [
       "sab:soldado/grito"
     ]
+  },
+  "ultima_maca_folhas": {
+    "subtitle": "subtitles.sab.ultima_maca_folhas",
+    "sounds": [
+      "sab:ultima_maca/folhas1",
+      "sab:ultima_maca/folhas2",
+      "sab:ultima_maca/folhas3"
+    ]
+  },
+  "ultima_maca_acorda": {
+    "subtitle": "subtitles.sab.ultima_maca_acorda",
+    "sounds": [
+      "sab:ultima_maca/acorda"
+    ]
+  },
+  "ultima_maca_passo": {
+    "subtitle": "subtitles.sab.ultima_maca_passo",
+    "sounds": [
+      "sab:ultima_maca/passo1",
+      "sab:ultima_maca/passo2",
+      "sab:ultima_maca/passo3",
+      "sab:ultima_maca/passo4"
+    ]
+  },
+  "ultima_maca_canto": {
+    "subtitle": "subtitles.sab.ultima_maca_canto",
+    "sounds": [
+      "sab:ultima_maca/canto1",
+      "sab:ultima_maca/canto2",
+      "sab:ultima_maca/canto3"
+    ]
+  },
+  "ultima_maca_braco": {
+    "subtitle": "subtitles.sab.ultima_maca_braco",
+    "sounds": [
+      "sab:ultima_maca/braco1",
+      "sab:ultima_maca/braco2"
+    ]
+  },
+  "ultima_maca_acerta": {
+    "subtitle": "subtitles.sab.ultima_maca_acerta",
+    "sounds": [
+      "sab:ultima_maca/acerta1",
+      "sab:ultima_maca/acerta2"
+    ]
+  },
+  "ultima_maca_treme": {
+    "subtitle": "subtitles.sab.ultima_maca_treme",
+    "sounds": [
+      "sab:ultima_maca/treme"
+    ]
+  },
+  "ultima_maca_neve": {
+    "subtitle": "subtitles.sab.ultima_maca_neve",
+    "sounds": [
+      "sab:ultima_maca/neve1",
+      "sab:ultima_maca/neve2",
+      "sab:ultima_maca/neve3"
+    ]
+  },
+  "ultima_maca_raiz": {
+    "subtitle": "subtitles.sab.ultima_maca_raiz",
+    "sounds": [
+      "sab:ultima_maca/raiz"
+    ]
+  },
+  "ultima_maca_cai": {
+    "subtitle": "subtitles.sab.ultima_maca_cai",
+    "sounds": [
+      "sab:ultima_maca/cai"
+    ]
+  },
+  "ultima_maca_dor": {
+    "subtitle": "subtitles.sab.ultima_maca_dor",
+    "sounds": [
+      "sab:ultima_maca/dor1",
+      "sab:ultima_maca/dor2",
+      "sab:ultima_maca/dor3"
+    ]
+  },
+  "ultima_maca_morte": {
+    "subtitle": "subtitles.sab.ultima_maca_morte",
+    "sounds": [
+      "sab:ultima_maca/morte"
+    ]
   }
 }

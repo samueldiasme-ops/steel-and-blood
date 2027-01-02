@@ -178,6 +178,13 @@ final class PaintedMap {
 		return biome(x >> 2, z >> 2) == DESERT;
 	}
 
+	/** Posição dos Picos na lista de biomas da dimensão. */
+	private static final int PEAKS = 5;
+
+	boolean isPeaks(int x, int z) {
+		return biome(x >> 2, z >> 2) == PEAKS;
+	}
+
 	boolean isLake(int x, int z) {
 		return biome(x >> 2, z >> 2) == LAKE;
 	}
