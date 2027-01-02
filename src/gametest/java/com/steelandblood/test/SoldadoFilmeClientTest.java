@@ -175,17 +175,14 @@ public class SoldadoFilmeClientTest implements FabricClientGameTest {
 		server.runCommand("effect give @p minecraft:resistance infinite 4 true");
 
 		// o portão
-		tp(411.6, 112, 121.2, 155, 8);
+		tp(411.3, 112, 120.3, 155, 4);
 		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WIND_UP_KEY)));
-		FilmCamera.look(new Vec3(415.5, 115.6, 126.5), new Vec3(409, 114, 116));
 		context.waitTicks(20);
 
-		for (int i = 0; i < 74; i++) {
+		for (int i = 0; i < 64; i++) {
 			if (i == 12) {
 				server.runOnServer(s -> SoldierYard.open(player(s).level()));
 			}
-
-			FilmCamera.look(new Vec3(415.5 - i * 0.03, 115.6 - i * 0.012, 126.5 - i * 0.02), new Vec3(409, 114, 116));
 			tick();
 		}
 
